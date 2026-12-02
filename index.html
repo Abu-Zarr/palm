@@ -301,7 +301,6 @@
       white-space: nowrap;
     }
 
-    /* Сетка нумерации 1-50 */
     .numbers-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -474,11 +473,6 @@
     const NOTES_URL = "https://t.me/PalmaBot/notes";
     const DROPBOX_URL = "https://www.dropbox.com/sh/u3cb88krc4j9168/AAC6X7Tko_ERpEeVj3aEhruva?dl=0";
 
-    // Заполняемые данные для каждого хадиса (1..50).
-    // Для любого номера можно указать:
-    // imageUrl: ссылка или путь к картинке хадиса
-    // recitationUrl: ссылка или путь к аудиоозвучке хадиса
-    // explanationUrl: ссылка или путь к аудиоразъяснению (если есть)
     const FORTY_HADITH_ITEMS = Array.from({ length: 50 }, (_, idx) => {
       const num = idx + 1;
       return {
@@ -708,11 +702,39 @@
     let selectedBookId = null;
     let selectedHadithNumber = null;
 
-    // Состояние аудио: "recitation" | "explanation" | null
     let activeAudioSlot = null;
     let loopSlot = { recitation: false, explanation: false };
     let audioErrorSlot = null;
     let currentAudio = null;
+
+    // Защита от сворачивания мини-аппа при нажатии «Назад» на Android
+    let ignoreNextPopstate = false;
+
+    function pushGuardHistory() {
+      if (!window.history || typeof window.history.pushState !== "function") return;
+      ignoreNextPopstate = true;
+      window.history.pushState({ palmGuard: Date.now() }, "");
+      window.history.pushState({ palmGuard: Date.now() + 1 }, "");
+      setTimeout(() => {
+        ignoreNextPopstate = false;
+      }, 60);
+    }
+
+    function syncBackButtonAndGuard() {
+      const isInside = Boolean(activeSectionId);
+      if (tg) {
+        if (tg.BackButton) {
+          if (isInside) tg.BackButton.show();
+          else tg.BackButton.hide();
+        }
+        if (typeof tg.enableClosingConfirmation === "function" && typeof tg.disableClosingConfirmation === "function") {
+          try {
+            if (isInside) tg.enableClosingConfirmation();
+            else tg.disableClosingConfirmation();
+          } catch (_) {}
+        }
+      }
+    }
 
     function stopAudio() {
       activeAudioSlot = null;
@@ -724,7 +746,6 @@
     }
 
     function playSlotAudio(slot, url) {
-      const dict = i18n[currentLang];
       const wasSameActive = activeAudioSlot === slot;
       stopAudio();
       if (wasSameActive) {
@@ -777,21 +798,43 @@
       document.getElementById("detailView").classList.remove("active");
       document.getElementById("homeView").classList.add("active");
       document.getElementById("detailContent").innerHTML = "";
+      syncBackButtonAndGuard();
     }
 
     function stepBack() {
+      if (!activeSectionId) return false;
+
       if (activeSectionId === "memorize") {
         if (selectedHadithNumber !== null) {
           renderHadithNumbers();
-          return;
+          return true;
         }
         if (selectedBookId !== null) {
           renderMemorizeBooks();
-          return;
+          return true;
         }
       }
+
       goHomeScreen();
+      return true;
     }
+
+    if (tg && tg.BackButton && typeof tg.BackButton.onClick === "function") {
+      tg.BackButton.onClick(() => {
+        if (stepBack()) {
+          pushGuardHistory();
+        }
+      });
+    }
+
+    window.addEventListener("popstate", () => {
+      if (ignoreNextPopstate) return;
+      if (activeSectionId) {
+        if (stepBack()) {
+          pushGuardHistory();
+        }
+      }
+    });
 
     function applyTheme() {
       const btn = document.getElementById("themeBtn");
@@ -819,6 +862,7 @@
       logoHomeBtn.title = dict.homeTitle;
       logoHomeBtn.setAttribute("aria-label", dict.homeTitle);
       applyTheme();
+      syncBackButtonAndGuard();
 
       const grid = document.getElementById("menuGrid");
       grid.innerHTML = "";
@@ -848,6 +892,7 @@
       stopAudio();
       selectedBookId = null;
       selectedHadithNumber = null;
+      syncBackButtonAndGuard();
       const dict = i18n[currentLang];
       const box = document.getElementById("detailContent");
 
@@ -869,6 +914,7 @@
           const id = btn.getAttribute("data-book-id");
           const book = MEMORIZE_LIBRARY.find((b) => b.id === id);
           selectedBookId = id;
+          pushGuardHistory();
           if (book && book.type === "numbered_50") {
             renderHadithNumbers();
           } else {
@@ -887,6 +933,7 @@
     function renderHadithNumbers() {
       stopAudio();
       selectedHadithNumber = null;
+      syncBackButtonAndGuard();
       const dict = i18n[currentLang];
       const book = MEMORIZE_LIBRARY.find((b) => b.id === selectedBookId);
       const box = document.getElementById("detailContent");
@@ -920,12 +967,14 @@
       box.querySelectorAll("[data-hadith-num]").forEach((btn) => {
         btn.onclick = () => {
           selectedHadithNumber = Number(btn.getAttribute("data-hadith-num"));
+          pushGuardHistory();
           renderHadithDetail();
         };
       });
     }
 
     function renderHadithDetail() {
+      syncBackButtonAndGuard();
       const dict = i18n[currentLang];
       const book = MEMORIZE_LIBRARY.find((b) => b.id === selectedBookId);
       const items = (book && book.items) || FORTY_HADITH_ITEMS;
@@ -964,7 +1013,7 @@
               </button>
             </div>
             ${
-              audioErrorSlot === "recitation" || (!item.recitationUrl && audioErrorSlot === "recitation")
+              audioErrorSlot === "recitation"
                 ? `<p class="muted-text" style="font-size:12px; margin-top:8px;">${dict.noRecitation}</p>`
                 : ""
             }
@@ -1050,6 +1099,9 @@
     function openSection(item) {
       stopAudio();
       activeSectionId = item.id;
+      pushGuardHistory();
+      syncBackButtonAndGuard();
+
       const dict = i18n[currentLang];
       document.getElementById("homeView").classList.remove("active");
       document.getElementById("detailView").classList.add("active");
@@ -1066,7 +1118,9 @@
     }
 
     document.getElementById("logoHomeBtn").onclick = goHomeScreen;
-    document.getElementById("backBtn").onclick = stepBack;
+    document.getElementById("backBtn").onclick = () => {
+      stepBack();
+    };
 
     document.getElementById("langBtn").onclick = () => {
       const nextIdx = (langs.indexOf(currentLang) + 1) % langs.length;
