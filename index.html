@@ -9,21 +9,33 @@
     :root {
       --bg: #f4f5f7;
       --card: #ffffff;
-      --text: #18181b;
-      --muted: #71717a;
+      --text: #000000;
+      --muted: #4b5563;
       --accent: #0d9488;
       --accent-soft: rgba(13, 148, 136, 0.12);
       --border: #e4e4e7;
     }
 
-    [data-theme="dark"] {
+    html[data-theme="light"],
+    body[data-theme="light"] {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #000000;
+      --muted: #4b5563;
+      --accent: #0d9488;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+      --border: #e4e4e7;
+    }
+
+    html[data-theme="dark"],
+    body[data-theme="dark"] {
       --bg: #111315;
       --card: #1c1f24;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
+      --text: #ffffff;
+      --muted: #cbd5e1;
       --accent: #14b8a6;
       --accent-soft: rgba(20, 184, 166, 0.16);
-      --border: #272a30;
+      --border: #2c3038;
     }
 
     * {
@@ -41,9 +53,34 @@
       min-height: 100vh;
     }
 
-    button {
-      font-family: inherit;
-      color: inherit;
+    html[data-theme="light"] body,
+    html[data-theme="light"] .brand-title,
+    html[data-theme="light"] .card,
+    html[data-theme="light"] .card-title,
+    html[data-theme="light"] .pill-btn,
+    html[data-theme="light"] .back-btn,
+    html[data-theme="light"] .section-box,
+    html[data-theme="light"] h2 {
+      color: #000000;
+    }
+
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] .brand-title,
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .card-title,
+    html[data-theme="dark"] .pill-btn,
+    html[data-theme="dark"] .back-btn,
+    html[data-theme="dark"] .section-box,
+    html[data-theme="dark"] h2 {
+      color: #ffffff;
+    }
+
+    html[data-theme="light"] .card-sub {
+      color: #4b5563;
+    }
+
+    html[data-theme="dark"] .card-sub {
+      color: #cbd5e1;
     }
 
     .app {
@@ -85,7 +122,6 @@
       font-size: 22px;
       font-weight: 700;
       letter-spacing: -0.3px;
-      color: var(--text);
     }
 
     .controls {
@@ -96,7 +132,6 @@
 
     .pill-btn {
       background: var(--card);
-      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 6px 10px;
@@ -118,7 +153,6 @@
 
     .card {
       background: var(--card);
-      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px 14px;
@@ -129,6 +163,7 @@
       cursor: pointer;
       transition: transform 0.15s ease, border-color 0.2s ease;
       text-align: start;
+      font-family: inherit;
     }
 
     .card:active {
@@ -159,12 +194,10 @@
       font-size: 15px;
       font-weight: 600;
       line-height: 1.25;
-      color: var(--text);
     }
 
     .card-sub {
       font-size: 12px;
-      color: var(--muted);
       margin-top: 3px;
       line-height: 1.3;
     }
@@ -188,17 +221,16 @@
     .back-btn {
       background: var(--card);
       border: 1px solid var(--border);
-      color: var(--text);
       border-radius: 12px;
       padding: 8px 14px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      font-family: inherit;
     }
 
     .section-box {
       background: var(--card);
-      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
@@ -323,6 +355,7 @@
         }
       }
       document.documentElement.setAttribute("data-theme", resolved);
+      document.body.setAttribute("data-theme", resolved);
     }
 
     function renderHome() {
