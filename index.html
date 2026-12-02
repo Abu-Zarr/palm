@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Palm</title>
+  <title>Palm — Dev</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -61,11 +61,12 @@
     html[data-theme="light"] .back-btn,
     html[data-theme="light"] .section-box,
     html[data-theme="light"] .list-item-btn,
-    html[data-theme="light"] .flashcard,
+    html[data-theme="light"] .num-btn,
     html[data-theme="light"] .secondary-btn,
     html[data-theme="light"] .group-heading,
     html[data-theme="light"] h2,
-    html[data-theme="light"] h3 {
+    html[data-theme="light"] h3,
+    html[data-theme="light"] h4 {
       color: #000000;
     }
 
@@ -77,11 +78,12 @@
     html[data-theme="dark"] .back-btn,
     html[data-theme="dark"] .section-box,
     html[data-theme="dark"] .list-item-btn,
-    html[data-theme="dark"] .flashcard,
+    html[data-theme="dark"] .num-btn,
     html[data-theme="dark"] .secondary-btn,
     html[data-theme="dark"] .group-heading,
     html[data-theme="dark"] h2,
-    html[data-theme="dark"] h3 {
+    html[data-theme="dark"] h3,
+    html[data-theme="dark"] h4 {
       color: #ffffff;
     }
 
@@ -101,7 +103,6 @@
       padding: 16px 16px 36px;
     }
 
-    /* Шапка */
     .header {
       display: flex;
       align-items: center;
@@ -167,7 +168,6 @@
       transform: scale(0.96);
     }
 
-    /* Сетка разделов */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -225,7 +225,6 @@
       line-height: 1.3;
     }
 
-    /* Внутренний экран раздела */
     .view {
       display: none;
     }
@@ -256,11 +255,10 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 20px;
+      padding: 18px;
       line-height: 1.5;
     }
 
-    /* Списки книг, групп и подразделов */
     .stack-list {
       display: flex;
       flex-direction: column;
@@ -303,25 +301,55 @@
       white-space: nowrap;
     }
 
-    .progress-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      margin-bottom: 12px;
+    /* Сетка нумерации 1-50 */
+    .numbers-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
       gap: 8px;
-      flex-wrap: wrap;
     }
 
-    .flashcard {
+    .num-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 6px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .num-btn:active {
+      transform: scale(0.95);
+      border-color: var(--accent);
+    }
+
+    .num-btn.has-content {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .num-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .hadith-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 18px;
+      padding: 16px;
       margin-bottom: 14px;
     }
 
-    .card-image-wrap {
+    .hadith-image-wrap {
       width: 100%;
       border-radius: 14px;
       overflow: hidden;
@@ -330,29 +358,39 @@
       margin-bottom: 14px;
     }
 
-    .card-image-wrap img {
+    .hadith-image-wrap img {
       width: 100%;
       height: auto;
       display: block;
     }
 
-    .card-image-placeholder {
-      padding: 28px 16px;
+    .hadith-image-placeholder {
+      padding: 32px 16px;
       text-align: center;
       font-size: 13px;
     }
 
-    .translation-box {
-      font-size: 15px;
-      line-height: 1.55;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+    .audio-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 14px;
+      margin-top: 12px;
     }
 
-    .audio-bar {
+    .audio-block-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .audio-controls {
       display: flex;
       gap: 8px;
-      margin-top: 16px;
+      align-items: center;
       flex-wrap: wrap;
     }
 
@@ -375,10 +413,10 @@
     }
 
     .secondary-btn {
-      background: var(--bg);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 9px 12px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -391,21 +429,11 @@
       color: var(--accent);
     }
 
-    .nav-actions {
+    .nav-row {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-    }
-
-    .status-chip {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      margin-bottom: 10px;
+      margin-top: 12px;
     }
   </style>
 </head>
@@ -446,84 +474,52 @@
     const NOTES_URL = "https://t.me/PalmaBot/notes";
     const DROPBOX_URL = "https://www.dropbox.com/sh/u3cb88krc4j9168/AAC6X7Tko_ERpEeVj3aEhruva?dl=0";
 
+    // Заполняемые данные для каждого хадиса (1..50).
+    // Для любого номера можно указать:
+    // imageUrl: ссылка или путь к картинке хадиса
+    // recitationUrl: ссылка или путь к аудиоозвучке хадиса
+    // explanationUrl: ссылка или путь к аудиоразъяснению (если есть)
+    const FORTY_HADITH_ITEMS = Array.from({ length: 50 }, (_, idx) => {
+      const num = idx + 1;
+      return {
+        number: num,
+        imageUrl: "",
+        recitationUrl: "",
+        explanationUrl: ""
+      };
+    });
+
     const MEMORIZE_LIBRARY = [
+      {
+        id: "forty_hadith",
+        title: "Сорок хадисов Ан-Навави",
+        type: "numbered_50",
+        items: FORTY_HADITH_ITEMS
+      },
       {
         id: "conditions_la_ilaha",
         title: "Условия Ля иляха илля-Ллаh",
-        topics: [
-          {
-            id: "cond_main",
-            title: "Карточки по теме",
-            cards: [
-              { id: "cond_1", imageUrl: "", audioUrl: "", translation: "" }
-            ]
-          }
-        ]
+        topics: [{ id: "cond_main", title: "Карточки по теме", cards: [] }]
       },
       {
         id: "four_rules",
         title: "Четыре правила",
-        topics: [
-          {
-            id: "four_main",
-            title: "Карточки по теме",
-            cards: [
-              { id: "four_1", imageUrl: "", audioUrl: "", translation: "" }
-            ]
-          }
-        ]
+        topics: [{ id: "four_main", title: "Карточки по теме", cards: [] }]
       },
       {
         id: "nawaqid_al_islam",
         title: "Науакыд уль-Ислям",
-        topics: [
-          {
-            id: "nawaqid_main",
-            title: "Карточки по теме",
-            cards: [
-              { id: "naw_1", imageUrl: "", audioUrl: "", translation: "" }
-            ]
-          }
-        ]
+        topics: [{ id: "nawaqid_main", title: "Карточки по теме", cards: [] }]
       },
       {
         id: "six_fundamentals",
         title: "Шесть основ",
-        topics: [
-          {
-            id: "six_main",
-            title: "Карточки по теме",
-            cards: [
-              { id: "six_1", imageUrl: "", audioUrl: "", translation: "" }
-            ]
-          }
-        ]
-      },
-      {
-        id: "forty_hadith",
-        title: "Сорок хадисов Ан-Навави",
-        topics: [
-          {
-            id: "hadith_main",
-            title: "Хадисы для заучивания",
-            cards: [
-              { id: "had_1", imageUrl: "", audioUrl: "", translation: "" }
-            ]
-          }
-        ]
+        topics: [{ id: "six_main", title: "Карточки по теме", cards: [] }]
       },
       {
         id: "ajurrumiyyah",
         title: "Аджуррумия",
-        topics: [
-          {
-            id: "ajur_main",
-            title: "Карточки по теме",
-            cards: [
-              { id: "ajur_1", imageUrl: "", audioUrl: "", translation: "" }
-            ]
-          }
-        ]
+        topics: [{ id: "ajur_main", title: "Карточки по теме", cards: [] }]
       },
       {
         id: "important_lessons_ummah",
@@ -612,31 +608,27 @@
         back: "← Назад",
         homeTitle: "Главная",
         toBooks: "К книгам",
-        toTopics: "К подразделам",
+        toNumbers: "К списку 1–50",
         themes: { auto: "🌓 Авто", light: "☀️ Светлая", dark: "🌙 Тёмная" },
-        inDev: "Этот раздел готов к наполнению на следующем этапе сборки.",
-        chooseBook: "Выберите книгу или курс:",
-        chooseTopic: "Выберите подраздел:",
-        noCardsYet: "Карточки для этого подраздела ещё не добавлены. Укажите картинки, аудио и перевод в данных раздела.",
-        noImageYet: "Картинка пока не прикреплена (укажите imageUrl для карточки)",
-        noAudioYet: "Аудиоозвучка пока не прикреплена (укажите audioUrl для карточки)",
-        cardWord: "Карточка",
-        ofWord: "из",
-        learnedCount: "Выучено",
-        showTranslation: "Показать перевод",
-        hideTranslation: "Скрыть перевод",
-        listenBtn: "▶ Озвучка",
-        stopAudioBtn: "⏹ Стоп",
+        inDev: "Этот раздел в разработке в тестовом проекте.",
+        chooseBook: "Выберите книгу:",
+        chooseHadithNumber: "Выберите номер хадиса (1–50):",
+        hadithLabel: "Хадис №",
+        noImageYet: "Картинка с хадисом пока не добавлена (укажите imageUrl)",
+        recitationTitle: "Аудиоозвучка",
+        explanationTitle: "Аудиоразъяснение",
+        noRecitation: "Аудиоозвучка для этого хадиса пока не добавлена.",
+        noExplanation: "Аудиоразъяснение для этого хадиса не указано или отсутствует.",
+        playBtn: "▶ Слушать",
+        stopBtn: "⏹ Стоп",
         loopBtn: "🔁 Повтор",
-        prevCard: "← Назад",
-        repeatLater: "Повторить",
-        markLearned: "✓ Выучено",
-        learnedStatus: "Выучено",
+        prevHadith: "← Предыдущий",
+        nextHadith: "Следующий →",
         items: [
           { id: "notes", icon: "📝", title: "Заметки", sub: "Личные конспекты", directUrl: NOTES_URL },
           { id: "lessons", icon: "📂", title: "Сборник уроков", sub: "Архив в Dropbox", directUrl: DROPBOX_URL },
           { id: "quran", icon: "🎧", title: "Аудио Куран", sub: "Чтецы и суры" },
-          { id: "memorize", icon: "🧠", title: "Заучивание", sub: "Карточки с повтором" },
+          { id: "memorize", icon: "🧠", title: "Заучивание", sub: "Карточки и хадисы" },
           { id: "adhkar", icon: "🤲", title: "Зикры", sub: "Утренние и вечерние" },
           { id: "radio", icon: "📻", title: "Радио", sub: "Прямой эфир 24/7" },
           { id: "transcripts", icon: "📖", title: "Конспекты", sub: "Тексты уроков", full: true }
@@ -647,31 +639,27 @@
         back: "← Back",
         homeTitle: "Home",
         toBooks: "Books",
-        toTopics: "Topics",
+        toNumbers: "List 1–50",
         themes: { auto: "🌓 Auto", light: "☀️ Light", dark: "🌙 Dark" },
-        inDev: "This module will be connected in the next step.",
-        chooseBook: "Choose a book or course:",
-        chooseTopic: "Choose a topic:",
-        noCardsYet: "No flashcards added for this topic yet.",
-        noImageYet: "No image attached yet (set imageUrl for this card)",
-        noAudioYet: "No audio attached yet (set audioUrl for this card)",
-        cardWord: "Card",
-        ofWord: "of",
-        learnedCount: "Learned",
-        showTranslation: "Show translation",
-        hideTranslation: "Hide translation",
-        listenBtn: "▶ Audio",
-        stopAudioBtn: "⏹ Stop",
+        inDev: "This section is under development in the test build.",
+        chooseBook: "Choose a book:",
+        chooseHadithNumber: "Choose a hadith number (1–50):",
+        hadithLabel: "Hadith #",
+        noImageYet: "Hadith image not added yet (set imageUrl)",
+        recitationTitle: "Audio Recitation",
+        explanationTitle: "Audio Explanation",
+        noRecitation: "Audio recitation for this hadith is not added yet.",
+        noExplanation: "Audio explanation is not available for this hadith.",
+        playBtn: "▶ Play",
+        stopBtn: "⏹ Stop",
         loopBtn: "🔁 Repeat",
-        prevCard: "← Prev",
-        repeatLater: "Review",
-        markLearned: "✓ Learned",
-        learnedStatus: "Learned",
+        prevHadith: "← Previous",
+        nextHadith: "Next →",
         items: [
           { id: "notes", icon: "📝", title: "Notes", sub: "Personal study notes", directUrl: NOTES_URL },
           { id: "lessons", icon: "📂", title: "Lessons Archive", sub: "Dropbox folders", directUrl: DROPBOX_URL },
           { id: "quran", icon: "🎧", title: "Audio Quran", sub: "Reciters & Surahs" },
-          { id: "memorize", icon: "🧠", title: "Memorization", sub: "Audio flashcards" },
+          { id: "memorize", icon: "🧠", title: "Memorization", sub: "Cards & hadiths" },
           { id: "adhkar", icon: "🤲", title: "Adhkar", sub: "Morning & Evening" },
           { id: "radio", icon: "📻", title: "Radio", sub: "24/7 Live streams" },
           { id: "transcripts", icon: "📖", title: "Transcripts", sub: "Written lectures", full: true }
@@ -682,31 +670,27 @@
         back: "رجوع →",
         homeTitle: "الرئيسية",
         toBooks: "الكتب",
-        toTopics: "المواضيع",
+        toNumbers: "القائمة ١–٥٠",
         themes: { auto: "🌓 تلقائي", light: "☀️ فاتح", dark: "🌙 داكن" },
-        inDev: "سيتم تفعيل هذا القسم في الخطوة القادمة.",
-        chooseBook: "اختر كتابًا أو دورة:",
-        chooseTopic: "اختر موضوعًا:",
-        noCardsYet: "لم تتم إضافة بطاقات لهذا القسم بعد.",
-        noImageYet: "لم تُرفق صورة بعد (أضف imageUrl للبطاقة)",
-        noAudioYet: "لم يُرفق صوت بعد (أضف audioUrl للبطاقة)",
-        cardWord: "بطاقة",
-        ofWord: "من",
-        learnedCount: "محفوظ",
-        showTranslation: "إظهار الترجمة",
-        hideTranslation: "إخفاء الترجمة",
-        listenBtn: "▶ الصوت",
-        stopAudioBtn: "⏹ إيقاف",
+        inDev: "هذا القسم قيد التطوير في النسخة التجريبية.",
+        chooseBook: "اختر كتابًا:",
+        chooseHadithNumber: "اختر رقم الحديث (١–٥٠):",
+        hadithLabel: "الحديث رقم",
+        noImageYet: "لم تُضف صورة الحديث بعد (أضف imageUrl)",
+        recitationTitle: "التلاوة / القراءة الصوتية",
+        explanationTitle: "الشرح الصوتي",
+        noRecitation: "لم تُضف التلاوة الصوتية لهذا الحديث بعد.",
+        noExplanation: "لا يوجد شرح صوتي لهذا الحديث.",
+        playBtn: "▶ تشغيل",
+        stopBtn: "⏹ إيقاف",
         loopBtn: "🔁 تكرار",
-        prevCard: "السابق",
-        repeatLater: "مراجعة",
-        markLearned: "✓ تم الحفظ",
-        learnedStatus: "تم الحفظ",
+        prevHadith: "السابق →",
+        nextHadith: "← التالي",
         items: [
           { id: "notes", icon: "📝", title: "الملاحظات", sub: "تدوين الفوائد", directUrl: NOTES_URL },
           { id: "lessons", icon: "📂", title: "مكتبة الدروس", sub: "ملفات Dropbox", directUrl: DROPBOX_URL },
           { id: "quran", icon: "🎧", title: "القرآن الصوتي", sub: "تلاوات مختارة" },
-          { id: "memorize", icon: "🧠", title: "الحفظ والمراجعة", sub: "بطاقات صوتية" },
+          { id: "memorize", icon: "🧠", title: "الحفظ والمراجعة", sub: "بطاقات وأحاديث" },
           { id: "adhkar", icon: "🤲", title: "الأذكار", sub: "أذكار الصباح والمساء" },
           { id: "radio", icon: "📻", title: "الإذاعة", sub: "بث مباشر ٢٤/٧" },
           { id: "transcripts", icon: "📖", title: "التفريغات", sub: "نصوص الدروس", full: true }
@@ -721,158 +705,92 @@
     let currentTheme = localStorage.getItem("palm_theme") || "auto";
     let activeSectionId = null;
 
-    // Состояние раздела Заучивание
     let selectedBookId = null;
-    let selectedTopicId = null;
-    let cardIndex = 0;
-    let showTranslation = true;
-    let loopEnabled = false;
-    let isPlayingAudio = false;
-    let audioNotice = "";
-    let htmlAudio = null;
-    let learnedIds = JSON.parse(localStorage.getItem("palm_learned_cards") || "[]");
+    let selectedHadithNumber = null;
 
-    // Навигация назад в Telegram Android без сворачивания окна
-    let ignoreNextPopstate = false;
+    // Состояние аудио: "recitation" | "explanation" | null
+    let activeAudioSlot = null;
+    let loopSlot = { recitation: false, explanation: false };
+    let audioErrorSlot = null;
+    let currentAudio = null;
 
-    function pushGuardHistory() {
-      if (!window.history || typeof window.history.pushState !== "function") return;
-      ignoreNextPopstate = true;
-      window.history.pushState({ palmStep: Date.now() }, "");
-      window.history.pushState({ palmStep: Date.now() + 1 }, "");
-      setTimeout(() => {
-        ignoreNextPopstate = false;
-      }, 60);
+    function stopAudio() {
+      activeAudioSlot = null;
+      audioErrorSlot = null;
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      }
     }
 
-    function syncBackButtonAndGuard() {
-      const isInside = Boolean(activeSectionId);
-      if (tg) {
-        if (tg.BackButton) {
-          if (isInside) tg.BackButton.show();
-          else tg.BackButton.hide();
-        }
-        if (typeof tg.enableClosingConfirmation === "function" && typeof tg.disableClosingConfirmation === "function") {
-          if (isInside) tg.enableClosingConfirmation();
-          else tg.disableClosingConfirmation();
-        }
+    function playSlotAudio(slot, url) {
+      const dict = i18n[currentLang];
+      const wasSameActive = activeAudioSlot === slot;
+      stopAudio();
+      if (wasSameActive) {
+        renderHadithDetail();
+        return;
       }
+
+      if (!url) {
+        audioErrorSlot = slot;
+        renderHadithDetail();
+        return;
+      }
+
+      activeAudioSlot = slot;
+      currentAudio = new Audio(url);
+
+      currentAudio.onended = () => {
+        if (loopSlot[slot] && activeAudioSlot === slot) {
+          setTimeout(() => {
+            if (loopSlot[slot] && activeAudioSlot === slot) {
+              playSlotAudio(slot, url);
+            }
+          }, 450);
+        } else {
+          activeAudioSlot = null;
+          renderHadithDetail();
+        }
+      };
+
+      currentAudio.onerror = () => {
+        activeAudioSlot = null;
+        audioErrorSlot = slot;
+        renderHadithDetail();
+      };
+
+      currentAudio.play().catch(() => {
+        activeAudioSlot = null;
+        audioErrorSlot = slot;
+        renderHadithDetail();
+      });
+
+      renderHadithDetail();
     }
 
     function goHomeScreen() {
       stopAudio();
       activeSectionId = null;
       selectedBookId = null;
-      selectedTopicId = null;
+      selectedHadithNumber = null;
       document.getElementById("detailView").classList.remove("active");
       document.getElementById("homeView").classList.add("active");
       document.getElementById("detailContent").innerHTML = "";
-      syncBackButtonAndGuard();
     }
 
-    function stepBackInternal() {
-      if (!activeSectionId) return false;
-
+    function stepBack() {
       if (activeSectionId === "memorize") {
-        if (selectedTopicId) {
-          renderMemorizeTopics();
-          return true;
+        if (selectedHadithNumber !== null) {
+          renderHadithNumbers();
+          return;
         }
-        if (selectedBookId) {
+        if (selectedBookId !== null) {
           renderMemorizeBooks();
-          return true;
+          return;
         }
       }
-
       goHomeScreen();
-      return true;
-    }
-
-    if (tg && tg.BackButton && typeof tg.BackButton.onClick === "function") {
-      tg.BackButton.onClick(() => {
-        stepBackInternal();
-      });
-    }
-
-    window.addEventListener("popstate", () => {
-      if (ignoreNextPopstate) return;
-      if (activeSectionId) {
-        const handled = stepBackInternal();
-        if (handled) {
-          pushGuardHistory();
-        }
-      }
-    });
-
-    function stopAudio() {
-      isPlayingAudio = false;
-      audioNotice = "";
-      if (htmlAudio) {
-        htmlAudio.pause();
-        htmlAudio.currentTime = 0;
-      }
-    }
-
-    function getBookById(bookId) {
-      return MEMORIZE_LIBRARY.find((b) => b.id === bookId) || null;
-    }
-
-    function getAllTopicsInBook(book) {
-      if (!book) return [];
-      if (Array.isArray(book.topics)) return book.topics;
-      if (Array.isArray(book.groups)) {
-        return book.groups.flatMap((g) => g.topics || []);
-      }
-      return [];
-    }
-
-    function getTopicById(book, topicId) {
-      return getAllTopicsInBook(book).find((t) => t.id === topicId) || null;
-    }
-
-    function playCardAudio(card) {
-      const dict = i18n[currentLang];
-      stopAudio();
-
-      if (!card || !card.audioUrl) {
-        audioNotice = dict.noAudioYet;
-        renderMemorizeCard();
-        return;
-      }
-
-      isPlayingAudio = true;
-      htmlAudio = new Audio(card.audioUrl);
-
-      htmlAudio.onended = () => {
-        if (loopEnabled && isPlayingAudio && selectedTopicId) {
-          setTimeout(() => {
-            if (loopEnabled && isPlayingAudio) {
-              playCardAudio(card);
-            }
-          }, 500);
-        } else {
-          isPlayingAudio = false;
-          renderMemorizeCard();
-        }
-      };
-
-      htmlAudio.onerror = () => {
-        isPlayingAudio = false;
-        audioNotice = dict.noAudioYet;
-        renderMemorizeCard();
-      };
-
-      htmlAudio.play().catch(() => {
-        isPlayingAudio = false;
-        audioNotice = dict.noAudioYet;
-        renderMemorizeCard();
-      });
-
-      renderMemorizeCard();
-    }
-
-    function saveLearned() {
-      localStorage.setItem("palm_learned_cards", JSON.stringify(learnedIds));
     }
 
     function applyTheme() {
@@ -901,7 +819,6 @@
       logoHomeBtn.title = dict.homeTitle;
       logoHomeBtn.setAttribute("aria-label", dict.homeTitle);
       applyTheme();
-      syncBackButtonAndGuard();
 
       const grid = document.getElementById("menuGrid");
       grid.innerHTML = "";
@@ -930,21 +847,67 @@
     function renderMemorizeBooks() {
       stopAudio();
       selectedBookId = null;
-      selectedTopicId = null;
-      syncBackButtonAndGuard();
-
+      selectedHadithNumber = null;
       const dict = i18n[currentLang];
       const box = document.getElementById("detailContent");
 
-      let html = `<p class="muted-text" style="margin-bottom: 12px;">${dict.chooseBook}</p><div class="stack-list">`;
-
+      let html = `<p class="muted-text" style="margin-bottom:12px;">${dict.chooseBook}</p><div class="stack-list">`;
       MEMORIZE_LIBRARY.forEach((book) => {
-        const topics = getAllTopicsInBook(book);
-        const totalCards = topics.reduce((sum, t) => sum + ((t.cards && t.cards.length) || 0), 0);
+        const countBadge = book.type === "numbered_50" ? "1–50" : "";
         html += `
           <button class="list-item-btn" data-book-id="${book.id}">
-            <div class="card-title">${book.title}</div>
-            <span class="badge">${totalCards}</span>
+            <span class="card-title">${book.title}</span>
+            ${countBadge ? `<span class="badge">${countBadge}</span>` : ""}
+          </button>
+        `;
+      });
+      html += `</div>`;
+      box.innerHTML = html;
+
+      box.querySelectorAll("[data-book-id]").forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.getAttribute("data-book-id");
+          const book = MEMORIZE_LIBRARY.find((b) => b.id === id);
+          selectedBookId = id;
+          if (book && book.type === "numbered_50") {
+            renderHadithNumbers();
+          } else {
+            box.innerHTML = `
+              <div style="margin-bottom:12px;">
+                <button class="secondary-btn" id="toBooksBtn">📚 ${dict.toBooks}</button>
+              </div>
+              <div class="section-box"><p class="muted-text">${dict.inDev}</p></div>
+            `;
+            document.getElementById("toBooksBtn").onclick = renderMemorizeBooks;
+          }
+        };
+      });
+    }
+
+    function renderHadithNumbers() {
+      stopAudio();
+      selectedHadithNumber = null;
+      const dict = i18n[currentLang];
+      const book = MEMORIZE_LIBRARY.find((b) => b.id === selectedBookId);
+      const box = document.getElementById("detailContent");
+
+      const items = (book && book.items) || FORTY_HADITH_ITEMS;
+
+      let html = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+          <button class="secondary-btn" id="toBooksBtn">📚 ${dict.toBooks}</button>
+          <span class="muted-text" style="font-size:13px; font-weight:600;">${book ? book.title : ""}</span>
+        </div>
+        <p class="muted-text" style="margin-bottom:12px;">${dict.chooseHadithNumber}</p>
+        <div class="numbers-grid">
+      `;
+
+      items.forEach((item) => {
+        const hasAny = Boolean(item.imageUrl || item.recitationUrl || item.explanationUrl);
+        html += `
+          <button class="num-btn ${hasAny ? "has-content" : ""}" data-hadith-num="${item.number}">
+            <span>${item.number}</span>
+            ${hasAny ? `<span class="num-dot"></span>` : ""}
           </button>
         `;
       });
@@ -952,228 +915,141 @@
       html += `</div>`;
       box.innerHTML = html;
 
-      box.querySelectorAll("[data-book-id]").forEach((btn) => {
+      document.getElementById("toBooksBtn").onclick = renderMemorizeBooks;
+
+      box.querySelectorAll("[data-hadith-num]").forEach((btn) => {
         btn.onclick = () => {
-          selectedBookId = btn.getAttribute("data-book-id");
-          selectedTopicId = null;
-          pushGuardHistory();
-          renderMemorizeTopics();
+          selectedHadithNumber = Number(btn.getAttribute("data-hadith-num"));
+          renderHadithDetail();
         };
       });
     }
 
-    function renderMemorizeTopics() {
-      stopAudio();
-      selectedTopicId = null;
-      syncBackButtonAndGuard();
-
+    function renderHadithDetail() {
       const dict = i18n[currentLang];
-      const book = getBookById(selectedBookId);
-      if (!book) {
-        renderMemorizeBooks();
-        return;
-      }
+      const book = MEMORIZE_LIBRARY.find((b) => b.id === selectedBookId);
+      const items = (book && book.items) || FORTY_HADITH_ITEMS;
+      const item = items.find((h) => h.number === selectedHadithNumber) || items[0];
+
+      const isRecPlaying = activeAudioSlot === "recitation";
+      const isExpPlaying = activeAudioSlot === "explanation";
+      const hasExplanation = Boolean(item.explanationUrl && item.explanationUrl.trim().length > 0);
 
       const box = document.getElementById("detailContent");
-      let html = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
-          <button class="secondary-btn" id="toBooksBtn">📚 ${dict.toBooks}</button>
-          <span class="muted-text" style="font-size:13px; font-weight:600;">${book.title}</span>
-        </div>
-        <p class="muted-text" style="margin-bottom: 10px;">${dict.chooseTopic}</p>
-      `;
-
-      if (Array.isArray(book.groups)) {
-        book.groups.forEach((group) => {
-          html += `<div class="group-heading">${group.title}</div><div class="stack-list">`;
-          (group.topics || []).forEach((topic) => {
-            const count = (topic.cards && topic.cards.length) || 0;
-            html += `
-              <button class="list-item-btn" data-topic-id="${topic.id}">
-                <span style="font-size:14px; font-weight:600;">${topic.title}</span>
-                <span class="badge">${count}</span>
-              </button>
-            `;
-          });
-          html += `</div>`;
-        });
-      } else if (Array.isArray(book.topics)) {
-        html += `<div class="stack-list">`;
-        book.topics.forEach((topic) => {
-          const count = (topic.cards && topic.cards.length) || 0;
-          html += `
-            <button class="list-item-btn" data-topic-id="${topic.id}">
-              <span style="font-size:14px; font-weight:600;">${topic.title}</span>
-              <span class="badge">${count}</span>
-            </button>
-          `;
-        });
-        html += `</div>`;
-      }
-
-      box.innerHTML = html;
-
-      document.getElementById("toBooksBtn").onclick = () => renderMemorizeBooks();
-
-      box.querySelectorAll("[data-topic-id]").forEach((btn) => {
-        btn.onclick = () => {
-          selectedTopicId = btn.getAttribute("data-topic-id");
-          cardIndex = 0;
-          pushGuardHistory();
-          renderMemorizeCard();
-        };
-      });
-    }
-
-    function renderMemorizeCard() {
-      syncBackButtonAndGuard();
-      const dict = i18n[currentLang];
-      const book = getBookById(selectedBookId);
-      const topic = getTopicById(book, selectedTopicId);
-      if (!book || !topic) {
-        renderMemorizeBooks();
-        return;
-      }
-
-      const box = document.getElementById("detailContent");
-      const cards = topic.cards || [];
-
-      if (!cards.length) {
-        box.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
-            <button class="secondary-btn" id="toTopicsBtn">← ${dict.toTopics}</button>
-            <span class="muted-text" style="font-size:13px; font-weight:600;">${topic.title}</span>
-          </div>
-          <div class="section-box">
-            <p class="muted-text">${dict.noCardsYet}</p>
-          </div>
-        `;
-        document.getElementById("toTopicsBtn").onclick = () => renderMemorizeTopics();
-        return;
-      }
-
-      if (cardIndex >= cards.length) cardIndex = 0;
-      const card = cards[cardIndex];
-      const isLearned = learnedIds.includes(card.id);
-      const learnedTotal = cards.filter((c) => learnedIds.includes(c.id)).length;
-      const hasTranslation = Boolean(card.translation && card.translation.trim().length > 0);
-
       box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
-          <button class="secondary-btn" id="toTopicsBtn">← ${dict.toTopics}</button>
-          <span class="badge">${dict.learnedCount}: ${learnedTotal}/${cards.length}</span>
+          <button class="secondary-btn" id="toNumbersBtn">← ${dict.toNumbers}</button>
+          <span class="badge">${dict.hadithLabel} ${item.number} / 50</span>
         </div>
 
-        <div class="progress-row">
-          <span class="muted-text">${dict.cardWord} ${cardIndex + 1} ${dict.ofWord} ${cards.length}</span>
-          <span class="muted-text">${topic.title}</span>
-        </div>
-
-        <div class="flashcard">
-          ${isLearned ? `<div class="status-chip">${dict.learnedStatus}</div>` : ""}
-
-          <div class="card-image-wrap">
+        <div class="hadith-card">
+          <div class="hadith-image-wrap">
             ${
-              card.imageUrl
-                ? `<img src="${card.imageUrl}" alt="${topic.title}" />`
-                : `<div class="card-image-placeholder muted-text">🖼 ${dict.noImageYet}</div>`
+              item.imageUrl
+                ? `<img src="${item.imageUrl}" alt="${dict.hadithLabel} ${item.number}" />`
+                : `<div class="hadith-image-placeholder muted-text">🖼 ${dict.noImageYet}</div>`
             }
           </div>
 
-          ${
-            hasTranslation && showTranslation
-              ? `<div class="translation-box">${card.translation}</div>`
-              : ""
-          }
-
-          ${
-            audioNotice
-              ? `<p class="muted-text" style="font-size:12px; margin-top:10px;">${audioNotice}</p>`
-              : ""
-          }
-
-          <div class="audio-bar">
-            <button class="primary-btn" id="audioToggleBtn">
-              ${isPlayingAudio ? dict.stopAudioBtn : dict.listenBtn}
-            </button>
-            <button class="secondary-btn ${loopEnabled ? "active-loop" : ""}" id="loopToggleBtn">
-              ${dict.loopBtn}
-            </button>
+          <div class="audio-block">
+            <div class="audio-block-title">
+              <span>🎧 ${dict.recitationTitle}</span>
+            </div>
+            <div class="audio-controls">
+              <button class="primary-btn" id="recPlayBtn">
+                ${isRecPlaying ? dict.stopBtn : dict.playBtn}
+              </button>
+              <button class="secondary-btn ${loopSlot.recitation ? "active-loop" : ""}" id="recLoopBtn">
+                ${dict.loopBtn}
+              </button>
+            </div>
             ${
-              hasTranslation
-                ? `<button class="secondary-btn" id="translationToggleBtn">
-                    ${showTranslation ? dict.hideTranslation : dict.showTranslation}
-                   </button>`
+              audioErrorSlot === "recitation" || (!item.recitationUrl && audioErrorSlot === "recitation")
+                ? `<p class="muted-text" style="font-size:12px; margin-top:8px;">${dict.noRecitation}</p>`
+                : ""
+            }
+          </div>
+
+          <div class="audio-block">
+            <div class="audio-block-title">
+              <span>🎙 ${dict.explanationTitle}</span>
+            </div>
+            ${
+              hasExplanation
+                ? `
+                  <div class="audio-controls">
+                    <button class="primary-btn" id="expPlayBtn">
+                      ${isExpPlaying ? dict.stopBtn : dict.playBtn}
+                    </button>
+                    <button class="secondary-btn ${loopSlot.explanation ? "active-loop" : ""}" id="expLoopBtn">
+                      ${dict.loopBtn}
+                    </button>
+                  </div>
+                `
+                : `<p class="muted-text" style="font-size:12px;">${dict.noExplanation}</p>`
+            }
+            ${
+              audioErrorSlot === "explanation"
+                ? `<p class="muted-text" style="font-size:12px; margin-top:8px;">${dict.noExplanation}</p>`
                 : ""
             }
           </div>
         </div>
 
-        <div class="nav-actions">
-          <button class="secondary-btn" id="prevCardBtn">${dict.prevCard}</button>
-          <button class="secondary-btn" id="repeatLaterBtn">${dict.repeatLater}</button>
-          <button class="primary-btn" id="markLearnedBtn" style="min-width:0;">${dict.markLearned}</button>
+        <div class="nav-row">
+          <button class="secondary-btn" id="prevHadithBtn">${dict.prevHadith}</button>
+          <button class="secondary-btn" id="nextHadithBtn">${dict.nextHadith}</button>
         </div>
       `;
 
-      document.getElementById("toTopicsBtn").onclick = () => renderMemorizeTopics();
+      document.getElementById("toNumbersBtn").onclick = renderHadithNumbers;
 
-      document.getElementById("audioToggleBtn").onclick = () => {
-        if (isPlayingAudio) {
-          stopAudio();
-          renderMemorizeCard();
-        } else {
-          playCardAudio(card);
-        }
+      document.getElementById("recPlayBtn").onclick = () => {
+        playSlotAudio("recitation", item.recitationUrl);
       };
 
-      document.getElementById("loopToggleBtn").onclick = () => {
-        loopEnabled = !loopEnabled;
-        if (!loopEnabled && isPlayingAudio) {
+      document.getElementById("recLoopBtn").onclick = () => {
+        loopSlot.recitation = !loopSlot.recitation;
+        if (!loopSlot.recitation && activeAudioSlot === "recitation") {
           stopAudio();
         }
-        renderMemorizeCard();
+        renderHadithDetail();
       };
 
-      const trBtn = document.getElementById("translationToggleBtn");
-      if (trBtn) {
-        trBtn.onclick = () => {
-          showTranslation = !showTranslation;
-          renderMemorizeCard();
+      const expPlayBtn = document.getElementById("expPlayBtn");
+      if (expPlayBtn) {
+        expPlayBtn.onclick = () => {
+          playSlotAudio("explanation", item.explanationUrl);
         };
       }
 
-      document.getElementById("prevCardBtn").onclick = () => {
+      const expLoopBtn = document.getElementById("expLoopBtn");
+      if (expLoopBtn) {
+        expLoopBtn.onclick = () => {
+          loopSlot.explanation = !loopSlot.explanation;
+          if (!loopSlot.explanation && activeAudioSlot === "explanation") {
+            stopAudio();
+          }
+          renderHadithDetail();
+        };
+      }
+
+      document.getElementById("prevHadithBtn").onclick = () => {
         stopAudio();
-        cardIndex = (cardIndex - 1 + cards.length) % cards.length;
-        renderMemorizeCard();
+        selectedHadithNumber = selectedHadithNumber > 1 ? selectedHadithNumber - 1 : 50;
+        renderHadithDetail();
       };
 
-      document.getElementById("repeatLaterBtn").onclick = () => {
+      document.getElementById("nextHadithBtn").onclick = () => {
         stopAudio();
-        learnedIds = learnedIds.filter((id) => id !== card.id);
-        saveLearned();
-        cardIndex = (cardIndex + 1) % cards.length;
-        renderMemorizeCard();
-      };
-
-      document.getElementById("markLearnedBtn").onclick = () => {
-        stopAudio();
-        if (!learnedIds.includes(card.id)) {
-          learnedIds.push(card.id);
-          saveLearned();
-        }
-        cardIndex = (cardIndex + 1) % cards.length;
-        renderMemorizeCard();
+        selectedHadithNumber = selectedHadithNumber < 50 ? selectedHadithNumber + 1 : 1;
+        renderHadithDetail();
       };
     }
 
     function openSection(item) {
       stopAudio();
       activeSectionId = item.id;
-      pushGuardHistory();
-      syncBackButtonAndGuard();
-
       const dict = i18n[currentLang];
       document.getElementById("homeView").classList.remove("active");
       document.getElementById("detailView").classList.add("active");
@@ -1184,21 +1060,13 @@
         return;
       }
 
-      const box = document.getElementById("detailContent");
-      box.innerHTML = `
-        <div class="section-box">
-          <p>${dict.inDev}</p>
-        </div>
+      document.getElementById("detailContent").innerHTML = `
+        <div class="section-box"><p class="muted-text">${dict.inDev}</p></div>
       `;
     }
 
-    document.getElementById("logoHomeBtn").onclick = () => {
-      goHomeScreen();
-    };
-
-    document.getElementById("backBtn").onclick = () => {
-      stepBackInternal();
-    };
+    document.getElementById("logoHomeBtn").onclick = goHomeScreen;
+    document.getElementById("backBtn").onclick = stepBack;
 
     document.getElementById("langBtn").onclick = () => {
       const nextIdx = (langs.indexOf(currentLang) + 1) % langs.length;
@@ -1206,8 +1074,8 @@
       localStorage.setItem("palm_lang", currentLang);
       renderHome();
       if (activeSectionId === "memorize") {
-        if (selectedTopicId) renderMemorizeCard();
-        else if (selectedBookId) renderMemorizeTopics();
+        if (selectedHadithNumber !== null) renderHadithDetail();
+        else if (selectedBookId !== null) renderHadithNumbers();
         else renderMemorizeBooks();
       }
     };
