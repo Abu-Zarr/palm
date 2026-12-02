@@ -97,7 +97,9 @@
       padding: 16px 16px 36px;
     }
 
+    /* Шапка всегда в одинаковом порядке слева направо независимо от языка */
     .header {
+      direction: ltr;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -160,6 +162,13 @@
 
     .pill-btn:active {
       transform: scale(0.96);
+    }
+
+    html[dir="rtl"] .section-box,
+    html[dir="rtl"] .muted-text,
+    html[dir="rtl"] .card-title,
+    html[dir="rtl"] .card-sub {
+      text-align: right;
     }
 
     .grid {
