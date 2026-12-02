@@ -235,6 +235,7 @@
     }
 
     const NOTES_URL = "https://t.me/PalmaBot/notes";
+    const DROPBOX_URL = "https://www.dropbox.com/sh/u3cb88krc4j9168/AAC6X7Tko_ERpEeVj3aEhruva?dl=0";
 
     function openExternalLink(url) {
       if (tg && url.startsWith("https://t.me/") && typeof tg.openTelegramLink === "function") {
@@ -255,7 +256,7 @@
         inDev: "Этот раздел готов к наполнению на следующем этапе сборки.",
         items: [
           { id: "notes", icon: "📝", title: "Заметки", sub: "Личные конспекты", directUrl: NOTES_URL },
-          { id: "lessons", icon: "📂", title: "Сборник уроков", sub: "Архив в Dropbox" },
+          { id: "lessons", icon: "📂", title: "Сборник уроков", sub: "Архив в Dropbox", directUrl: DROPBOX_URL },
           { id: "quran", icon: "🎧", title: "Аудио Куран", sub: "Чтецы и суры" },
           { id: "memorize", icon: "🧠", title: "Заучивание", sub: "Карточки с повтором" },
           { id: "adhkar", icon: "🤲", title: "Зикры", sub: "Утренние и вечерние" },
@@ -270,7 +271,7 @@
         inDev: "This module will be connected in the next step.",
         items: [
           { id: "notes", icon: "📝", title: "Notes", sub: "Personal study notes", directUrl: NOTES_URL },
-          { id: "lessons", icon: "📂", title: "Lessons Archive", sub: "Dropbox folders" },
+          { id: "lessons", icon: "📂", title: "Lessons Archive", sub: "Dropbox folders", directUrl: DROPBOX_URL },
           { id: "quran", icon: "🎧", title: "Audio Quran", sub: "Reciters & Surahs" },
           { id: "memorize", icon: "🧠", title: "Memorization", sub: "Audio flashcards" },
           { id: "adhkar", icon: "🤲", title: "Adhkar", sub: "Morning & Evening" },
@@ -285,7 +286,7 @@
         inDev: "سيتم تفعيل هذا القسم في الخطوة القادمة.",
         items: [
           { id: "notes", icon: "📝", title: "الملاحظات", sub: "تدوين الفوائد", directUrl: NOTES_URL },
-          { id: "lessons", icon: "📂", title: "مكتبة الدروس", sub: "ملفات Dropbox" },
+          { id: "lessons", icon: "📂", title: "مكتبة الدروس", sub: "ملفات Dropbox", directUrl: DROPBOX_URL },
           { id: "quran", icon: "🎧", title: "القرآن الصوتي", sub: "تلاوات مختارة" },
           { id: "memorize", icon: "🧠", title: "الحفظ والمراجعة", sub: "بطاقات صوتية" },
           { id: "adhkar", icon: "🤲", title: "الأذكار", sub: "أذكار الصباح والمساء" },
