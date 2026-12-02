@@ -41,6 +41,11 @@
       min-height: 100vh;
     }
 
+    button {
+      font-family: inherit;
+      color: inherit;
+    }
+
     .app {
       max-width: 520px;
       margin: 0 auto;
@@ -80,6 +85,7 @@
       font-size: 22px;
       font-weight: 700;
       letter-spacing: -0.3px;
+      color: var(--text);
     }
 
     .controls {
@@ -112,6 +118,7 @@
 
     .card {
       background: var(--card);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px 14px;
@@ -152,6 +159,7 @@
       font-size: 15px;
       font-weight: 600;
       line-height: 1.25;
+      color: var(--text);
     }
 
     .card-sub {
@@ -190,6 +198,7 @@
 
     .section-box {
       background: var(--card);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
@@ -247,7 +256,6 @@
       }
     }
 
-    // Словари переводов (RU, EN, AR)
     const i18n = {
       ru: {
         dir: "ltr",
@@ -382,6 +390,10 @@
       localStorage.setItem("palm_theme", currentTheme);
       applyTheme();
     };
+
+    if (tg && typeof tg.onEvent === "function") {
+      tg.onEvent("themeChanged", applyTheme);
+    }
 
     renderHome();
   </script>
