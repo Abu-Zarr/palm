@@ -515,7 +515,11 @@
     const MEMORIZE_LIBRARY = [
       {
         id: "forty_hadith",
-        title: "Сорок хадисов Ан-Навави",
+        title: {
+          ru: "Сорок хадисов Ан-Навави",
+          en: "Forty Hadith of An-Nawawi",
+          ar: "الأربعون النووية"
+        },
         type: "numbered_50",
         items: FORTY_HADITH_ITEMS
       }
@@ -594,25 +598,95 @@
           { id: "radio", icon: "📻", title: "Радио", sub: "Прямой эфир 24/7" },
           { id: "transcripts", icon: "📖", title: "Конспекты", sub: "Тексты уроков", full: true }
         ]
+      },
+      en: {
+        dir: "ltr",
+        back: "← Back",
+        homeTitle: "Home",
+        toBooks: "Books",
+        toNumbers: "List 1–50",
+        themes: { auto: "🌓 Auto", light: "☀️ Light", dark: "🌙 Dark" },
+        inDev: "This section is under development in the test build.",
+        chooseBook: "Choose a book:",
+        chooseHadithNumber: "Choose a hadith number (1–50):",
+        hadithLabel: "Hadith #",
+        noImageYet: "Hadith image not added yet (set imageUrl)",
+        recitationTitle: "Audio Recitation",
+        explanationTitle: "Audio Explanation",
+        noRecitation: "Audio recitation for this hadith is not added yet.",
+        noExplanation: "Audio explanation link is not set for this hadith.",
+        expError: "Failed to load audio explanation stream. Check Dropbox link permissions.",
+        playBtn: "▶ Play",
+        pauseBtn: "⏸ Pause",
+        stopBtn: "⏹ Stop",
+        rewindBack: "⏪ -15s",
+        forwardNext: "+15s ⏩",
+        loopBtn: "🔁 Repeat",
+        prevHadith: "← Previous",
+        nextHadith: "Next →",
+        items: [
+          { id: "notes", icon: "📝", title: "Notes", sub: "Personal study notes", directUrl: NOTES_URL },
+          { id: "lessons", icon: "📂", title: "Lessons Archive", sub: "Dropbox folders", directUrl: DROPBOX_URL },
+          { id: "quran", icon: "🎧", title: "Audio Quran", sub: "Reciters & Surahs" },
+          { id: "memorize", icon: "🧠", title: "Memorization", sub: "Cards & hadiths" },
+          { id: "adhkar", icon: "🤲", title: "Adhkar", sub: "Morning & Evening" },
+          { id: "radio", icon: "📻", title: "Radio", sub: "24/7 Live streams" },
+          { id: "transcripts", icon: "📖", title: "Transcripts", sub: "Written lectures", full: true }
+        ]
+      },
+      ar: {
+        dir: "rtl",
+        back: "رجوع →",
+        homeTitle: "الرئيسية",
+        toBooks: "الكتب",
+        toNumbers: "القائمة ١–٥٠",
+        themes: { auto: "🌓 تلقائي", light: "☀️ فاتح", dark: "🌙 داكن" },
+        inDev: "هذا القسم قيد التطوير في النسخة التجريبية.",
+        chooseBook: "اختر كتابًا:",
+        chooseHadithNumber: "اختر رقم الحديث (١–٥٠):",
+        hadithLabel: "الحديث رقم",
+        noImageYet: "لم تُضف صورة الحديث بعد (أضف imageUrl)",
+        recitationTitle: "التلاوة / القراءة الصوتية",
+        explanationTitle: "الشرح الصوتي",
+        noRecitation: "لم تُضف التلاوة الصوتية لهذا الحديث بعد.",
+        noExplanation: "لم يُضف رابط الشرح الصوتي لهذا الحديث.",
+        expError: "تعذر تحميل الشرح الصوتي. تحقق من صلاحيات رابط Dropbox.",
+        playBtn: "▶ تشغيل",
+        pauseBtn: "⏸ إيقاف مؤقت",
+        stopBtn: "⏹ إيقاف",
+        rewindBack: "⏪ -١٥ث",
+        forwardNext: "+١٥ث ⏩",
+        loopBtn: "🔁 تكرار",
+        prevHadith: "السابق →",
+        nextHadith: "← التالي",
+        items: [
+          { id: "notes", icon: "📝", title: "الملاحظات", sub: "تدوين الفوائد", directUrl: NOTES_URL },
+          { id: "lessons", icon: "📂", title: "مكتبة الدروس", sub: "ملفات Dropbox", directUrl: DROPBOX_URL },
+          { id: "quran", icon: "🎧", title: "القرآن الصوتي", sub: "تلاوات مختارة" },
+          { id: "memorize", icon: "🧠", title: "الحفظ والمراجعة", sub: "بطاقات وأحاديث" },
+          { id: "adhkar", icon: "🤲", title: "الأذكار", sub: "أذكار الصباح والمساء" },
+          { id: "radio", icon: "📻", title: "الإذاعة", sub: "بث مباشر ٢٤/٧" },
+          { id: "transcripts", icon: "📖", title: "التفريغات", sub: "نصوص الدروس", full: true }
+        ]
       }
     };
 
+    const langs = ["ru", "en", "ar"];
     const themeModes = ["auto", "light", "dark"];
     const speedOptions = [1, 1.25, 1.5];
 
-    let currentLang = "ru";
+    let currentLang = localStorage.getItem("palm_lang") || "ru";
+    if (!i18n[currentLang]) currentLang = "ru";
     let currentTheme = localStorage.getItem("palm_theme") || "auto";
     let activeSectionId = null;
     let selectedBookId = null;
     let selectedHadithNumber = null;
 
-    // Состояние озвучки
     let isRecPlaying = false;
     let loopRec = false;
     let recError = false;
     let recAudio = null;
 
-    // Состояние расширенного плеера разъяснения
     let expAudio = null;
     let expSourceUrl = "";
     let isExpPlaying = false;
@@ -622,6 +696,12 @@
     let isSeekingExp = false;
 
     let ignoreNextPopstate = false;
+
+    function getBookTitle(book) {
+      if (!book) return "";
+      if (typeof book.title === "string") return book.title;
+      return book.title[currentLang] || book.title.ru || "";
+    }
 
     function pushGuardHistory() {
       if (!window.history || typeof window.history.pushState !== "function") return;
@@ -869,6 +949,7 @@
       const dict = i18n[currentLang];
       document.documentElement.dir = dict.dir;
       document.documentElement.lang = currentLang;
+      document.getElementById("langBtn").textContent = currentLang.toUpperCase();
       document.getElementById("backBtn").textContent = dict.back;
       document.getElementById("logoHomeBtn").title = dict.homeTitle;
       document.getElementById("logoHomeBtn").setAttribute("aria-label", dict.homeTitle);
@@ -912,7 +993,7 @@
       MEMORIZE_LIBRARY.forEach((book) => {
         html += `
           <button class="list-item-btn" data-book-id="${book.id}">
-            <span class="card-title">${book.title}</span>
+            <span class="card-title">${getBookTitle(book)}</span>
             <span class="badge">1–50</span>
           </button>
         `;
@@ -942,7 +1023,7 @@
       let html = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
           <button class="secondary-btn" id="toBooksBtn">📚 ${dict.toBooks}</button>
-          <span class="muted-text" style="font-size:13px; font-weight:600;">${book ? book.title : ""}</span>
+          <span class="muted-text" style="font-size:13px; font-weight:600;">${getBookTitle(book)}</span>
         </div>
         <p class="muted-text" style="margin-bottom:12px;">${dict.chooseHadithNumber}</p>
         <div class="numbers-grid">
@@ -1149,6 +1230,30 @@
       };
     }
 
+    function refreshCurrentScreenText() {
+      const dict = i18n[currentLang];
+      if (!activeSectionId) return;
+
+      const menuItem = dict.items.find((it) => it.id === activeSectionId);
+      if (menuItem) {
+        document.getElementById("detailTitle").textContent = `${menuItem.icon} ${menuItem.title}`;
+      }
+
+      if (activeSectionId === "memorize") {
+        if (selectedHadithNumber !== null) {
+          renderHadithDetail();
+        } else if (selectedBookId !== null) {
+          renderHadithNumbers();
+        } else {
+          renderMemorizeBooks();
+        }
+      } else {
+        document.getElementById("detailContent").innerHTML = `
+          <div class="section-box"><p class="muted-text">${dict.inDev}</p></div>
+        `;
+      }
+    }
+
     function openSection(item) {
       stopAllAudio();
       activeSectionId = item.id;
@@ -1173,6 +1278,14 @@
     document.getElementById("logoHomeBtn").onclick = goHomeScreen;
     document.getElementById("backBtn").onclick = () => {
       stepBack();
+    };
+
+    document.getElementById("langBtn").onclick = () => {
+      const nextIdx = (langs.indexOf(currentLang) + 1) % langs.length;
+      currentLang = langs[nextIdx];
+      localStorage.setItem("palm_lang", currentLang);
+      renderHome();
+      refreshCurrentScreenText();
     };
 
     document.getElementById("themeBtn").onclick = () => {
