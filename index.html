@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Palm</title>
+  <!-- Подключаем официальный скрипт Telegram Mini Apps -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #71717a;
+      --accent: #0d9488;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+      --border: #e4e4e7;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111315;
+      --card: #1c1f24;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --border: #272a30;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+
+    /* Шапка */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Сетка разделов */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+      text-align: start;
+    }
+
+    .card:active {
+      transform: scale(0.97);
+      border-color: var(--accent);
+    }
+
+    .card.full-width {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    /* Внутренний экран раздела */
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .back-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .back-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .section-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .iframe-wrap {
+      width: 100%;
+      height: 75vh;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--card);
+    }
+
+    .iframe-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .action-link {
+      display: inline-block;
+      margin-top: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Верхняя панель -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo">🌴</div>
+        <div class="brand-title">Palm</div>
+      </div>
+
+      <div class="controls">
+        <button class="pill-btn" id="langBtn" title="Язык">RU</button>
+        <button class="pill-btn" id="themeBtn" title="Тема">🌓 Авто</button>
+      </div>
+    </header>
+
+    <!-- Главный экран -->
+    <main id="homeView" class="view active">
+      <div class="grid" id="menuGrid"></div>
+    </main>
+
+    <!-- Экран выбранного раздела -->
+    <section id="detailView" class="view">
+      <div class="back-bar">
+        <button class="back-btn" id="backBtn">← Назад</button>
+        <h2 id="detailTitle" style="font-size: 18px;"></h2>
+      </div>
+      <div id="detailContent"></div>
+    </section>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // Словари переводов (RU, EN, AR)
+    const i18n = {
+      ru: {
+        dir: "ltr",
+        back: "← Назад",
+        themes: { auto: "🌓 Авто", light: "☀️ Светлая", dark: "🌙 Тёмная" },
+        inDev: "Этот раздел готов к наполнению на следующем этапе сборки.",
+        openExternal: "Открыть в браузере",
+        items: [
+          { id: "notes", icon: "📝", title: "Заметки", sub: "Личные конспекты" },
+          { id: "lessons", icon: "📂", title: "Сборник уроков", sub: "Архив в Dropbox" },
+          { id: "quran", icon: "🎧", title: "Аудио Куран", sub: "Чтецы и суры" },
+          { id: "memorize", icon: "🧠", title: "Заучивание", sub: "Карточки с повтором" },
+          { id: "adhkar", icon: "🤲", title: "Зикры", sub: "Утренние и вечерние" },
+          { id: "radio", icon: "📻", title: "Радио", sub: "Прямой эфир 24/7" },
+          { id: "transcripts", icon: "📖", title: "Конспекты", sub: "Тексты уроков", full: true }
+        ]
+      },
+      en: {
+        dir: "ltr",
+        back: "← Back",
+        themes: { auto: "🌓 Auto", light: "☀️ Light", dark: "🌙 Dark" },
+        inDev: "This module will be connected in the next step.",
+        openExternal: "Open in browser",
+        items: [
+          { id: "notes", icon: "📝", title: "Notes", sub: "Personal study notes" },
+          { id: "lessons", icon: "📂", title: "Lessons Archive", sub: "Dropbox folders" },
+          { id: "quran", icon: "🎧", title: "Audio Quran", sub: "Reciters & Surahs" },
+          { id: "memorize", icon: "🧠", title: "Memorization", sub: "Audio flashcards" },
+          { id: "adhkar", icon: "🤲", title: "Adhkar", sub: "Morning & Evening" },
+          { id: "radio", icon: "📻", title: "Radio", sub: "24/7 Live streams" },
+          { id: "transcripts", icon: "📖", title: "Transcripts", sub: "Written lectures", full: true }
+        ]
+      },
+      ar: {
+        dir: "rtl",
+        back: "رجوع →",
+        themes: { auto: "🌓 تلقائي", light: "☀️ فاتح", dark: "🌙 داكن" },
+        inDev: "سيتم تفعيل هذا القسم في الخطوة القادمة.",
+        openExternal: "فتح في المتصفح",
+        items: [
+          { id: "notes", icon: "📝", title: "الملاحظات", sub: "تدوين الفوائد" },
+          { id: "lessons", icon: "📂", title: "مكتبة الدروس", sub: "ملفات Dropbox" },
+          { id: "quran", icon: "🎧", title: "القرآن الصوتي", sub: "تلاوات مختارة" },
+          { id: "memorize", icon: "🧠", title: "الحفظ والمراجعة", sub: "بطاقات صوتية" },
+          { id: "adhkar", icon: "🤲", title: "الأذكار", sub: "أذكار الصباح والمساء" },
+          { id: "radio", icon: "📻", title: "الإذاعة", sub: "بث مباشر ٢٤/٧" },
+          { id: "transcripts", icon: "📖", title: "التفريغات", sub: "نصوص الدروس", full: true }
+        ]
+      }
+    };
+
+    const langs = ["ru", "en", "ar"];
+    const themeModes = ["auto", "light", "dark"];
+
+    let currentLang = localStorage.getItem("palm_lang") || "ru";
+    let currentTheme = localStorage.getItem("palm_theme") || "auto";
+
+    // Применение темы
+    function applyTheme() {
+      const btn = document.getElementById("themeBtn");
+      btn.textContent = i18n[currentLang].themes[currentTheme];
+
+      let resolved = currentTheme;
+      if (currentTheme === "auto") {
+        if (tg && tg.colorScheme) {
+          resolved = tg.colorScheme;
+        } else {
+          resolved = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+      }
+      document.documentElement.setAttribute("data-theme", resolved);
+    }
+
+    // Отрисовка главного меню
+    function renderHome() {
+      const dict = i18n[currentLang];
+      document.documentElement.dir = dict.dir;
+      document.documentElement.lang = currentLang;
+      document.getElementById("langBtn").textContent = currentLang.toUpperCase();
+      document.getElementById("backBtn").textContent = dict.back;
+      applyTheme();
+
+      const grid = document.getElementById("menuGrid");
+      grid.innerHTML = "";
+
+      dict.items.forEach((item) => {
+        const card = document.createElement("button");
+        card.className = "card" + (item.full ? " full-width" : "");
+        card.innerHTML = `
+          <div class="card-icon">${item.icon}</div>
+          <div>
+            <div class="card-title">${item.title}</div>
+            <div class="card-sub">${item.sub}</div>
+          </div>
+        `;
+        card.onclick = () => openSection(item);
+        grid.appendChild(card);
+      });
+    }
+
+    // Открытие раздела
+    function openSection(item) {
+      const dict = i18n[currentLang];
+      document.getElementById("homeView").classList.remove("active");
+      document.getElementById("detailView").classList.add("active");
+      document.getElementById("detailTitle").textContent = `${item.icon} ${item.title}`;
+
+      const box = document.getElementById("detailContent");
+
+      if (item.id === "notes") {
+        box.innerHTML = `
+          <div class="iframe-wrap">
+            <iframe src="https://notepher.pages.dev" allow="clipboard-read; clipboard-write"></iframe>
+          </div>
+          <a class="action-link" href="https://notepher.pages.dev" target="_blank">${dict.openExternal} ↗</a>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="section-box">
+            <p>${dict.inDev}</p>
+          </div>
+        `;
+      }
+    }
+
+    // Кнопка Назад
+    document.getElementById("backBtn").onclick = () => {
+      document.getElementById("detailView").classList.remove("active");
+      document.getElementById("homeView").classList.add("active");
+      document.getElementById("detailContent").innerHTML = "";
+    };
+
+    // Переключение языка
+    document.getElementById("langBtn").onclick = () => {
+      const nextIdx = (langs.indexOf(currentLang) + 1) % langs.length;
+      currentLang = langs[nextIdx];
+      localStorage.setItem("palm_lang", currentLang);
+      renderHome();
+    };
+
+    // Переключение темы
+    document.getElementById("themeBtn").onclick = () => {
+      const nextIdx = (themeModes.indexOf(currentTheme) + 1) % themeModes.length;
+      currentTheme = themeModes[nextIdx];
+      localStorage.setItem("palm_theme", currentTheme);
+      applyTheme();
+    };
+
+    renderHome();
+  </script>
+</body>
+</html>
