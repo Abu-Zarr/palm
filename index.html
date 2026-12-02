@@ -436,14 +436,6 @@
     const NOTES_URL = "https://t.me/PalmaBot/notes";
     const DROPBOX_URL = "https://www.dropbox.com/sh/u3cb88krc4j9168/AAC6X7Tko_ERpEeVj3aEhruva?dl=0";
 
-    /*
-      КАК ЗАПОЛНЯТЬ КАРТОЧКИ:
-      Каждая карточка может содержать:
-      - id: уникальный код (например "cond_1")
-      - imageUrl: путь к твоей картинке (например "cards/cond_1.jpg") или ссылка
-      - audioUrl: путь/ссылка на твою озвучку .mp3 (например "audio/cond_1.mp3")
-      - translation: перевод (если не нужен — оставь пустую строку "")
-    */
     const MEMORIZE_LIBRARY = [
       {
         id: "conditions_la_ilaha",
@@ -453,12 +445,7 @@
             id: "cond_main",
             title: "Карточки по теме",
             cards: [
-              {
-                id: "cond_1",
-                imageUrl: "",
-                audioUrl: "",
-                translation: ""
-              }
+              { id: "cond_1", imageUrl: "", audioUrl: "", translation: "" }
             ]
           }
         ]
@@ -471,12 +458,7 @@
             id: "four_main",
             title: "Карточки по теме",
             cards: [
-              {
-                id: "four_1",
-                imageUrl: "",
-                audioUrl: "",
-                translation: ""
-              }
+              { id: "four_1", imageUrl: "", audioUrl: "", translation: "" }
             ]
           }
         ]
@@ -489,12 +471,7 @@
             id: "nawaqid_main",
             title: "Карточки по теме",
             cards: [
-              {
-                id: "naw_1",
-                imageUrl: "",
-                audioUrl: "",
-                translation: ""
-              }
+              { id: "naw_1", imageUrl: "", audioUrl: "", translation: "" }
             ]
           }
         ]
@@ -507,12 +484,7 @@
             id: "six_main",
             title: "Карточки по теме",
             cards: [
-              {
-                id: "six_1",
-                imageUrl: "",
-                audioUrl: "",
-                translation: ""
-              }
+              { id: "six_1", imageUrl: "", audioUrl: "", translation: "" }
             ]
           }
         ]
@@ -525,12 +497,7 @@
             id: "hadith_main",
             title: "Хадисы для заучивания",
             cards: [
-              {
-                id: "had_1",
-                imageUrl: "",
-                audioUrl: "",
-                translation: ""
-              }
+              { id: "had_1", imageUrl: "", audioUrl: "", translation: "" }
             ]
           }
         ]
@@ -543,12 +510,7 @@
             id: "ajur_main",
             title: "Карточки по теме",
             cards: [
-              {
-                id: "ajur_1",
-                imageUrl: "",
-                audioUrl: "",
-                translation: ""
-              }
+              { id: "ajur_1", imageUrl: "", audioUrl: "", translation: "" }
             ]
           }
         ]
@@ -757,6 +719,70 @@
     let htmlAudio = null;
     let learnedIds = JSON.parse(localStorage.getItem("palm_learned_cards") || "[]");
 
+    // Управление системной кнопкой "Назад" в Telegram и браузере
+    let lastBackTime = 0;
+
+    function syncSystemBackButton() {
+      const isAtHome = !activeSectionId;
+      if (tg && tg.BackButton) {
+        if (isAtHome) {
+          tg.BackButton.hide();
+        } else {
+          tg.BackButton.show();
+        }
+      }
+    }
+
+    function pushBrowserHistoryState() {
+      if (window.history && typeof window.history.pushState === "function") {
+        window.history.pushState({ palmInner: true, ts: Date.now() }, "");
+      }
+    }
+
+    function goToHomeScreen() {
+      stopAudio();
+      activeSectionId = null;
+      selectedBookId = null;
+      selectedTopicId = null;
+      document.getElementById("detailView").classList.remove("active");
+      document.getElementById("homeView").classList.add("active");
+      document.getElementById("detailContent").innerHTML = "";
+      syncSystemBackButton();
+    }
+
+    function handleStepBack() {
+      const now = Date.now();
+      if (now - lastBackTime < 180) return;
+      lastBackTime = now;
+
+      if (!activeSectionId) {
+        return;
+      }
+
+      if (activeSectionId === "memorize") {
+        if (selectedTopicId) {
+          renderMemorizeTopics();
+          return;
+        }
+        if (selectedBookId) {
+          renderMemorizeBooks();
+          return;
+        }
+      }
+
+      goToHomeScreen();
+    }
+
+    if (tg && tg.BackButton && typeof tg.BackButton.onClick === "function") {
+      tg.BackButton.onClick(handleStepBack);
+    }
+
+    window.addEventListener("popstate", () => {
+      if (activeSectionId) {
+        handleStepBack();
+      }
+    });
+
     function stopAudio() {
       isPlayingAudio = false;
       audioNotice = "";
@@ -851,6 +877,7 @@
       document.getElementById("langBtn").textContent = currentLang.toUpperCase();
       document.getElementById("backBtn").textContent = dict.back;
       applyTheme();
+      syncSystemBackButton();
 
       const grid = document.getElementById("menuGrid");
       grid.innerHTML = "";
@@ -880,6 +907,8 @@
       stopAudio();
       selectedBookId = null;
       selectedTopicId = null;
+      syncSystemBackButton();
+
       const dict = i18n[currentLang];
       const box = document.getElementById("detailContent");
 
@@ -903,6 +932,7 @@
         btn.onclick = () => {
           selectedBookId = btn.getAttribute("data-book-id");
           selectedTopicId = null;
+          pushBrowserHistoryState();
           renderMemorizeTopics();
         };
       });
@@ -911,6 +941,8 @@
     function renderMemorizeTopics() {
       stopAudio();
       selectedTopicId = null;
+      syncSystemBackButton();
+
       const dict = i18n[currentLang];
       const book = getBookById(selectedBookId);
       if (!book) {
@@ -963,12 +995,14 @@
         btn.onclick = () => {
           selectedTopicId = btn.getAttribute("data-topic-id");
           cardIndex = 0;
+          pushBrowserHistoryState();
           renderMemorizeCard();
         };
       });
     }
 
     function renderMemorizeCard() {
+      syncSystemBackButton();
       const dict = i18n[currentLang];
       const book = getBookById(selectedBookId);
       const topic = getTopicById(book, selectedTopicId);
@@ -1113,6 +1147,9 @@
     function openSection(item) {
       stopAudio();
       activeSectionId = item.id;
+      pushBrowserHistoryState();
+      syncSystemBackButton();
+
       const dict = i18n[currentLang];
       document.getElementById("homeView").classList.remove("active");
       document.getElementById("detailView").classList.add("active");
@@ -1132,13 +1169,7 @@
     }
 
     document.getElementById("backBtn").onclick = () => {
-      stopAudio();
-      activeSectionId = null;
-      selectedBookId = null;
-      selectedTopicId = null;
-      document.getElementById("detailView").classList.remove("active");
-      document.getElementById("homeView").classList.add("active");
-      document.getElementById("detailContent").innerHTML = "";
+      handleStepBack();
     };
 
     document.getElementById("langBtn").onclick = () => {
