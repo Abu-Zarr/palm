@@ -60,7 +60,11 @@
     html[data-theme="light"] .pill-btn,
     html[data-theme="light"] .back-btn,
     html[data-theme="light"] .section-box,
-    html[data-theme="light"] h2 {
+    html[data-theme="light"] .book-card,
+    html[data-theme="light"] .flashcard,
+    html[data-theme="light"] .secondary-btn,
+    html[data-theme="light"] h2,
+    html[data-theme="light"] h3 {
       color: #000000;
     }
 
@@ -71,22 +75,28 @@
     html[data-theme="dark"] .pill-btn,
     html[data-theme="dark"] .back-btn,
     html[data-theme="dark"] .section-box,
-    html[data-theme="dark"] h2 {
+    html[data-theme="dark"] .book-card,
+    html[data-theme="dark"] .flashcard,
+    html[data-theme="dark"] .secondary-btn,
+    html[data-theme="dark"] h2,
+    html[data-theme="dark"] h3 {
       color: #ffffff;
     }
 
-    html[data-theme="light"] .card-sub {
+    html[data-theme="light"] .card-sub,
+    html[data-theme="light"] .muted-text {
       color: #4b5563;
     }
 
-    html[data-theme="dark"] .card-sub {
+    html[data-theme="dark"] .card-sub,
+    html[data-theme="dark"] .muted-text {
       color: #cbd5e1;
     }
 
     .app {
       max-width: 520px;
       margin: 0 auto;
-      padding: 16px 16px 32px;
+      padding: 16px 16px 36px;
     }
 
     /* Шапка */
@@ -138,6 +148,7 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      font-family: inherit;
     }
 
     .pill-btn:active {
@@ -236,11 +247,143 @@
       padding: 20px;
       line-height: 1.5;
     }
+
+    /* Стили раздела Заучивание */
+    .book-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .book-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: start;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .book-card:active {
+      transform: scale(0.98);
+      border-color: var(--accent);
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .flashcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    .arabic-box {
+      font-size: 26px;
+      line-height: 1.8;
+      text-align: right;
+      direction: rtl;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .translit-box {
+      font-size: 14px;
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+
+    .meaning-box {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .audio-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      flex: 1;
+      min-width: 130px;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .secondary-btn.active-loop {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .nav-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .status-chip {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- Верхняя панель -->
     <header class="header">
       <div class="brand">
         <div class="brand-logo">🌴</div>
@@ -253,12 +396,10 @@
       </div>
     </header>
 
-    <!-- Главный экран -->
     <main id="homeView" class="view active">
       <div class="grid" id="menuGrid"></div>
     </main>
 
-    <!-- Экран выбранного раздела -->
     <section id="detailView" class="view">
       <div class="back-bar">
         <button class="back-btn" id="backBtn">← Назад</button>
@@ -278,6 +419,84 @@
     const NOTES_URL = "https://t.me/PalmaBot/notes";
     const DROPBOX_URL = "https://www.dropbox.com/sh/u3cb88krc4j9168/AAC6X7Tko_ERpEeVj3aEhruva?dl=0";
 
+    // Данные для раздела "Заучивание" (можно легко дополнять новыми книгами и карточками)
+    const MEMORIZE_BOOKS = [
+      {
+        id: "nawawi_sample",
+        title: {
+          ru: "40 хадисов ан-Навави (пример)",
+          en: "40 Hadith of An-Nawawi (Sample)",
+          ar: "الأربعون النووية (نموذج)"
+        },
+        desc: {
+          ru: "Карточки для заучивания с текстом и озвучкой",
+          en: "Flashcards with text and audio repeat",
+          ar: "بطاقات للحفظ مع النص والتكرار الصوتي"
+        },
+        cards: [
+          {
+            id: "n1",
+            arabic: "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
+            translit: "Innamal-a'malu bin-niyyat, wa innama likulli imri'in ma nawa",
+            meaning: {
+              ru: "Поистине, дела оцениваются только по намерениям, и каждому человеку достанется то, что он намеревался обрести.",
+              en: "Verily, actions are only by intentions, and every person will have only what they intended.",
+              ar: "إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى، فمن كانت هجرته إلى الله ورسوله..."
+            },
+            audioUrl: "" // сюда можно вставить прямую ссылку на .mp3
+          },
+          {
+            id: "n2",
+            arabic: "مِنْ حُسْنِ إِسْلَامِ الْمَرْءِ تَرْكُهُ مَا لَا يَعْنِيهِ",
+            translit: "Min husni islamil-mar'i tarkuhu ma la ya'nih",
+            meaning: {
+              ru: "К числу проявлений красоты Ислама человека относится его отказ от всего того, что его не касается.",
+              en: "Part of the perfection of a person's Islam is leaving that which does not concern them.",
+              ar: "من حسن إسلام المرء تركه ما لا يعنيه."
+            },
+            audioUrl: ""
+          }
+        ]
+      },
+      {
+        id: "short_duas",
+        title: {
+          ru: "Короткие мольбы для заучивания",
+          en: "Short Supplications to Memorize",
+          ar: "أدعية قصيرة للحفظ"
+        },
+        desc: {
+          ru: "Короткие фразы для ежедневного повторения",
+          en: "Short phrases for daily repetition",
+          ar: "عبارات قصيرة للتكرار اليومي"
+        },
+        cards: [
+          {
+            id: "d1",
+            arabic: "رَبِّ زِدْنِي عِلْمًا",
+            translit: "Rabbi zidni 'ilma",
+            meaning: {
+              ru: "Господь мой, прибавь мне знания.",
+              en: "My Lord, increase me in knowledge.",
+              ar: "رب زدني علما."
+            },
+            audioUrl: ""
+          },
+          {
+            id: "d2",
+            arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا",
+            translit: "Allahumma inni as'aluka 'ilman nafi'a",
+            meaning: {
+              ru: "О Аллах, поистине, я прошу Тебя о полезном знании.",
+              en: "O Allah, I ask You for beneficial knowledge.",
+              ar: "اللهم إني أسألك علما نافعا."
+            },
+            audioUrl: ""
+          }
+        ]
+      }
+    ];
+
     function openExternalLink(url) {
       if (tg && url.startsWith("https://t.me/") && typeof tg.openTelegramLink === "function") {
         tg.openTelegramLink(url);
@@ -292,8 +511,22 @@
       ru: {
         dir: "ltr",
         back: "← Назад",
+        booksBtn: "К книгам",
         themes: { auto: "🌓 Авто", light: "☀️ Светлая", dark: "🌙 Тёмная" },
         inDev: "Этот раздел готов к наполнению на следующем этапе сборки.",
+        chooseBook: "Выберите книгу для заучивания:",
+        cardWord: "Карточка",
+        ofWord: "из",
+        learnedCount: "Выучено",
+        showMeaning: "Показать перевод",
+        hideMeaning: "Скрыть перевод",
+        listenBtn: "▶ Озвучить",
+        stopAudioBtn: "⏹ Стоп",
+        loopBtn: "🔁 Повтор",
+        prevCard: "← Назад",
+        repeatLater: "Повторить",
+        markLearned: "✓ Выучено",
+        learnedStatus: "Выучено",
         items: [
           { id: "notes", icon: "📝", title: "Заметки", sub: "Личные конспекты", directUrl: NOTES_URL },
           { id: "lessons", icon: "📂", title: "Сборник уроков", sub: "Архив в Dropbox", directUrl: DROPBOX_URL },
@@ -307,8 +540,22 @@
       en: {
         dir: "ltr",
         back: "← Back",
+        booksBtn: "Books",
         themes: { auto: "🌓 Auto", light: "☀️ Light", dark: "🌙 Dark" },
         inDev: "This module will be connected in the next step.",
+        chooseBook: "Choose a book to memorize:",
+        cardWord: "Card",
+        ofWord: "of",
+        learnedCount: "Learned",
+        showMeaning: "Show translation",
+        hideMeaning: "Hide translation",
+        listenBtn: "▶ Listen",
+        stopAudioBtn: "⏹ Stop",
+        loopBtn: "🔁 Repeat",
+        prevCard: "← Prev",
+        repeatLater: "Review",
+        markLearned: "✓ Learned",
+        learnedStatus: "Learned",
         items: [
           { id: "notes", icon: "📝", title: "Notes", sub: "Personal study notes", directUrl: NOTES_URL },
           { id: "lessons", icon: "📂", title: "Lessons Archive", sub: "Dropbox folders", directUrl: DROPBOX_URL },
@@ -322,8 +569,22 @@
       ar: {
         dir: "rtl",
         back: "رجوع →",
+        booksBtn: "الكتب",
         themes: { auto: "🌓 تلقائي", light: "☀️ فاتح", dark: "🌙 داكن" },
         inDev: "سيتم تفعيل هذا القسم في الخطوة القادمة.",
+        chooseBook: "اختر كتابًا للحفظ:",
+        cardWord: "بطاقة",
+        ofWord: "من",
+        learnedCount: "محفوظ",
+        showMeaning: "إظهار المعنى",
+        hideMeaning: "إخفاء المعنى",
+        listenBtn: "▶ استماع",
+        stopAudioBtn: "⏹ إيقاف",
+        loopBtn: "🔁 تكرار",
+        prevCard: "السابق",
+        repeatLater: "مراجعة",
+        markLearned: "✓ تم الحفظ",
+        learnedStatus: "تم الحفظ",
         items: [
           { id: "notes", icon: "📝", title: "الملاحظات", sub: "تدوين الفوائد", directUrl: NOTES_URL },
           { id: "lessons", icon: "📂", title: "مكتبة الدروس", sub: "ملفات Dropbox", directUrl: DROPBOX_URL },
@@ -341,6 +602,80 @@
 
     let currentLang = localStorage.getItem("palm_lang") || "ru";
     let currentTheme = localStorage.getItem("palm_theme") || "auto";
+    let activeSectionId = null;
+
+    // Состояние раздела Заучивание
+    let selectedBookId = null;
+    let cardIndex = 0;
+    let showTranslation = true;
+    let loopEnabled = false;
+    let isPlayingAudio = false;
+    let htmlAudio = null;
+    let learnedIds = JSON.parse(localStorage.getItem("palm_learned_cards") || "[]");
+
+    function stopAudio() {
+      isPlayingAudio = false;
+      if (htmlAudio) {
+        htmlAudio.pause();
+        htmlAudio.currentTime = 0;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function playCardAudio(card) {
+      stopAudio();
+      isPlayingAudio = true;
+
+      const triggerRepeatIfNeeded = () => {
+        if (loopEnabled && isPlayingAudio && selectedBookId) {
+          setTimeout(() => {
+            if (loopEnabled && isPlayingAudio) {
+              playCardAudio(card);
+            }
+          }, 600);
+        } else {
+          isPlayingAudio = false;
+          if (activeSectionId === "memorize" && selectedBookId) {
+            renderMemorizeCard();
+          }
+        }
+      };
+
+      if (card.audioUrl) {
+        htmlAudio = new Audio(card.audioUrl);
+        htmlAudio.onended = triggerRepeatIfNeeded;
+        htmlAudio.onerror = () => {
+          isPlayingAudio = false;
+          renderMemorizeCard();
+        };
+        htmlAudio.play().catch(() => {
+          isPlayingAudio = false;
+          renderMemorizeCard();
+        });
+      } else if ("speechSynthesis" in window) {
+        const utter = new SpeechSynthesisUtterance(card.arabic);
+        utter.lang = "ar-SA";
+        utter.rate = 0.9;
+        utter.onend = triggerRepeatIfNeeded;
+        utter.onerror = () => {
+          isPlayingAudio = false;
+          renderMemorizeCard();
+        };
+        window.speechSynthesis.speak(utter);
+      } else {
+        isPlayingAudio = false;
+      }
+
+      if (activeSectionId === "memorize" && selectedBookId) {
+        renderMemorizeCard();
+      }
+    }
+
+    function saveLearned() {
+      localStorage.setItem("palm_learned_cards", JSON.stringify(learnedIds));
+    }
 
     function applyTheme() {
       const btn = document.getElementById("themeBtn");
@@ -390,11 +725,150 @@
       });
     }
 
+    function renderMemorizeBooks() {
+      stopAudio();
+      selectedBookId = null;
+      const dict = i18n[currentLang];
+      const box = document.getElementById("detailContent");
+
+      let html = `<p class="muted-text" style="margin-bottom: 12px;">${dict.chooseBook}</p><div class="book-list">`;
+
+      MEMORIZE_BOOKS.forEach((book) => {
+        const learnedInBook = book.cards.filter((c) => learnedIds.includes(c.id)).length;
+        html += `
+          <button class="book-card" data-book-id="${book.id}">
+            <div>
+              <div class="card-title">${book.title[currentLang] || book.title.ru}</div>
+              <div class="card-sub">${book.desc[currentLang] || book.desc.ru}</div>
+            </div>
+            <span class="badge">${learnedInBook}/${book.cards.length}</span>
+          </button>
+        `;
+      });
+
+      html += `</div>`;
+      box.innerHTML = html;
+
+      box.querySelectorAll(".book-card").forEach((btn) => {
+        btn.onclick = () => {
+          selectedBookId = btn.getAttribute("data-book-id");
+          cardIndex = 0;
+          renderMemorizeCard();
+        };
+      });
+    }
+
+    function renderMemorizeCard() {
+      const dict = i18n[currentLang];
+      const book = MEMORIZE_BOOKS.find((b) => b.id === selectedBookId);
+      if (!book) {
+        renderMemorizeBooks();
+        return;
+      }
+
+      const card = book.cards[cardIndex];
+      const isLearned = learnedIds.includes(card.id);
+      const learnedTotal = book.cards.filter((c) => learnedIds.includes(c.id)).length;
+      const box = document.getElementById("detailContent");
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+          <button class="secondary-btn" id="toBooksBtn">📚 ${dict.booksBtn}</button>
+          <span class="badge">${dict.learnedCount}: ${learnedTotal}/${book.cards.length}</span>
+        </div>
+
+        <div class="progress-row">
+          <span class="muted-text">${dict.cardWord} ${cardIndex + 1} ${dict.ofWord} ${book.cards.length}</span>
+          <span class="muted-text">${book.title[currentLang] || book.title.ru}</span>
+        </div>
+
+        <div class="flashcard">
+          ${isLearned ? `<div class="status-chip">${dict.learnedStatus}</div>` : ""}
+          <div class="arabic-box">${card.arabic}</div>
+          ${showTranslation ? `<div class="translit-box muted-text">${card.translit}</div>` : ""}
+          ${showTranslation ? `<div class="meaning-box">${card.meaning[currentLang] || card.meaning.ru}</div>` : ""}
+
+          <div class="audio-bar">
+            <button class="primary-btn" id="audioToggleBtn">
+              ${isPlayingAudio ? dict.stopAudioBtn : dict.listenBtn}
+            </button>
+            <button class="secondary-btn ${loopEnabled ? "active-loop" : ""}" id="loopToggleBtn">
+              ${dict.loopBtn}
+            </button>
+            <button class="secondary-btn" id="meaningToggleBtn">
+              ${showTranslation ? dict.hideMeaning : dict.showMeaning}
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <button class="secondary-btn" id="prevCardBtn">${dict.prevCard}</button>
+          <button class="secondary-btn" id="repeatLaterBtn">${dict.repeatLater}</button>
+          <button class="primary-btn" id="markLearnedBtn" style="min-width:0;">${dict.markLearned}</button>
+        </div>
+      `;
+
+      document.getElementById("toBooksBtn").onclick = () => renderMemorizeBooks();
+
+      document.getElementById("audioToggleBtn").onclick = () => {
+        if (isPlayingAudio) {
+          stopAudio();
+          renderMemorizeCard();
+        } else {
+          playCardAudio(card);
+        }
+      };
+
+      document.getElementById("loopToggleBtn").onclick = () => {
+        loopEnabled = !loopEnabled;
+        if (!loopEnabled && isPlayingAudio) {
+          stopAudio();
+        }
+        renderMemorizeCard();
+      };
+
+      document.getElementById("meaningToggleBtn").onclick = () => {
+        showTranslation = !showTranslation;
+        renderMemorizeCard();
+      };
+
+      document.getElementById("prevCardBtn").onclick = () => {
+        stopAudio();
+        cardIndex = (cardIndex - 1 + book.cards.length) % book.cards.length;
+        renderMemorizeCard();
+      };
+
+      document.getElementById("repeatLaterBtn").onclick = () => {
+        stopAudio();
+        learnedIds = learnedIds.filter((id) => id !== card.id);
+        saveLearned();
+        cardIndex = (cardIndex + 1) % book.cards.length;
+        renderMemorizeCard();
+      };
+
+      document.getElementById("markLearnedBtn").onclick = () => {
+        stopAudio();
+        if (!learnedIds.includes(card.id)) {
+          learnedIds.push(card.id);
+          saveLearned();
+        }
+        cardIndex = (cardIndex + 1) % book.cards.length;
+        renderMemorizeCard();
+      };
+    }
+
     function openSection(item) {
+      stopAudio();
+      activeSectionId = item.id;
       const dict = i18n[currentLang];
       document.getElementById("homeView").classList.remove("active");
       document.getElementById("detailView").classList.add("active");
       document.getElementById("detailTitle").textContent = `${item.icon} ${item.title}`;
+
+      if (item.id === "memorize") {
+        renderMemorizeBooks();
+        return;
+      }
 
       const box = document.getElementById("detailContent");
       box.innerHTML = `
@@ -405,6 +879,9 @@
     }
 
     document.getElementById("backBtn").onclick = () => {
+      stopAudio();
+      activeSectionId = null;
+      selectedBookId = null;
       document.getElementById("detailView").classList.remove("active");
       document.getElementById("homeView").classList.add("active");
       document.getElementById("detailContent").innerHTML = "";
@@ -415,6 +892,10 @@
       currentLang = langs[nextIdx];
       localStorage.setItem("palm_lang", currentLang);
       renderHome();
+      if (activeSectionId === "memorize") {
+        if (selectedBookId) renderMemorizeCard();
+        else renderMemorizeBooks();
+      }
     };
 
     document.getElementById("themeBtn").onclick = () => {
