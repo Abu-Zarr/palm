@@ -195,20 +195,6 @@
       padding: 20px;
       line-height: 1.5;
     }
-
-    .action-btn {
-      display: inline-block;
-      margin-top: 14px;
-      background: var(--accent);
-      color: #ffffff;
-      text-decoration: none;
-      border: none;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
@@ -251,7 +237,9 @@
     const NOTES_URL = "https://t.me/PalmaBot/notes";
 
     function openExternalLink(url) {
-      if (tg && typeof tg.openLink === "function") {
+      if (tg && url.startsWith("https://t.me/") && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(url);
+      } else if (tg && typeof tg.openLink === "function") {
         tg.openLink(url);
       } else {
         window.open(url, "_blank", "noopener,noreferrer");
@@ -265,10 +253,8 @@
         back: "← Назад",
         themes: { auto: "🌓 Авто", light: "☀️ Светлая", dark: "🌙 Тёмная" },
         inDev: "Этот раздел готов к наполнению на следующем этапе сборки.",
-        notesDesc: "Открыть раздел заметок в Telegram:",
-        openNotes: "Открыть Заметки",
         items: [
-          { id: "notes", icon: "📝", title: "Заметки", sub: "Личные конспекты" },
+          { id: "notes", icon: "📝", title: "Заметки", sub: "Личные конспекты", directUrl: NOTES_URL },
           { id: "lessons", icon: "📂", title: "Сборник уроков", sub: "Архив в Dropbox" },
           { id: "quran", icon: "🎧", title: "Аудио Куран", sub: "Чтецы и суры" },
           { id: "memorize", icon: "🧠", title: "Заучивание", sub: "Карточки с повтором" },
@@ -282,10 +268,8 @@
         back: "← Back",
         themes: { auto: "🌓 Auto", light: "☀️ Light", dark: "🌙 Dark" },
         inDev: "This module will be connected in the next step.",
-        notesDesc: "Open the Notes section in Telegram:",
-        openNotes: "Open Notes",
         items: [
-          { id: "notes", icon: "📝", title: "Notes", sub: "Personal study notes" },
+          { id: "notes", icon: "📝", title: "Notes", sub: "Personal study notes", directUrl: NOTES_URL },
           { id: "lessons", icon: "📂", title: "Lessons Archive", sub: "Dropbox folders" },
           { id: "quran", icon: "🎧", title: "Audio Quran", sub: "Reciters & Surahs" },
           { id: "memorize", icon: "🧠", title: "Memorization", sub: "Audio flashcards" },
@@ -299,10 +283,8 @@
         back: "رجوع →",
         themes: { auto: "🌓 تلقائي", light: "☀️ فاتح", dark: "🌙 داكن" },
         inDev: "سيتم تفعيل هذا القسم في الخطوة القادمة.",
-        notesDesc: "فتح قسم الملاحظات في تيليجرام:",
-        openNotes: "فتح الملاحظات",
         items: [
-          { id: "notes", icon: "📝", title: "الملاحظات", sub: "تدوين الفوائد" },
+          { id: "notes", icon: "📝", title: "الملاحظات", sub: "تدوين الفوائد", directUrl: NOTES_URL },
           { id: "lessons", icon: "📂", title: "مكتبة الدروس", sub: "ملفات Dropbox" },
           { id: "quran", icon: "🎧", title: "القرآن الصوتي", sub: "تلاوات مختارة" },
           { id: "memorize", icon: "🧠", title: "الحفظ والمراجعة", sub: "بطاقات صوتية" },
@@ -355,7 +337,13 @@
             <div class="card-sub">${item.sub}</div>
           </div>
         `;
-        card.onclick = () => openSection(item);
+        card.onclick = () => {
+          if (item.directUrl) {
+            openExternalLink(item.directUrl);
+          } else {
+            openSection(item);
+          }
+        };
         grid.appendChild(card);
       });
     }
@@ -367,22 +355,11 @@
       document.getElementById("detailTitle").textContent = `${item.icon} ${item.title}`;
 
       const box = document.getElementById("detailContent");
-
-      if (item.id === "notes") {
-        box.innerHTML = `
-          <div class="section-box">
-            <p>${dict.notesDesc}</p>
-            <button class="action-btn" id="openNotesBtn">${dict.openNotes} ↗</button>
-          </div>
-        `;
-        document.getElementById("openNotesBtn").onclick = () => openExternalLink(NOTES_URL);
-      } else {
-        box.innerHTML = `
-          <div class="section-box">
-            <p>${dict.inDev}</p>
-          </div>
-        `;
-      }
+      box.innerHTML = `
+        <div class="section-box">
+          <p>${dict.inDev}</p>
+        </div>
+      `;
     }
 
     document.getElementById("backBtn").onclick = () => {
