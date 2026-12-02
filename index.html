@@ -371,6 +371,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .audio-controls {
@@ -380,10 +381,31 @@
       flex-wrap: wrap;
     }
 
-    .native-audio {
-      width: 100%;
-      margin-top: 4px;
-      height: 38px;
+    .seek-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .seek-slider {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .time-label {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .extra-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
     }
 
     .primary-btn {
@@ -397,7 +419,7 @@
       cursor: pointer;
       font-family: inherit;
       flex: 1;
-      min-width: 120px;
+      min-width: 110px;
     }
 
     .primary-btn:active {
@@ -408,14 +430,18 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 13px;
+      padding: 8px 11px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
     }
 
-    .secondary-btn.active-loop {
+    .secondary-btn:active {
+      transform: scale(0.96);
+    }
+
+    .secondary-btn.active-toggle {
       background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent);
@@ -509,6 +535,20 @@
       return trimmed;
     }
 
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "00:00";
+      const total = Math.floor(sec);
+      const hrs = Math.floor(total / 3600);
+      const mins = Math.floor((total % 3600) / 60);
+      const rem = total % 60;
+      const mm = String(mins).padStart(2, "0");
+      const ss = String(rem).padStart(2, "0");
+      if (hrs > 0) {
+        return `${hrs}:${mm}:${ss}`;
+      }
+      return `${mm}:${ss}`;
+    }
+
     function openExternalLink(url) {
       if (tg && url.startsWith("https://t.me/") && typeof tg.openTelegramLink === "function") {
         tg.openTelegramLink(url);
@@ -533,12 +573,15 @@
         hadithLabel: "Хадис №",
         noImageYet: "Картинка с хадисом пока не добавлена (укажите imageUrl)",
         recitationTitle: "Аудиоозвучка",
-        explanationTitle: "Аудиоразъяснение (из Dropbox)",
+        explanationTitle: "Аудиоразъяснение",
         noRecitation: "Аудиоозвучка для этого хадиса пока не добавлена.",
         noExplanation: "Ссылка на аудиоразъяснение для этого хадиса не указана.",
-        explanationLoadHint: "Если звук из Dropbox не запустился, проверьте, что ссылка ведёт на сам аудиофайл и открыт доступ по ссылке.",
+        expError: "Не удалось загрузить поток разъяснения. Проверьте доступ по ссылке в Dropbox.",
         playBtn: "▶ Слушать",
+        pauseBtn: "⏸ Пауза",
         stopBtn: "⏹ Стоп",
+        rewindBack: "⏪ -15с",
+        forwardNext: "+15с ⏩",
         loopBtn: "🔁 Повтор",
         prevHadith: "← Предыдущий",
         nextHadith: "Следующий →",
@@ -554,8 +597,8 @@
       }
     };
 
-    const langs = ["ru"];
     const themeModes = ["auto", "light", "dark"];
+    const speedOptions = [1, 1.25, 1.5];
 
     let currentLang = "ru";
     let currentTheme = localStorage.getItem("palm_theme") || "auto";
@@ -563,10 +606,20 @@
     let selectedBookId = null;
     let selectedHadithNumber = null;
 
+    // Состояние озвучки
     let isRecPlaying = false;
     let loopRec = false;
     let recError = false;
     let recAudio = null;
+
+    // Состояние расширенного плеера разъяснения
+    let expAudio = null;
+    let expSourceUrl = "";
+    let isExpPlaying = false;
+    let loopExp = false;
+    let expSpeedIdx = 0;
+    let expError = false;
+    let isSeekingExp = false;
 
     let ignoreNextPopstate = false;
 
@@ -596,33 +649,140 @@
       }
     }
 
-    function stopAllAudio() {
+    function stopRecAudio() {
       isRecPlaying = false;
       recError = false;
       if (recAudio) {
         recAudio.pause();
         recAudio.currentTime = 0;
       }
-      const expEl = document.getElementById("expAudioPlayer");
-      if (expEl) {
-        expEl.pause();
+    }
+
+    function stopExpAudio() {
+      isExpPlaying = false;
+      expError = false;
+      if (expAudio) {
+        expAudio.pause();
+        expAudio.currentTime = 0;
       }
+    }
+
+    function stopAllAudio() {
+      stopRecAudio();
+      stopExpAudio();
+    }
+
+    function ensureExpAudio(streamUrl) {
+      if (!streamUrl) return null;
+      if (!expAudio || expSourceUrl !== streamUrl) {
+        if (expAudio) {
+          expAudio.pause();
+        }
+        expSourceUrl = streamUrl;
+        expAudio = new Audio(streamUrl);
+        expAudio.preload = "metadata";
+        expAudio.playbackRate = speedOptions[expSpeedIdx];
+        expAudio.loop = loopExp;
+
+        expAudio.addEventListener("loadedmetadata", updateExpProgressUI);
+        expAudio.addEventListener("timeupdate", updateExpProgressUI);
+        expAudio.addEventListener("play", () => {
+          isExpPlaying = true;
+          updateExpButtonsUI();
+        });
+        expAudio.addEventListener("pause", () => {
+          isExpPlaying = false;
+          updateExpButtonsUI();
+        });
+        expAudio.addEventListener("ended", () => {
+          if (loopExp) {
+            expAudio.currentTime = 0;
+            expAudio.play().catch(() => {});
+          } else {
+            isExpPlaying = false;
+            expAudio.currentTime = 0;
+            updateExpProgressUI();
+            updateExpButtonsUI();
+          }
+        });
+        expAudio.addEventListener("error", () => {
+          isExpPlaying = false;
+          expError = true;
+          renderHadithDetail();
+        });
+      } else {
+        expAudio.playbackRate = speedOptions[expSpeedIdx];
+        expAudio.loop = loopExp;
+      }
+      return expAudio;
+    }
+
+    function updateExpButtonsUI() {
+      const dict = i18n[currentLang];
+      const playBtn = document.getElementById("expPlayPauseBtn");
+      const loopBtn = document.getElementById("expLoopBtn");
+      const speedBtn = document.getElementById("expSpeedBtn");
+      if (playBtn) playBtn.textContent = isExpPlaying ? dict.pauseBtn : dict.playBtn;
+      if (loopBtn) loopBtn.classList.toggle("active-toggle", loopExp);
+      if (speedBtn) speedBtn.textContent = `${speedOptions[expSpeedIdx]}x`;
+    }
+
+    function updateExpProgressUI() {
+      if (!expAudio) return;
+      const curEl = document.getElementById("expCurTime");
+      const durEl = document.getElementById("expDurTime");
+      const slider = document.getElementById("expSeekSlider");
+      const cur = expAudio.currentTime || 0;
+      const dur = isFinite(expAudio.duration) ? expAudio.duration : 0;
+
+      if (curEl) curEl.textContent = formatTime(cur);
+      if (durEl) durEl.textContent = dur > 0 ? formatTime(dur) : "--:--";
+      if (slider && !isSeekingExp) {
+        slider.max = dur > 0 ? dur : 100;
+        slider.value = dur > 0 ? Math.min(cur, dur) : 0;
+      }
+    }
+
+    function toggleExpPlayPause(streamUrl) {
+      const player = ensureExpAudio(streamUrl);
+      if (!player) return;
+      expError = false;
+      if (player.paused) {
+        stopRecAudio();
+        const recBtn = document.getElementById("recPlayBtn");
+        if (recBtn) recBtn.textContent = i18n[currentLang].playBtn;
+        player.play().catch(() => {
+          expError = true;
+          renderHadithDetail();
+        });
+      } else {
+        player.pause();
+      }
+      updateExpButtonsUI();
+    }
+
+    function seekExpBy(seconds, streamUrl) {
+      const player = ensureExpAudio(streamUrl);
+      if (!player) return;
+      const dur = isFinite(player.duration) && player.duration > 0 ? player.duration : Infinity;
+      const nextTime = Math.max(0, Math.min(dur, (player.currentTime || 0) + seconds));
+      player.currentTime = nextTime;
+      updateExpProgressUI();
     }
 
     function toggleRecAudio(url) {
       if (isRecPlaying) {
-        stopAllAudio();
+        stopRecAudio();
         renderHadithDetail();
         return;
       }
+      stopExpAudio();
       recError = false;
       if (!url) {
         recError = true;
         renderHadithDetail();
         return;
       }
-      const expEl = document.getElementById("expAudioPlayer");
-      if (expEl) expEl.pause();
 
       isRecPlaying = true;
       recAudio = new Audio(url);
@@ -821,6 +981,9 @@
 
       const streamExplanationUrl = normalizeDropboxAudioUrl(item.explanationUrl);
       const hasExplanation = Boolean(streamExplanationUrl);
+      if (hasExplanation) {
+        ensureExpAudio(streamExplanationUrl);
+      }
 
       const box = document.getElementById("detailContent");
       box.innerHTML = `
@@ -846,7 +1009,7 @@
               <button class="primary-btn" id="recPlayBtn">
                 ${isRecPlaying ? dict.stopBtn : dict.playBtn}
               </button>
-              <button class="secondary-btn ${loopRec ? "active-loop" : ""}" id="recLoopBtn">
+              <button class="secondary-btn ${loopRec ? "active-toggle" : ""}" id="recLoopBtn">
                 ${dict.loopBtn}
               </button>
             </div>
@@ -864,14 +1027,37 @@
             ${
               hasExplanation
                 ? `
-                  <audio
-                    id="expAudioPlayer"
-                    class="native-audio"
-                    controls
-                    preload="metadata"
-                    src="${streamExplanationUrl}"
-                  ></audio>
-                  <p class="muted-text" style="font-size:11px; margin-top:6px;">${dict.explanationLoadHint}</p>
+                  <div class="audio-controls">
+                    <button class="secondary-btn" id="expRewindBtn">${dict.rewindBack}</button>
+                    <button class="primary-btn" id="expPlayPauseBtn">
+                      ${isExpPlaying ? dict.pauseBtn : dict.playBtn}
+                    </button>
+                    <button class="secondary-btn" id="expForwardBtn">${dict.forwardNext}</button>
+                  </div>
+
+                  <div class="seek-row">
+                    <span class="time-label muted-text" id="expCurTime">00:00</span>
+                    <input type="range" id="expSeekSlider" class="seek-slider" min="0" max="100" step="1" value="0" />
+                    <span class="time-label muted-text" id="expDurTime">--:--</span>
+                  </div>
+
+                  <div class="extra-controls">
+                    <button class="secondary-btn ${loopExp ? "active-toggle" : ""}" id="expLoopBtn">
+                      ${dict.loopBtn}
+                    </button>
+                    <button class="secondary-btn" id="expSpeedBtn">
+                      ${speedOptions[expSpeedIdx]}x
+                    </button>
+                    <button class="secondary-btn" id="expStopBtn">
+                      ${dict.stopBtn}
+                    </button>
+                  </div>
+
+                  ${
+                    expError
+                      ? `<p class="muted-text" style="font-size:12px; margin-top:8px;">${dict.expError}</p>`
+                      : ""
+                  }
                 `
                 : `<p class="muted-text" style="font-size:12px;">${dict.noExplanation}</p>`
             }
@@ -893,24 +1079,61 @@
       document.getElementById("recLoopBtn").onclick = () => {
         loopRec = !loopRec;
         if (!loopRec && isRecPlaying) {
-          stopAllAudio();
+          stopRecAudio();
         }
         renderHadithDetail();
       };
 
-      const expEl = document.getElementById("expAudioPlayer");
-      if (expEl) {
-        expEl.addEventListener("play", () => {
-          if (isRecPlaying) {
-            isRecPlaying = false;
-            if (recAudio) {
-              recAudio.pause();
-              recAudio.currentTime = 0;
+      if (hasExplanation) {
+        updateExpProgressUI();
+        updateExpButtonsUI();
+
+        document.getElementById("expPlayPauseBtn").onclick = () => {
+          toggleExpPlayPause(streamExplanationUrl);
+        };
+
+        document.getElementById("expRewindBtn").onclick = () => {
+          seekExpBy(-15, streamExplanationUrl);
+        };
+
+        document.getElementById("expForwardBtn").onclick = () => {
+          seekExpBy(15, streamExplanationUrl);
+        };
+
+        document.getElementById("expLoopBtn").onclick = () => {
+          loopExp = !loopExp;
+          if (expAudio) expAudio.loop = loopExp;
+          updateExpButtonsUI();
+        };
+
+        document.getElementById("expSpeedBtn").onclick = () => {
+          expSpeedIdx = (expSpeedIdx + 1) % speedOptions.length;
+          if (expAudio) expAudio.playbackRate = speedOptions[expSpeedIdx];
+          updateExpButtonsUI();
+        };
+
+        document.getElementById("expStopBtn").onclick = () => {
+          stopExpAudio();
+          updateExpProgressUI();
+          updateExpButtonsUI();
+        };
+
+        const slider = document.getElementById("expSeekSlider");
+        if (slider) {
+          slider.addEventListener("input", () => {
+            isSeekingExp = true;
+            const curEl = document.getElementById("expCurTime");
+            if (curEl) curEl.textContent = formatTime(Number(slider.value));
+          });
+          slider.addEventListener("change", () => {
+            const player = ensureExpAudio(streamExplanationUrl);
+            if (player && isFinite(player.duration) && player.duration > 0) {
+              player.currentTime = Number(slider.value);
             }
-            const recBtn = document.getElementById("recPlayBtn");
-            if (recBtn) recBtn.textContent = dict.playBtn;
-          }
-        });
+            isSeekingExp = false;
+            updateExpProgressUI();
+          });
+        }
       }
 
       document.getElementById("prevHadithBtn").onclick = () => {
