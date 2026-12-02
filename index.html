@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Palm</title>
-  <!-- Подключаем официальный скрипт Telegram Mini Apps -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -197,31 +196,18 @@
       line-height: 1.5;
     }
 
-    .iframe-wrap {
-      width: 100%;
-      height: 75vh;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      background: var(--card);
-    }
-
-    .iframe-wrap iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-
-    .action-link {
+    .action-btn {
       display: inline-block;
       margin-top: 14px;
       background: var(--accent);
       color: #ffffff;
       text-decoration: none;
-      padding: 10px 16px;
+      border: none;
+      padding: 11px 16px;
       border-radius: 12px;
       font-weight: 600;
       font-size: 14px;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -262,6 +248,16 @@
       tg.expand();
     }
 
+    const NOTES_URL = "https://t.me/PalmaBot/notes";
+
+    function openExternalLink(url) {
+      if (tg && typeof tg.openLink === "function") {
+        tg.openLink(url);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
     // Словари переводов (RU, EN, AR)
     const i18n = {
       ru: {
@@ -269,7 +265,8 @@
         back: "← Назад",
         themes: { auto: "🌓 Авто", light: "☀️ Светлая", dark: "🌙 Тёмная" },
         inDev: "Этот раздел готов к наполнению на следующем этапе сборки.",
-        openExternal: "Открыть в браузере",
+        notesDesc: "Открыть раздел заметок в Telegram:",
+        openNotes: "Открыть Заметки",
         items: [
           { id: "notes", icon: "📝", title: "Заметки", sub: "Личные конспекты" },
           { id: "lessons", icon: "📂", title: "Сборник уроков", sub: "Архив в Dropbox" },
@@ -285,7 +282,8 @@
         back: "← Back",
         themes: { auto: "🌓 Auto", light: "☀️ Light", dark: "🌙 Dark" },
         inDev: "This module will be connected in the next step.",
-        openExternal: "Open in browser",
+        notesDesc: "Open the Notes section in Telegram:",
+        openNotes: "Open Notes",
         items: [
           { id: "notes", icon: "📝", title: "Notes", sub: "Personal study notes" },
           { id: "lessons", icon: "📂", title: "Lessons Archive", sub: "Dropbox folders" },
@@ -301,7 +299,8 @@
         back: "رجوع →",
         themes: { auto: "🌓 تلقائي", light: "☀️ فاتح", dark: "🌙 داكن" },
         inDev: "سيتم تفعيل هذا القسم في الخطوة القادمة.",
-        openExternal: "فتح في المتصفح",
+        notesDesc: "فتح قسم الملاحظات في تيليجرام:",
+        openNotes: "فتح الملاحظات",
         items: [
           { id: "notes", icon: "📝", title: "الملاحظات", sub: "تدوين الفوائد" },
           { id: "lessons", icon: "📂", title: "مكتبة الدروس", sub: "ملفات Dropbox" },
@@ -320,7 +319,6 @@
     let currentLang = localStorage.getItem("palm_lang") || "ru";
     let currentTheme = localStorage.getItem("palm_theme") || "auto";
 
-    // Применение темы
     function applyTheme() {
       const btn = document.getElementById("themeBtn");
       btn.textContent = i18n[currentLang].themes[currentTheme];
@@ -336,7 +334,6 @@
       document.documentElement.setAttribute("data-theme", resolved);
     }
 
-    // Отрисовка главного меню
     function renderHome() {
       const dict = i18n[currentLang];
       document.documentElement.dir = dict.dir;
@@ -363,7 +360,6 @@
       });
     }
 
-    // Открытие раздела
     function openSection(item) {
       const dict = i18n[currentLang];
       document.getElementById("homeView").classList.remove("active");
@@ -374,11 +370,12 @@
 
       if (item.id === "notes") {
         box.innerHTML = `
-          <div class="iframe-wrap">
-            <iframe src="https://notepher.pages.dev" allow="clipboard-read; clipboard-write"></iframe>
+          <div class="section-box">
+            <p>${dict.notesDesc}</p>
+            <button class="action-btn" id="openNotesBtn">${dict.openNotes} ↗</button>
           </div>
-          <a class="action-link" href="https://notepher.pages.dev" target="_blank">${dict.openExternal} ↗</a>
         `;
+        document.getElementById("openNotesBtn").onclick = () => openExternalLink(NOTES_URL);
       } else {
         box.innerHTML = `
           <div class="section-box">
@@ -388,14 +385,12 @@
       }
     }
 
-    // Кнопка Назад
     document.getElementById("backBtn").onclick = () => {
       document.getElementById("detailView").classList.remove("active");
       document.getElementById("homeView").classList.add("active");
       document.getElementById("detailContent").innerHTML = "";
     };
 
-    // Переключение языка
     document.getElementById("langBtn").onclick = () => {
       const nextIdx = (langs.indexOf(currentLang) + 1) % langs.length;
       currentLang = langs[nextIdx];
@@ -403,7 +398,6 @@
       renderHome();
     };
 
-    // Переключение темы
     document.getElementById("themeBtn").onclick = () => {
       const nextIdx = (themeModes.indexOf(currentTheme) + 1) % themeModes.length;
       currentTheme = themeModes[nextIdx];
