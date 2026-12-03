@@ -63,6 +63,7 @@
     html[data-theme="light"] .list-item-btn,
     html[data-theme="light"] .num-btn,
     html[data-theme="light"] .secondary-btn,
+    html[data-theme="light"] .ab-input,
     html[data-theme="light"] h2 {
       color: #000000;
     }
@@ -77,6 +78,7 @@
     html[data-theme="dark"] .list-item-btn,
     html[data-theme="dark"] .num-btn,
     html[data-theme="dark"] .secondary-btn,
+    html[data-theme="dark"] .ab-input,
     html[data-theme="dark"] h2 {
       color: #ffffff;
     }
@@ -97,7 +99,6 @@
       padding: 16px 16px 36px;
     }
 
-    /* Шапка всегда в одинаковом порядке слева направо независимо от языка */
     .header {
       direction: ltr;
       display: flex;
@@ -417,6 +418,40 @@
       margin-top: 10px;
     }
 
+    .ab-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .ab-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .ab-point-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .ab-input {
+      width: 66px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
     .primary-btn {
       background: var(--accent);
       color: #ffffff;
@@ -562,6 +597,30 @@
       return `${mm}:${ss}`;
     }
 
+    // Принимает "MM:SS", "HH:MM:SS" или число секунд
+    function parseTimeInput(raw) {
+      if (raw === null || raw === undefined) return null;
+      const str = String(raw).trim();
+      if (!str) return null;
+
+      if (/^\d+(\.\d+)?$/.test(str)) {
+        const val = Number(str);
+        return isFinite(val) && val >= 0 ? val : null;
+      }
+
+      const parts = str.split(":").map((p) => p.trim());
+      if (parts.length === 2 || parts.length === 3) {
+        if (parts.some((p) => !/^\d+(\.\d+)?$/.test(p))) return null;
+        const nums = parts.map(Number);
+        if (parts.length === 2) {
+          return nums[0] * 60 + nums[1];
+        }
+        return nums[0] * 3600 + nums[1] * 60 + nums[2];
+      }
+
+      return null;
+    }
+
     function openExternalLink(url) {
       if (tg && url.startsWith("https://t.me/") && typeof tg.openTelegramLink === "function") {
         tg.openTelegramLink(url);
@@ -596,6 +655,13 @@
         rewindBack: "⏪ -15с",
         forwardNext: "+15с ⏩",
         loopBtn: "🔁 Повтор",
+        abTitle: "Повтор фрагмента (А — Б)",
+        setA: "Задать А",
+        setB: "Задать Б",
+        abLoopBtn: "🔁 A–B цикл",
+        clearAbBtn: "✕ Сброс",
+        abHint: "Укажите точки в формате ММ:СС (например, 01:20 и 02:45) или кнопками во время прослушивания.",
+        abInvalidRange: "Точка Б должна быть больше точки А.",
         prevHadith: "← Предыдущий",
         nextHadith: "Следующий →",
         items: [
@@ -631,6 +697,13 @@
         rewindBack: "⏪ -15s",
         forwardNext: "+15s ⏩",
         loopBtn: "🔁 Repeat",
+        abTitle: "Segment Loop (A — B)",
+        setA: "Set A",
+        setB: "Set B",
+        abLoopBtn: "🔁 A–B Loop",
+        clearAbBtn: "✕ Clear",
+        abHint: "Enter times as MM:SS (e.g. 01:20 and 02:45) or set them while playing.",
+        abInvalidRange: "Point B must be greater than Point A.",
         prevHadith: "← Previous",
         nextHadith: "Next →",
         items: [
@@ -666,6 +739,13 @@
         rewindBack: "⏪ -١٥ث",
         forwardNext: "+١٥ث ⏩",
         loopBtn: "🔁 تكرار",
+        abTitle: "تكرار مقطع (أ — ب)",
+        setA: "تحديد أ",
+        setB: "تحديد ب",
+        abLoopBtn: "🔁 تكرار أ–ب",
+        clearAbBtn: "✕ مسح",
+        abHint: "أدخل الوقت بصيغة دقائق:ثوانٍ (مثال 01:20 إلى 02:45) أو حدده أثناء الاستماع.",
+        abInvalidRange: "يجب أن تكون النقطة ب أكبر من النقطة أ.",
         prevHadith: "السابق →",
         nextHadith: "← التالي",
         items: [
@@ -703,6 +783,12 @@
     let expSpeedIdx = 0;
     let expError = false;
     let isSeekingExp = false;
+
+    // Состояние A-B повтора
+    let pointASec = null;
+    let pointBSec = null;
+    let abLoopEnabled = false;
+    let abNotice = "";
 
     let ignoreNextPopstate = false;
 
@@ -761,6 +847,33 @@
       stopExpAudio();
     }
 
+    function resetAbPoints() {
+      pointASec = null;
+      pointBSec = null;
+      abLoopEnabled = false;
+      abNotice = "";
+    }
+
+    function syncAbInputsFromState() {
+      const inputA = document.getElementById("abInputA");
+      const inputB = document.getElementById("abInputB");
+      if (inputA) inputA.value = pointASec !== null ? formatTime(pointASec) : "";
+      if (inputB) inputB.value = pointBSec !== null ? formatTime(pointBSec) : "";
+    }
+
+    function handleExpTimeTick() {
+      updateExpProgressUI();
+      if (!expAudio || !abLoopEnabled) return;
+      if (pointASec !== null && pointBSec !== null && pointBSec > pointASec) {
+        if (expAudio.currentTime >= pointBSec - 0.05) {
+          expAudio.currentTime = pointASec;
+          if (expAudio.paused) {
+            expAudio.play().catch(() => {});
+          }
+        }
+      }
+    }
+
     function ensureExpAudio(streamUrl) {
       if (!streamUrl) return null;
       if (!expAudio || expSourceUrl !== streamUrl) {
@@ -774,7 +887,7 @@
         expAudio.loop = loopExp;
 
         expAudio.addEventListener("loadedmetadata", updateExpProgressUI);
-        expAudio.addEventListener("timeupdate", updateExpProgressUI);
+        expAudio.addEventListener("timeupdate", handleExpTimeTick);
         expAudio.addEventListener("play", () => {
           isExpPlaying = true;
           updateExpButtonsUI();
@@ -784,7 +897,10 @@
           updateExpButtonsUI();
         });
         expAudio.addEventListener("ended", () => {
-          if (loopExp) {
+          if (abLoopEnabled && pointASec !== null) {
+            expAudio.currentTime = pointASec;
+            expAudio.play().catch(() => {});
+          } else if (loopExp) {
             expAudio.currentTime = 0;
             expAudio.play().catch(() => {});
           } else {
@@ -811,9 +927,14 @@
       const playBtn = document.getElementById("expPlayPauseBtn");
       const loopBtn = document.getElementById("expLoopBtn");
       const speedBtn = document.getElementById("expSpeedBtn");
+      const abBtn = document.getElementById("abLoopToggleBtn");
+      const noticeEl = document.getElementById("abNoticeText");
+
       if (playBtn) playBtn.textContent = isExpPlaying ? dict.pauseBtn : dict.playBtn;
       if (loopBtn) loopBtn.classList.toggle("active-toggle", loopExp);
       if (speedBtn) speedBtn.textContent = `${speedOptions[expSpeedIdx]}x`;
+      if (abBtn) abBtn.classList.toggle("active-toggle", abLoopEnabled);
+      if (noticeEl) noticeEl.textContent = abNotice || dict.abHint;
     }
 
     function updateExpProgressUI() {
@@ -840,6 +961,13 @@
         stopRecAudio();
         const recBtn = document.getElementById("recPlayBtn");
         if (recBtn) recBtn.textContent = i18n[currentLang].playBtn;
+
+        if (abLoopEnabled && pointASec !== null && pointBSec !== null && pointBSec > pointASec) {
+          if (player.currentTime < pointASec || player.currentTime >= pointBSec) {
+            player.currentTime = pointASec;
+          }
+        }
+
         player.play().catch(() => {
           expError = true;
           renderHadithDetail();
@@ -900,6 +1028,7 @@
 
     function goHomeScreen() {
       stopAllAudio();
+      resetAbPoints();
       activeSectionId = null;
       selectedBookId = null;
       selectedHadithNumber = null;
@@ -913,6 +1042,8 @@
       if (!activeSectionId) return false;
       if (activeSectionId === "memorize") {
         if (selectedHadithNumber !== null) {
+          stopAllAudio();
+          resetAbPoints();
           renderHadithNumbers();
           return true;
         }
@@ -991,6 +1122,7 @@
 
     function renderMemorizeBooks() {
       stopAllAudio();
+      resetAbPoints();
       selectedBookId = null;
       selectedHadithNumber = null;
       syncBackButtonAndGuard();
@@ -1021,6 +1153,7 @@
 
     function renderHadithNumbers() {
       stopAllAudio();
+      resetAbPoints();
       selectedHadithNumber = null;
       syncBackButtonAndGuard();
 
@@ -1143,6 +1276,49 @@
                     </button>
                   </div>
 
+                  <div class="ab-box">
+                    <div class="audio-block-title" style="margin-bottom:4px;">
+                      <span>✂️ ${dict.abTitle}</span>
+                    </div>
+
+                    <div class="ab-row">
+                      <div class="ab-point-group">
+                        <button class="secondary-btn" id="setPointABtn">${dict.setA}</button>
+                        <input
+                          type="text"
+                          id="abInputA"
+                          class="ab-input"
+                          placeholder="00:00"
+                          value="${pointASec !== null ? formatTime(pointASec) : ""}"
+                        />
+                      </div>
+
+                      <div class="ab-point-group">
+                        <button class="secondary-btn" id="setPointBBtn">${dict.setB}</button>
+                        <input
+                          type="text"
+                          id="abInputB"
+                          class="ab-input"
+                          placeholder="00:00"
+                          value="${pointBSec !== null ? formatTime(pointBSec) : ""}"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="ab-row">
+                      <button class="secondary-btn ${abLoopEnabled ? "active-toggle" : ""}" id="abLoopToggleBtn">
+                        ${dict.abLoopBtn}
+                      </button>
+                      <button class="secondary-btn" id="abClearBtn">
+                        ${dict.clearAbBtn}
+                      </button>
+                    </div>
+
+                    <p class="muted-text" id="abNoticeText" style="font-size:11px; margin-top:6px;">
+                      ${abNotice || dict.abHint}
+                    </p>
+                  </div>
+
                   ${
                     expError
                       ? `<p class="muted-text" style="font-size:12px; margin-top:8px;">${dict.expError}</p>`
@@ -1208,6 +1384,86 @@
           updateExpButtonsUI();
         };
 
+        const inputA = document.getElementById("abInputA");
+        const inputB = document.getElementById("abInputB");
+
+        document.getElementById("setPointABtn").onclick = () => {
+          const player = ensureExpAudio(streamExplanationUrl);
+          const nowSec = Math.floor((player && player.currentTime) || 0);
+          pointASec = nowSec;
+          abNotice = "";
+          syncAbInputsFromState();
+          updateExpButtonsUI();
+        };
+
+        document.getElementById("setPointBBtn").onclick = () => {
+          const player = ensureExpAudio(streamExplanationUrl);
+          const nowSec = Math.floor((player && player.currentTime) || 0);
+          if (pointASec !== null && nowSec <= pointASec) {
+            abNotice = dict.abInvalidRange;
+            updateExpButtonsUI();
+            return;
+          }
+          pointBSec = nowSec;
+          abNotice = "";
+          syncAbInputsFromState();
+          updateExpButtonsUI();
+        };
+
+        if (inputA) {
+          inputA.addEventListener("change", () => {
+            const parsed = parseTimeInput(inputA.value);
+            pointASec = parsed;
+            abNotice = "";
+            if (parsed !== null) inputA.value = formatTime(parsed);
+            updateExpButtonsUI();
+          });
+        }
+
+        if (inputB) {
+          inputB.addEventListener("change", () => {
+            const parsed = parseTimeInput(inputB.value);
+            pointBSec = parsed;
+            abNotice = "";
+            if (parsed !== null) inputB.value = formatTime(parsed);
+            updateExpButtonsUI();
+          });
+        }
+
+        document.getElementById("abLoopToggleBtn").onclick = () => {
+          const parsedA = inputA ? parseTimeInput(inputA.value) : pointASec;
+          const parsedB = inputB ? parseTimeInput(inputB.value) : pointBSec;
+          if (parsedA !== null) pointASec = parsedA;
+          if (parsedB !== null) pointBSec = parsedB;
+          syncAbInputsFromState();
+
+          if (!abLoopEnabled) {
+            if (pointASec === null || pointBSec === null || pointBSec <= pointASec) {
+              abNotice = dict.abInvalidRange;
+              updateExpButtonsUI();
+              return;
+            }
+            abLoopEnabled = true;
+            abNotice = "";
+            const player = ensureExpAudio(streamExplanationUrl);
+            if (player) {
+              player.currentTime = pointASec;
+              stopRecAudio();
+              player.play().catch(() => {});
+            }
+          } else {
+            abLoopEnabled = false;
+            abNotice = "";
+          }
+          updateExpButtonsUI();
+        };
+
+        document.getElementById("abClearBtn").onclick = () => {
+          resetAbPoints();
+          syncAbInputsFromState();
+          updateExpButtonsUI();
+        };
+
         const slider = document.getElementById("expSeekSlider");
         if (slider) {
           slider.addEventListener("input", () => {
@@ -1228,12 +1484,14 @@
 
       document.getElementById("prevHadithBtn").onclick = () => {
         stopAllAudio();
+        resetAbPoints();
         selectedHadithNumber = selectedHadithNumber > 1 ? selectedHadithNumber - 1 : 50;
         renderHadithDetail();
       };
 
       document.getElementById("nextHadithBtn").onclick = () => {
         stopAllAudio();
+        resetAbPoints();
         selectedHadithNumber = selectedHadithNumber < 50 ? selectedHadithNumber + 1 : 1;
         renderHadithDetail();
       };
@@ -1265,6 +1523,7 @@
 
     function openSection(item) {
       stopAllAudio();
+      resetAbPoints();
       activeSectionId = item.id;
       pushGuardHistory();
       syncBackButtonAndGuard();
