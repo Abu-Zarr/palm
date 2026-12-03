@@ -364,7 +364,7 @@
     }
 
     .hadith-image-placeholder {
-      padding: 32px 16px;
+      padding: 24px 16px;
       text-align: center;
       font-size: 13px;
     }
@@ -410,7 +410,7 @@
 
     .pdf-canvas-wrap {
       width: 100%;
-      max-height: 440px;
+      max-height: 420px;
       overflow: auto;
       display: flex;
       justify-content: center;
@@ -612,9 +612,9 @@
       if (num === 1) {
         return {
           number: num,
-          imageUrl: "",
-          pdfUrl: "https://www.dropbox.com/scl/fi/8cjh77fsjj38fo15og98l/.pdf?rlkey=tdirs3xqek9db33f9fmyau4eo&st=gb90w3fn&dl=0",
-          recitationUrl: "",
+          imageUrl: "./hadis-1-matn.jpg",
+          pdfUrl: "./arbaeen-matn.pdf",
+          recitationUrl: "./hadis-1-matn.mp3",
           explanationUrl: "https://www.dropbox.com/scl/fi/e6eeeg71z1re8lxw7ebs9/1.mp3?rlkey=hy0iocg5rjjpmxjwv99xopxjj&st=45xgflts&dl=0"
         };
       }
@@ -714,7 +714,10 @@
         chooseBook: "Выберите книгу:",
         chooseHadithNumber: "Выберите номер хадиса (1–50):",
         hadithLabel: "Хадис №",
-        noImageYet: "Материал (картинка или PDF) пока не добавлен",
+        imageTitle: "Картинка хадиса",
+        bookTitle: "Книга (PDF)",
+        noImageYet: "Картинка для этого хадиса пока не добавлена",
+        noPdfYet: "PDF-книга для этого хадиса пока не добавлена",
         pdfLoading: "Загружаем PDF-документ...",
         pdfError: "Не удалось открыть PDF внутри плеера (возможно, облако ограничило доступ к файлу из скрипта).",
         pdfOpenExternal: "Открыть PDF отдельно",
@@ -759,7 +762,10 @@
         chooseBook: "Choose a book:",
         chooseHadithNumber: "Choose a hadith number (1–50):",
         hadithLabel: "Hadith #",
-        noImageYet: "No image or PDF added yet",
+        imageTitle: "Hadith Image",
+        bookTitle: "Book (PDF)",
+        noImageYet: "No image added for this hadith yet",
+        noPdfYet: "No PDF book added for this hadith yet",
         pdfLoading: "Loading PDF document...",
         pdfError: "Could not render PDF inside the viewer (the cloud host may block script access).",
         pdfOpenExternal: "Open PDF externally",
@@ -804,7 +810,10 @@
         chooseBook: "اختر كتابًا:",
         chooseHadithNumber: "اختر رقم الحديث (١–٥٠):",
         hadithLabel: "الحديث رقم",
-        noImageYet: "لم تُضف صورة أو ملف PDF بعد",
+        imageTitle: "صورة الحديث",
+        bookTitle: "الكتاب (PDF)",
+        noImageYet: "لم تُضف صورة لهذا الحديث بعد",
+        noPdfYet: "لم يُضف ملف PDF لهذا الحديث بعد",
         pdfLoading: "جارٍ تحميل ملف PDF...",
         pdfError: "تعذر عرض ملف PDF داخل التطبيق (قد يمنع المصدر الوصول المباشر من المتصفح).",
         pdfOpenExternal: "فتح PDF خارجيًا",
@@ -869,14 +878,12 @@
     let abLoopEnabled = false;
     let abNotice = "";
 
-    // Состояние PDF просмотрщика
     let pdfDocInstance = null;
     let pdfLoadedUrl = "";
     let pdfCurrentPage = 1;
     let pdfTotalPages = 1;
     let pdfScale = 1.0;
     let pdfHasError = false;
-    let pdfIsLoading = false;
 
     let ignoreNextPopstate = false;
 
@@ -887,7 +894,6 @@
       pdfTotalPages = 1;
       pdfScale = 1.0;
       pdfHasError = false;
-      pdfIsLoading = false;
     }
 
     async function renderPdfPage() {
@@ -952,7 +958,6 @@
         return;
       }
 
-      pdfIsLoading = true;
       pdfHasError = false;
       if (canvas) canvas.style.display = "none";
       if (statusBox) {
@@ -970,10 +975,8 @@
         pdfLoadedUrl = streamPdfUrl;
         pdfTotalPages = doc.numPages || 1;
         pdfCurrentPage = 1;
-        pdfIsLoading = false;
         await renderPdfPage();
       } catch (_) {
-        pdfIsLoading = false;
         pdfHasError = true;
         if (canvas) canvas.style.display = "none";
         if (statusBox) {
@@ -1414,43 +1417,53 @@
         </div>
 
         <div class="hadith-card">
-          ${
-            hasPdf
-              ? `
-                <div class="pdf-viewer-box">
-                  <div class="pdf-toolbar">
-                    <div class="pdf-toolbar-group">
-                      <button class="secondary-btn" id="pdfPrevBtn">←</button>
-                      <input type="text" id="pdfPageInput" class="page-num-input" value="${pdfCurrentPage}" />
-                      <span class="time-label muted-text" id="pdfPageTotal">/ ${pdfTotalPages}</span>
-                      <button class="secondary-btn" id="pdfNextBtn">→</button>
+          <div style="margin-bottom: 14px;">
+            <div class="audio-block-title" style="margin-bottom: 6px;">
+              <span>🖼 ${dict.imageTitle}</span>
+            </div>
+            <div class="hadith-image-wrap" style="margin-bottom: 0;">
+              ${
+                hasImage
+                  ? `<img src="${item.imageUrl}" alt="${dict.hadithLabel} ${item.number}" />`
+                  : `<div class="hadith-image-placeholder muted-text">${dict.noImageYet}</div>`
+              }
+            </div>
+          </div>
+
+          <div>
+            <div class="audio-block-title" style="margin-bottom: 6px;">
+              <span>📘 ${dict.bookTitle}</span>
+            </div>
+            ${
+              hasPdf
+                ? `
+                  <div class="pdf-viewer-box" style="margin-bottom: 0;">
+                    <div class="pdf-toolbar">
+                      <div class="pdf-toolbar-group">
+                        <button class="secondary-btn" id="pdfPrevBtn">←</button>
+                        <input type="text" id="pdfPageInput" class="page-num-input" value="${pdfCurrentPage}" />
+                        <span class="time-label muted-text" id="pdfPageTotal">/ ${pdfTotalPages}</span>
+                        <button class="secondary-btn" id="pdfNextBtn">→</button>
+                      </div>
+                      <div class="pdf-toolbar-group">
+                        <button class="secondary-btn" id="pdfZoomOutBtn">−</button>
+                        <span class="time-label muted-text" id="pdfZoomLabel">${Math.round(pdfScale * 100)}%</span>
+                        <button class="secondary-btn" id="pdfZoomInBtn">+</button>
+                        <button class="secondary-btn" id="pdfZoomResetBtn">100%</button>
+                      </div>
                     </div>
-                    <div class="pdf-toolbar-group">
-                      <button class="secondary-btn" id="pdfZoomOutBtn">−</button>
-                      <span class="time-label muted-text" id="pdfZoomLabel">${Math.round(pdfScale * 100)}%</span>
-                      <button class="secondary-btn" id="pdfZoomInBtn">+</button>
-                      <button class="secondary-btn" id="pdfZoomResetBtn">100%</button>
+                    <div class="pdf-canvas-wrap" id="pdfCanvasWrap">
+                      <div class="pdf-status muted-text" id="pdfStatusBox">${dict.pdfLoading}</div>
+                      <canvas id="pdfPageCanvas" style="display:none;"></canvas>
+                    </div>
+                    <div style="padding: 0 10px 10px; display:flex; justify-content:flex-end;">
+                      <button class="secondary-btn" id="pdfOpenExtBtn">📄 ${dict.pdfOpenExternal}</button>
                     </div>
                   </div>
-                  <div class="pdf-canvas-wrap" id="pdfCanvasWrap">
-                    <div class="pdf-status muted-text" id="pdfStatusBox">${dict.pdfLoading}</div>
-                    <canvas id="pdfPageCanvas" style="display:none;"></canvas>
-                  </div>
-                  <div style="padding: 0 10px 10px; display:flex; justify-content:flex-end;">
-                    <button class="secondary-btn" id="pdfOpenExtBtn">📄 ${dict.pdfOpenExternal}</button>
-                  </div>
-                </div>
-              `
-              : `
-                <div class="hadith-image-wrap">
-                  ${
-                    hasImage
-                      ? `<img src="${item.imageUrl}" alt="${dict.hadithLabel} ${item.number}" />`
-                      : `<div class="hadith-image-placeholder muted-text">🖼 ${dict.noImageYet}</div>`
-                  }
-                </div>
-              `
-          }
+                `
+                : `<div class="hadith-image-wrap" style="margin-bottom: 0;"><div class="hadith-image-placeholder muted-text">${dict.noPdfYet}</div></div>`
+            }
+          </div>
 
           <div class="audio-block">
             <div class="audio-block-title">
