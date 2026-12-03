@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Palm — Dev</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #f4f5f7;
@@ -64,6 +65,7 @@
     html[data-theme="light"] .num-btn,
     html[data-theme="light"] .secondary-btn,
     html[data-theme="light"] .ab-input,
+    html[data-theme="light"] .page-num-input,
     html[data-theme="light"] h2 {
       color: #000000;
     }
@@ -79,6 +81,7 @@
     html[data-theme="dark"] .num-btn,
     html[data-theme="dark"] .secondary-btn,
     html[data-theme="dark"] .ab-input,
+    html[data-theme="dark"] .page-num-input,
     html[data-theme="dark"] h2 {
       color: #ffffff;
     }
@@ -366,6 +369,68 @@
       font-size: 13px;
     }
 
+    .pdf-viewer-box {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .pdf-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .pdf-toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .page-num-input {
+      width: 46px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 6px;
+      font-size: 12px;
+      text-align: center;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pdf-canvas-wrap {
+      width: 100%;
+      max-height: 440px;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px;
+    }
+
+    .pdf-canvas-wrap canvas {
+      display: block;
+      max-width: none;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .pdf-status {
+      padding: 24px 16px;
+      text-align: center;
+      font-size: 13px;
+    }
+
     .audio-block {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -527,6 +592,11 @@
   </div>
 
   <script>
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
@@ -543,6 +613,7 @@
         return {
           number: num,
           imageUrl: "",
+          pdfUrl: "https://www.dropbox.com/scl/fi/8cjh77fsjj38fo15og98l/.pdf?rlkey=tdirs3xqek9db33f9fmyau4eo&st=gb90w3fn&dl=0",
           recitationUrl: "",
           explanationUrl: "https://www.dropbox.com/scl/fi/e6eeeg71z1re8lxw7ebs9/1.mp3?rlkey=hy0iocg5rjjpmxjwv99xopxjj&st=45xgflts&dl=0"
         };
@@ -551,6 +622,7 @@
       return {
         number: num,
         imageUrl: "",
+        pdfUrl: "",
         recitationUrl: "",
         explanationUrl: ""
       };
@@ -569,7 +641,7 @@
       }
     ];
 
-    function normalizeDropboxAudioUrl(rawUrl) {
+    function normalizeDropboxUrl(rawUrl) {
       if (!rawUrl || !rawUrl.trim()) return "";
       const trimmed = rawUrl.trim();
       try {
@@ -597,7 +669,6 @@
       return `${mm}:${ss}`;
     }
 
-    // Принимает "MM:SS", "HH:MM:SS" или число секунд
     function parseTimeInput(raw) {
       if (raw === null || raw === undefined) return null;
       const str = String(raw).trim();
@@ -643,7 +714,10 @@
         chooseBook: "Выберите книгу:",
         chooseHadithNumber: "Выберите номер хадиса (1–50):",
         hadithLabel: "Хадис №",
-        noImageYet: "Картинка с хадисом пока не добавлена (укажите imageUrl)",
+        noImageYet: "Материал (картинка или PDF) пока не добавлен",
+        pdfLoading: "Загружаем PDF-документ...",
+        pdfError: "Не удалось открыть PDF внутри плеера (возможно, облако ограничило доступ к файлу из скрипта).",
+        pdfOpenExternal: "Открыть PDF отдельно",
         recitationTitle: "Аудиоозвучка",
         explanationTitle: "Аудиоразъяснение",
         noRecitation: "Аудиоозвучка для этого хадиса пока не добавлена.",
@@ -685,7 +759,10 @@
         chooseBook: "Choose a book:",
         chooseHadithNumber: "Choose a hadith number (1–50):",
         hadithLabel: "Hadith #",
-        noImageYet: "Hadith image not added yet (set imageUrl)",
+        noImageYet: "No image or PDF added yet",
+        pdfLoading: "Loading PDF document...",
+        pdfError: "Could not render PDF inside the viewer (the cloud host may block script access).",
+        pdfOpenExternal: "Open PDF externally",
         recitationTitle: "Audio Recitation",
         explanationTitle: "Audio Explanation",
         noRecitation: "Audio recitation for this hadith is not added yet.",
@@ -727,7 +804,10 @@
         chooseBook: "اختر كتابًا:",
         chooseHadithNumber: "اختر رقم الحديث (١–٥٠):",
         hadithLabel: "الحديث رقم",
-        noImageYet: "لم تُضف صورة الحديث بعد (أضف imageUrl)",
+        noImageYet: "لم تُضف صورة أو ملف PDF بعد",
+        pdfLoading: "جارٍ تحميل ملف PDF...",
+        pdfError: "تعذر عرض ملف PDF داخل التطبيق (قد يمنع المصدر الوصول المباشر من المتصفح).",
+        pdfOpenExternal: "فتح PDF خارجيًا",
         recitationTitle: "التلاوة / القراءة الصوتية",
         explanationTitle: "الشرح الصوتي",
         noRecitation: "لم تُضف التلاوة الصوتية لهذا الحديث بعد.",
@@ -784,13 +864,124 @@
     let expError = false;
     let isSeekingExp = false;
 
-    // Состояние A-B повтора
     let pointASec = null;
     let pointBSec = null;
     let abLoopEnabled = false;
     let abNotice = "";
 
+    // Состояние PDF просмотрщика
+    let pdfDocInstance = null;
+    let pdfLoadedUrl = "";
+    let pdfCurrentPage = 1;
+    let pdfTotalPages = 1;
+    let pdfScale = 1.0;
+    let pdfHasError = false;
+    let pdfIsLoading = false;
+
     let ignoreNextPopstate = false;
+
+    function resetPdfState() {
+      pdfDocInstance = null;
+      pdfLoadedUrl = "";
+      pdfCurrentPage = 1;
+      pdfTotalPages = 1;
+      pdfScale = 1.0;
+      pdfHasError = false;
+      pdfIsLoading = false;
+    }
+
+    async function renderPdfPage() {
+      const dict = i18n[currentLang];
+      const canvas = document.getElementById("pdfPageCanvas");
+      const pageTotalEl = document.getElementById("pdfPageTotal");
+      const pageInput = document.getElementById("pdfPageInput");
+      const zoomLabel = document.getElementById("pdfZoomLabel");
+      const statusBox = document.getElementById("pdfStatusBox");
+
+      if (pageTotalEl) pageTotalEl.textContent = `/ ${pdfTotalPages}`;
+      if (pageInput) pageInput.value = String(pdfCurrentPage);
+      if (zoomLabel) zoomLabel.textContent = `${Math.round(pdfScale * 100)}%`;
+
+      if (!pdfDocInstance || !canvas) return;
+
+      try {
+        const page = await pdfDocInstance.getPage(pdfCurrentPage);
+        const container = document.getElementById("pdfCanvasWrap");
+        const baseWidth = container ? Math.max(240, container.clientWidth - 24) : 320;
+        const unscaledViewport = page.getViewport({ scale: 1 });
+        const fitScale = baseWidth / unscaledViewport.width;
+        const finalScale = fitScale * pdfScale;
+        const viewport = page.getViewport({ scale: finalScale });
+
+        const ctx = canvas.getContext("2d");
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+
+        if (statusBox) statusBox.style.display = "none";
+        canvas.style.display = "block";
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+      } catch (_) {
+        pdfHasError = true;
+        if (canvas) canvas.style.display = "none";
+        if (statusBox) {
+          statusBox.style.display = "block";
+          statusBox.textContent = dict.pdfError;
+        }
+      }
+    }
+
+    async function loadAndShowPdf(rawPdfUrl) {
+      const dict = i18n[currentLang];
+      const streamPdfUrl = normalizeDropboxUrl(rawPdfUrl);
+      const statusBox = document.getElementById("pdfStatusBox");
+      const canvas = document.getElementById("pdfPageCanvas");
+
+      if (!streamPdfUrl || !window.pdfjsLib) {
+        pdfHasError = true;
+        if (canvas) canvas.style.display = "none";
+        if (statusBox) {
+          statusBox.style.display = "block";
+          statusBox.textContent = dict.pdfError;
+        }
+        return;
+      }
+
+      if (pdfDocInstance && pdfLoadedUrl === streamPdfUrl && !pdfHasError) {
+        await renderPdfPage();
+        return;
+      }
+
+      pdfIsLoading = true;
+      pdfHasError = false;
+      if (canvas) canvas.style.display = "none";
+      if (statusBox) {
+        statusBox.style.display = "block";
+        statusBox.textContent = dict.pdfLoading;
+      }
+
+      try {
+        const loadingTask = window.pdfjsLib.getDocument({
+          url: streamPdfUrl,
+          withCredentials: false
+        });
+        const doc = await loadingTask.promise;
+        pdfDocInstance = doc;
+        pdfLoadedUrl = streamPdfUrl;
+        pdfTotalPages = doc.numPages || 1;
+        pdfCurrentPage = 1;
+        pdfIsLoading = false;
+        await renderPdfPage();
+      } catch (_) {
+        pdfIsLoading = false;
+        pdfHasError = true;
+        if (canvas) canvas.style.display = "none";
+        if (statusBox) {
+          statusBox.style.display = "block";
+          statusBox.textContent = dict.pdfError;
+        }
+      }
+    }
 
     function getBookTitle(book) {
       if (!book) return "";
@@ -1029,6 +1220,7 @@
     function goHomeScreen() {
       stopAllAudio();
       resetAbPoints();
+      resetPdfState();
       activeSectionId = null;
       selectedBookId = null;
       selectedHadithNumber = null;
@@ -1044,6 +1236,7 @@
         if (selectedHadithNumber !== null) {
           stopAllAudio();
           resetAbPoints();
+          resetPdfState();
           renderHadithNumbers();
           return true;
         }
@@ -1123,6 +1316,7 @@
     function renderMemorizeBooks() {
       stopAllAudio();
       resetAbPoints();
+      resetPdfState();
       selectedBookId = null;
       selectedHadithNumber = null;
       syncBackButtonAndGuard();
@@ -1154,6 +1348,7 @@
     function renderHadithNumbers() {
       stopAllAudio();
       resetAbPoints();
+      resetPdfState();
       selectedHadithNumber = null;
       syncBackButtonAndGuard();
 
@@ -1172,7 +1367,7 @@
       `;
 
       items.forEach((item) => {
-        const hasAny = Boolean(item.imageUrl || item.recitationUrl || item.explanationUrl);
+        const hasAny = Boolean(item.imageUrl || item.pdfUrl || item.recitationUrl || item.explanationUrl);
         html += `
           <button class="num-btn ${hasAny ? "has-content" : ""}" data-hadith-num="${item.number}">
             <span>${item.number}</span>
@@ -1202,7 +1397,10 @@
       const items = (book && book.items) || FORTY_HADITH_ITEMS;
       const item = items.find((h) => h.number === selectedHadithNumber) || items[0];
 
-      const streamExplanationUrl = normalizeDropboxAudioUrl(item.explanationUrl);
+      const hasPdf = Boolean(item.pdfUrl && item.pdfUrl.trim());
+      const hasImage = Boolean(item.imageUrl && item.imageUrl.trim());
+
+      const streamExplanationUrl = normalizeDropboxUrl(item.explanationUrl);
       const hasExplanation = Boolean(streamExplanationUrl);
       if (hasExplanation) {
         ensureExpAudio(streamExplanationUrl);
@@ -1216,13 +1414,43 @@
         </div>
 
         <div class="hadith-card">
-          <div class="hadith-image-wrap">
-            ${
-              item.imageUrl
-                ? `<img src="${item.imageUrl}" alt="${dict.hadithLabel} ${item.number}" />`
-                : `<div class="hadith-image-placeholder muted-text">🖼 ${dict.noImageYet}</div>`
-            }
-          </div>
+          ${
+            hasPdf
+              ? `
+                <div class="pdf-viewer-box">
+                  <div class="pdf-toolbar">
+                    <div class="pdf-toolbar-group">
+                      <button class="secondary-btn" id="pdfPrevBtn">←</button>
+                      <input type="text" id="pdfPageInput" class="page-num-input" value="${pdfCurrentPage}" />
+                      <span class="time-label muted-text" id="pdfPageTotal">/ ${pdfTotalPages}</span>
+                      <button class="secondary-btn" id="pdfNextBtn">→</button>
+                    </div>
+                    <div class="pdf-toolbar-group">
+                      <button class="secondary-btn" id="pdfZoomOutBtn">−</button>
+                      <span class="time-label muted-text" id="pdfZoomLabel">${Math.round(pdfScale * 100)}%</span>
+                      <button class="secondary-btn" id="pdfZoomInBtn">+</button>
+                      <button class="secondary-btn" id="pdfZoomResetBtn">100%</button>
+                    </div>
+                  </div>
+                  <div class="pdf-canvas-wrap" id="pdfCanvasWrap">
+                    <div class="pdf-status muted-text" id="pdfStatusBox">${dict.pdfLoading}</div>
+                    <canvas id="pdfPageCanvas" style="display:none;"></canvas>
+                  </div>
+                  <div style="padding: 0 10px 10px; display:flex; justify-content:flex-end;">
+                    <button class="secondary-btn" id="pdfOpenExtBtn">📄 ${dict.pdfOpenExternal}</button>
+                  </div>
+                </div>
+              `
+              : `
+                <div class="hadith-image-wrap">
+                  ${
+                    hasImage
+                      ? `<img src="${item.imageUrl}" alt="${dict.hadithLabel} ${item.number}" />`
+                      : `<div class="hadith-image-placeholder muted-text">🖼 ${dict.noImageYet}</div>`
+                  }
+                </div>
+              `
+          }
 
           <div class="audio-block">
             <div class="audio-block-title">
@@ -1337,6 +1565,56 @@
       `;
 
       document.getElementById("toNumbersBtn").onclick = renderHadithNumbers;
+
+      if (hasPdf) {
+        loadAndShowPdf(item.pdfUrl);
+
+        document.getElementById("pdfPrevBtn").onclick = () => {
+          if (pdfCurrentPage > 1) {
+            pdfCurrentPage -= 1;
+            renderPdfPage();
+          }
+        };
+
+        document.getElementById("pdfNextBtn").onclick = () => {
+          if (pdfCurrentPage < pdfTotalPages) {
+            pdfCurrentPage += 1;
+            renderPdfPage();
+          }
+        };
+
+        const pageInput = document.getElementById("pdfPageInput");
+        if (pageInput) {
+          pageInput.addEventListener("change", () => {
+            const target = parseInt(pageInput.value, 10);
+            if (!isNaN(target) && target >= 1 && target <= pdfTotalPages) {
+              pdfCurrentPage = target;
+              renderPdfPage();
+            } else {
+              pageInput.value = String(pdfCurrentPage);
+            }
+          });
+        }
+
+        document.getElementById("pdfZoomOutBtn").onclick = () => {
+          pdfScale = Math.max(0.75, Number((pdfScale - 0.25).toFixed(2)));
+          renderPdfPage();
+        };
+
+        document.getElementById("pdfZoomInBtn").onclick = () => {
+          pdfScale = Math.min(2.5, Number((pdfScale + 0.25).toFixed(2)));
+          renderPdfPage();
+        };
+
+        document.getElementById("pdfZoomResetBtn").onclick = () => {
+          pdfScale = 1.0;
+          renderPdfPage();
+        };
+
+        document.getElementById("pdfOpenExtBtn").onclick = () => {
+          openExternalLink(item.pdfUrl);
+        };
+      }
 
       document.getElementById("recPlayBtn").onclick = () => {
         toggleRecAudio(item.recitationUrl);
@@ -1485,6 +1763,7 @@
       document.getElementById("prevHadithBtn").onclick = () => {
         stopAllAudio();
         resetAbPoints();
+        resetPdfState();
         selectedHadithNumber = selectedHadithNumber > 1 ? selectedHadithNumber - 1 : 50;
         renderHadithDetail();
       };
@@ -1492,6 +1771,7 @@
       document.getElementById("nextHadithBtn").onclick = () => {
         stopAllAudio();
         resetAbPoints();
+        resetPdfState();
         selectedHadithNumber = selectedHadithNumber < 50 ? selectedHadithNumber + 1 : 1;
         renderHadithDetail();
       };
@@ -1524,6 +1804,7 @@
     function openSection(item) {
       stopAllAudio();
       resetAbPoints();
+      resetPdfState();
       activeSectionId = item.id;
       pushGuardHistory();
       syncBackButtonAndGuard();
