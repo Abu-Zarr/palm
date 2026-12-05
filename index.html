@@ -8,7 +8,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
-      /* Telegram-native palette (fallback + dynamic override via JS) */
       --bg: #efeff4;
       --surface: #ffffff;
       --surface-elevated: #ffffff;
@@ -19,10 +18,13 @@
       --accent: #0d9488;
       --accent-text: #ffffff;
       --accent-soft: rgba(13, 148, 136, 0.12);
+      --success: #34c759;
+      --success-soft: rgba(52, 199, 89, 0.14);
+      --warning: #ff9500;
+      --warning-soft: rgba(255, 149, 0, 0.14);
       --separator: rgba(60, 60, 67, 0.14);
       --destructive: #ff3b30;
       --radius-card: 14px;
-      --radius-pill: 10px;
     }
 
     html[data-theme="dark"] {
@@ -36,6 +38,10 @@
       --accent: #14b8a6;
       --accent-text: #ffffff;
       --accent-soft: rgba(20, 184, 166, 0.18);
+      --success: #30d158;
+      --success-soft: rgba(48, 209, 88, 0.18);
+      --warning: #ff9f0a;
+      --warning-soft: rgba(255, 159, 10, 0.18);
       --separator: rgba(84, 84, 88, 0.36);
       --destructive: #ff453a;
     }
@@ -56,7 +62,7 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    button, input {
+    button, input, select {
       font-family: inherit;
       color: inherit;
     }
@@ -64,10 +70,10 @@
     .app {
       max-width: 520px;
       margin: 0 auto;
-      padding: 12px 16px 40px;
+      padding: 12px 16px 44px;
     }
 
-    /* Top bar — Telegram / iOS Large Header style */
+    /* Top Header */
     .topbar {
       direction: ltr;
       display: flex;
@@ -93,12 +99,11 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.15s ease;
     }
 
     .app-icon-btn:active {
       transform: scale(0.92);
-      opacity: 0.8;
     }
 
     .app-name {
@@ -127,15 +132,12 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: opacity 0.15s ease, transform 0.12s ease;
     }
 
     .ghost-pill:active {
       opacity: 0.7;
-      transform: scale(0.96);
     }
 
-    /* Section Header Label (Telegram uppercase caption) */
     .section-caption {
       font-size: 12px;
       font-weight: 500;
@@ -150,7 +152,7 @@
       margin-top: 4px;
     }
 
-    /* Featured 2-column Hero Cards */
+    /* Home Featured Cards */
     .featured-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -166,15 +168,21 @@
       flex-direction: column;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       text-align: start;
       cursor: pointer;
-      transition: transform 0.14s ease, opacity 0.14s ease;
+      transition: transform 0.14s ease;
     }
 
     .hero-card:active {
       transform: scale(0.97);
-      opacity: 0.85;
+    }
+
+    .hero-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .hero-badge-icon {
@@ -185,6 +193,16 @@
       align-items: center;
       justify-content: center;
       color: #ffffff;
+    }
+
+    .hero-stat-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--fill-quaternary);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
     }
 
     .hero-title {
@@ -219,7 +237,6 @@
       text-align: start;
       cursor: pointer;
       position: relative;
-      transition: background-color 0.12s ease;
     }
 
     .tg-row:active {
@@ -276,14 +293,14 @@
       flex-shrink: 0;
     }
 
-    /* Views & Subpage Navigation */
+    /* Views */
     .view {
       display: none;
     }
 
     .view.active {
       display: block;
-      animation: fadeSlideIn 0.18s ease;
+      animation: fadeSlideIn 0.16s ease;
     }
 
     @keyframes fadeSlideIn {
@@ -296,7 +313,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .nav-back-link {
@@ -310,10 +327,6 @@
       gap: 4px;
       cursor: pointer;
       padding: 4px 0;
-    }
-
-    .nav-back-link:active {
-      opacity: 0.6;
     }
 
     .sub-title {
@@ -334,26 +347,27 @@
       color: var(--text-secondary);
     }
 
-    /* Segmented Control (Telegram / iOS) */
+    /* Segmented Control */
     .segmented {
       display: flex;
       background: var(--fill-tertiary);
       border-radius: 10px;
       padding: 2px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .seg-btn {
       flex: 1;
       border: none;
       background: transparent;
-      padding: 7px 8px;
+      padding: 7px 6px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--text);
       cursor: pointer;
-      transition: background-color 0.18s ease, box-shadow 0.18s ease;
+      transition: background-color 0.16s ease;
+      white-space: nowrap;
     }
 
     .seg-btn.active {
@@ -361,7 +375,52 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
     }
 
-    /* Numbers Grid (1-50) */
+    /* ==================== MEMORIZATION ENHANCEMENTS ==================== */
+    .mem-summary-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mem-stat-box {
+      background: var(--fill-quaternary);
+      border-radius: 11px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .mem-stat-val {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mem-stat-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .continue-banner {
+      width: 100%;
+      background: var(--surface);
+      border: none;
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .continue-banner:active {
+      opacity: 0.85;
+    }
+
     .numbers-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -369,11 +428,11 @@
     }
 
     .num-tile {
-      aspect-ratio: 1 / 0.88;
+      aspect-ratio: 1 / 0.92;
       background: var(--surface);
       border: none;
       border-radius: 12px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       display: flex;
       flex-direction: column;
@@ -381,6 +440,7 @@
       justify-content: center;
       gap: 4px;
       cursor: pointer;
+      position: relative;
       transition: transform 0.12s ease;
     }
 
@@ -388,19 +448,78 @@
       transform: scale(0.93);
     }
 
-    .num-tile.has-content {
-      background: var(--accent-soft);
-      color: var(--accent);
+    .num-tile.status-learning {
+      background: var(--warning-soft);
+      color: var(--warning);
     }
 
-    .dot-indicator {
+    .num-tile.status-mastered {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .num-tile-dots {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 5px;
+    }
+
+    .dot-media {
       width: 4px;
       height: 4px;
       border-radius: 50%;
       background: var(--accent);
+      opacity: 0.7;
     }
 
-    /* Media & PDF inside Hadith Detail */
+    /* Status Selector Pills on Hadith Detail */
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .status-pill-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .status-pill-btn.active-new {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 0 0 1.5px var(--separator) inset;
+    }
+
+    .status-pill-btn.active-learning {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .status-pill-btn.active-mastered {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    /* Mode Switcher inside Hadith Detail (Study vs Self-Test / Blind) */
+    .blind-cover {
+      padding: 28px 16px;
+      text-align: center;
+      background: var(--fill-quaternary);
+      border-radius: 11px;
+    }
+
     .block-label {
       font-size: 12px;
       font-weight: 600;
@@ -411,6 +530,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .media-frame {
@@ -452,7 +572,7 @@
     .mini-ctrl-btn {
       height: 28px;
       min-width: 28px;
-      padding: 0 8px;
+      padding: 0 9px;
       border-radius: 8px;
       border: none;
       background: var(--surface);
@@ -500,13 +620,13 @@
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
     }
 
-    /* Native-like Audio Player */
+    /* Audio Player & Repeat Counter */
     .player-transport {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 16px;
-      margin: 8px 0 12px;
+      margin: 6px 0 12px;
     }
 
     .play-circle-btn {
@@ -520,7 +640,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.12s ease;
+      flex-shrink: 0;
     }
 
     .play-circle-btn:active {
@@ -540,10 +660,6 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-    }
-
-    .skip-circle-btn:active {
-      opacity: 0.7;
     }
 
     .timeline-row {
@@ -586,12 +702,29 @@
     .ab-grid {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       margin-top: 6px;
     }
 
-    /* Planner & Tracker (Telegram Clean Table) */
+    .personal-note-area {
+      width: 100%;
+      min-height: 68px;
+      border-radius: 10px;
+      border: none;
+      background: var(--fill-quaternary);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      resize: vertical;
+      outline: none;
+    }
+
+    .personal-note-area::placeholder {
+      color: var(--text-secondary);
+    }
+
+    /* ==================== SCHEDULE & PLANNER ENHANCEMENTS ==================== */
     .kpi-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -602,12 +735,12 @@
     .kpi-item {
       background: var(--fill-quaternary);
       border-radius: 11px;
-      padding: 8px 10px;
+      padding: 8px 6px;
       text-align: center;
     }
 
     .kpi-num {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--accent);
       font-variant-numeric: tabular-nums;
@@ -634,6 +767,204 @@
       transition: width 0.25s ease;
     }
 
+    .days-pill-bar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      background: var(--fill-tertiary);
+      padding: 3px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+
+    .day-pill {
+      border: none;
+      background: transparent;
+      padding: 6px 2px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .day-pill.active {
+      background: var(--surface-elevated);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .day-pill-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0;
+    }
+
+    .day-pill.has-tasks .day-pill-dot {
+      opacity: 1;
+    }
+
+    /* Current Interval Highlight */
+    .interval-card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .interval-card.is-now {
+      box-shadow: 0 0 0 1.5px var(--accent) inset;
+    }
+
+    .now-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .task-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 0.5px solid var(--separator);
+    }
+
+    .task-line:last-child {
+      border-bottom: none;
+    }
+
+    .task-line-text {
+      flex: 1;
+      font-size: 14px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .task-line-text.done {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .task-tag-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .check-circle {
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      border: 1.5px solid var(--text-secondary);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-circle.checked {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .icon-del-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .clean-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clean-text-input {
+      flex: 1;
+      height: 35px;
+      border-radius: 10px;
+      border: none;
+      background: var(--fill-quaternary);
+      padding: 0 11px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .clean-text-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .accent-action-btn {
+      height: 35px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .preset-chips-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+    }
+
+    .preset-chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preset-chip {
+      border: none;
+      background: var(--fill-quaternary);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .preset-chip:active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Tracker Table */
     .table-container {
       background: var(--surface);
       border-radius: var(--radius-card);
@@ -702,127 +1033,6 @@
       flex-shrink: 0;
     }
 
-    .check-circle {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 1.5px solid var(--text-secondary);
-      background: transparent;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: transparent;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .check-circle.checked {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .clean-input-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .clean-text-input {
-      flex: 1;
-      height: 36px;
-      border-radius: 10px;
-      border: none;
-      background: var(--fill-quaternary);
-      padding: 0 12px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .clean-text-input::placeholder {
-      color: var(--text-secondary);
-    }
-
-    .accent-action-btn {
-      height: 36px;
-      padding: 0 14px;
-      border-radius: 10px;
-      border: none;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .accent-action-btn:active {
-      opacity: 0.8;
-    }
-
-    /* Day selector pills */
-    .days-pill-bar {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      background: var(--fill-tertiary);
-      padding: 3px;
-      border-radius: 11px;
-      margin-bottom: 12px;
-    }
-
-    .day-pill {
-      border: none;
-      background: transparent;
-      padding: 7px 2px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .day-pill.active {
-      background: var(--surface-elevated);
-      color: var(--accent);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-    }
-
-    .task-line {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 0;
-      border-bottom: 0.5px solid var(--separator);
-    }
-
-    .task-line:last-child {
-      border-bottom: none;
-    }
-
-    .task-line-text {
-      flex: 1;
-      font-size: 14px;
-      line-height: 1.35;
-      word-break: break-word;
-    }
-
-    .task-line-text.done {
-      text-decoration: line-through;
-      color: var(--text-secondary);
-    }
-
-    .icon-del-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 4px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
     .bottom-nav-split {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -839,10 +1049,6 @@
       font-weight: 600;
       color: var(--accent);
       cursor: pointer;
-    }
-
-    .secondary-pill-btn:active {
-      opacity: 0.75;
     }
   </style>
 </head>
@@ -899,7 +1105,6 @@
       } catch (_) {}
     }
 
-    // Crisp Telegram-style SVG icons
     const SVG = {
       brain: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>`,
       calendar: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`,
@@ -915,10 +1120,13 @@
       play: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
       pause: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
       stop: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
-      repeat: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
+      repeat: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
       grip: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg>`,
-      check: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      check: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
       close: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+      eyeOff: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`,
+      eye: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
       sun: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
       moon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
       autoTheme: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18Z" fill="currentColor"/></svg>`
@@ -1014,293 +1222,51 @@
         .replace(/"/g, "&quot;");
     }
 
-    const i18n = {
-      ru: {
-        dir: "ltr",
-        back: "Назад",
-        secMain: "Основное",
-        secLibrary: "Материалы и аудио",
-        secCloud: "Внешние разделы",
-        inDev: "Раздел готовится к запуску.",
-        chooseBook: "Книги для заучивания",
-        chooseHadithNumber: "Выберите номер (1–50)",
-        hadithLabel: "Хадис №",
-        imageTitle: "Текст / Карточка",
-        bookTitle: "Книга (PDF)",
-        noImageYet: "Изображение пока не добавлено",
-        noPdfYet: "PDF-файл пока не добавлен",
-        pdfLoading: "Загрузка документа...",
-        pdfError: "Не удалось отобразить PDF внутри окна.",
-        pdfOpenExternal: "Открыть PDF",
-        recitationTitle: "Чтение матна",
-        explanationTitle: "Аудиоразъяснение",
-        noRecitation: "Аудиоозвучка пока не добавлена.",
-        noExplanation: "Ссылка на разъяснение не указана.",
-        expError: "Не удалось загрузить аудио из Dropbox.",
-        loopBtn: "Повтор",
-        abTitle: "Отрезок A–B",
-        setA: "Точка A",
-        setB: "Точка B",
-        abLoopBtn: "Цикл A–B",
-        clearAbBtn: "Сброс",
-        abHint: "Формат ММ:СС или фиксация во время воспроизведения.",
-        abInvalidRange: "Точка B должна быть позже точки A.",
-        prevHadith: "Предыдущий",
-        nextHadith: "Следующий",
-        // Planner
-        segTracker: "Трекер (14 дн.)",
-        segSchedule: "Неделя по намазам",
-        trackerGoalCol: "Цель / Дело",
-        trackerDragHint: "Потяните за значок слева от дела, чтобы изменить порядок",
-        trackerDaysLabels: ["пт", "сб", "вс", "пн", "вт", "ср", "чт", "пт", "сб", "вс", "пн", "вт", "ср", "чт"],
-        trackerDoneCount: "Выполнено",
-        trackerPointsTotal: "Баллы",
-        trackerProgress: "Прогресс",
-        trackerStepWeight: "Вес отметки:",
-        trackerPointUnit: "балл.",
-        trackerNewGoalPlaceholder: "Добавить новую цель...",
-        trackerAddBtn: "Добавить",
-        trackerResetBtn: "Сбросить",
-        trackerDefaultGoals: [
-          "Коран: наизусть",
-          "Коран: чтение",
-          "Уроки",
-          "Бизнес",
-          "Спорт"
-        ],
-        weekDaysShort: ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"],
-        weekDaysFull: ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"],
-        prayerIntervals: [
-          { id: "before_fajr", name: "До Фаджра" },
-          { id: "fajr_sunrise", name: "Фаджр → Восход" },
-          { id: "sunrise_dhuhr", name: "Восход → Зухр" },
-          { id: "dhuhr_asr", name: "Зухр → Аср" },
-          { id: "asr_maghrib", name: "Аср → Магриб" },
-          { id: "maghrib_isha", name: "Магриб → Иша" },
-          { id: "after_isha", name: "После Иша" }
-        ],
-        slotPlaceholder: "Новое дело...",
-        clearDayBtn: "Очистить день",
-        dayProgressLabel: "Задачи за день",
-        featured: [
-          { id: "memorize", icon: SVG.brain, color: "#0d9488", title: "Заучивание", sub: "Хадисы и карточки" },
-          { id: "planner", icon: SVG.calendar, color: "#2563eb", title: "План дня", sub: "Трекер и намазы" }
-        ],
-        library: [
-          { id: "quran", icon: SVG.headphones, color: "#10b981", title: "Аудио Куран", sub: "Чтецы и суры" },
-          { id: "adhkar", icon: SVG.adhkar, color: "#8b5cf6", title: "Зикры", sub: "Утренние и вечерние" },
-          { id: "transcripts", icon: SVG.book, color: "#f59e0b", title: "Конспекты", sub: "Тексты уроков" },
-          { id: "radio", icon: SVG.radio, color: "#ec4899", title: "Радио", sub: "Прямой эфир 24/7" }
-        ],
-        external: [
-          { id: "notes", icon: SVG.notes, color: "#f97316", title: "Заметки", sub: "Личные конспекты", directUrl: NOTES_URL },
-          { id: "lessons", icon: SVG.folder, color: "#0ea5e9", title: "Сборник уроков", sub: "Архив в Dropbox", directUrl: DROPBOX_URL }
-        ]
-      },
-      en: {
-        dir: "ltr",
-        back: "Back",
-        secMain: "Main",
-        secLibrary: "Study & Audio",
-        secCloud: "External",
-        inDev: "This section is coming soon.",
-        chooseBook: "Books",
-        chooseHadithNumber: "Select number (1–50)",
-        hadithLabel: "Hadith #",
-        imageTitle: "Matn / Card",
-        bookTitle: "Book (PDF)",
-        noImageYet: "No image added yet",
-        noPdfYet: "No PDF added yet",
-        pdfLoading: "Loading PDF...",
-        pdfError: "Could not display PDF inline.",
-        pdfOpenExternal: "Open PDF",
-        recitationTitle: "Recitation",
-        explanationTitle: "Explanation",
-        noRecitation: "Recitation audio is not added yet.",
-        noExplanation: "Explanation audio link is not set.",
-        expError: "Failed to load audio stream.",
-        loopBtn: "Repeat",
-        abTitle: "Segment A–B",
-        setA: "Set A",
-        setB: "Set B",
-        abLoopBtn: "Loop A–B",
-        clearAbBtn: "Clear",
-        abHint: "Use MM:SS format or tap buttons while playing.",
-        abInvalidRange: "Point B must be after Point A.",
-        prevHadith: "Previous",
-        nextHadith: "Next",
-        segTracker: "Tracker (14d)",
-        segSchedule: "Prayer Schedule",
-        trackerGoalCol: "Goal / Task",
-        trackerDragHint: "Drag the handle on the left to reorder goals",
-        trackerDaysLabels: ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"],
-        trackerDoneCount: "Done",
-        trackerPointsTotal: "Points",
-        trackerProgress: "Progress",
-        trackerStepWeight: "Point weight:",
-        trackerPointUnit: "pts",
-        trackerNewGoalPlaceholder: "Add a new goal...",
-        trackerAddBtn: "Add",
-        trackerResetBtn: "Reset",
-        trackerDefaultGoals: [
-          "Quran: Memorization",
-          "Quran: Reading",
-          "Lessons",
-          "Business",
-          "Sport"
-        ],
-        weekDaysShort: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
-        weekDaysFull: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-        prayerIntervals: [
-          { id: "before_fajr", name: "Before Fajr" },
-          { id: "fajr_sunrise", name: "Fajr → Sunrise" },
-          { id: "sunrise_dhuhr", name: "Sunrise → Dhuhr" },
-          { id: "dhuhr_asr", name: "Dhuhr → Asr" },
-          { id: "asr_maghrib", name: "Asr → Maghrib" },
-          { id: "maghrib_isha", name: "Maghrib → Isha" },
-          { id: "after_isha", name: "After Isha" }
-        ],
-        slotPlaceholder: "New task...",
-        clearDayBtn: "Clear day",
-        dayProgressLabel: "Today's progress",
-        featured: [
-          { id: "memorize", icon: SVG.brain, color: "#0d9488", title: "Memorization", sub: "Hadiths & cards" },
-          { id: "planner", icon: SVG.calendar, color: "#2563eb", title: "Daily Plan", sub: "Tracker & prayers" }
-        ],
-        library: [
-          { id: "quran", icon: SVG.headphones, color: "#10b981", title: "Audio Quran", sub: "Reciters & Surahs" },
-          { id: "adhkar", icon: SVG.adhkar, color: "#8b5cf6", title: "Adhkar", sub: "Morning & Evening" },
-          { id: "transcripts", icon: SVG.book, color: "#f59e0b", title: "Transcripts", sub: "Written lectures" },
-          { id: "radio", icon: SVG.radio, color: "#ec4899", title: "Radio", sub: "24/7 Live streams" }
-        ],
-        external: [
-          { id: "notes", icon: SVG.notes, color: "#f97316", title: "Notes", sub: "Personal study notes", directUrl: NOTES_URL },
-          { id: "lessons", icon: SVG.folder, color: "#0ea5e9", title: "Lessons Archive", sub: "Dropbox folders", directUrl: DROPBOX_URL }
-        ]
-      },
-      ar: {
-        dir: "rtl",
-        back: "رجوع",
-        secMain: "الأساسية",
-        secLibrary: "المكتبة والصوتيات",
-        secCloud: "روابط خارجية",
-        inDev: "هذا القسم قيد الإعداد.",
-        chooseBook: "كتب الحفظ",
-        chooseHadithNumber: "اختر الرقم (١–٥٠)",
-        hadithLabel: "الحديث رقم",
-        imageTitle: "متن الحديث",
-        bookTitle: "الكتاب (PDF)",
-        noImageYet: "لم تُضف صورة بعد",
-        noPdfYet: "لم يُضف ملف PDF بعد",
-        pdfLoading: "جارٍ التحميل...",
-        pdfError: "تعذر عرض ملف PDF.",
-        pdfOpenExternal: "فتح PDF",
-        recitationTitle: "قراءة المتن",
-        explanationTitle: "الشرح الصوتي",
-        noRecitation: "لم تُضف القراءة الصوتية بعد.",
-        noExplanation: "رابط الشرح غير مضاف.",
-        expError: "تعذر تحميل الصوت.",
-        loopBtn: "تكرار",
-        abTitle: "مقطع A–B",
-        setA: "نقطة A",
-        setB: "نقطة B",
-        abLoopBtn: "تكرار A–B",
-        clearAbBtn: "مسح",
-        abHint: "صيغة دقائق:ثوانٍ أو التحديد أثناء الاستماع.",
-        abInvalidRange: "يجب أن تكون B أكبر من A.",
-        prevHadith: "السابق",
-        nextHadith: "التالي",
-        segTracker: "المتابعة (١٤ يومًا)",
-        segSchedule: "جدول الصلوات",
-        trackerGoalCol: "الهدف / العمل",
-        trackerDragHint: "اسحب المقبض بجانب الهدف لتغيير الترتيب",
-        trackerDaysLabels: ["جم", "سب", "أح", "إث", "ثل", "أر", "خم", "جم", "سب", "أح", "إث", "ثل", "أر", "خم"],
-        trackerDoneCount: "المنجز",
-        trackerPointsTotal: "النقاط",
-        trackerProgress: "الإنجاز",
-        trackerStepWeight: "وزن العلامة:",
-        trackerPointUnit: "نقطة",
-        trackerNewGoalPlaceholder: "إضافة هدف جديد...",
-        trackerAddBtn: "إضافة",
-        trackerResetBtn: "تصفير",
-        trackerDefaultGoals: [
-          "القرآن: حفظ",
-          "القرآن: تلاوة",
-          "الدروس",
-          "العمل",
-          "الرياضة"
-        ],
-        weekDaysShort: ["إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت", "أحد"],
-        weekDaysFull: ["الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"],
-        prayerIntervals: [
-          { id: "before_fajr", name: "قبل الفجر" },
-          { id: "fajr_sunrise", name: "الفجر ← الشروق" },
-          { id: "sunrise_dhuhr", name: "الشروق ← الظهر" },
-          { id: "dhuhr_asr", name: "الظهر ← العصر" },
-          { id: "asr_maghrib", name: "العصر ← المغرب" },
-          { id: "maghrib_isha", name: "المغرب ← العشاء" },
-          { id: "after_isha", name: "بعد العشاء" }
-        ],
-        slotPlaceholder: "مهمة جديدة...",
-        clearDayBtn: "مسح اليوم",
-        dayProgressLabel: "إنجاز اليوم",
-        featured: [
-          { id: "memorize", icon: SVG.brain, color: "#0d9488", title: "الحفظ والمراجعة", sub: "الأحاديث والبطاقات" },
-          { id: "planner", icon: SVG.calendar, color: "#2563eb", title: "خطة اليوم", sub: "المتابعة والصلوات" }
-        ],
-        library: [
-          { id: "quran", icon: SVG.headphones, color: "#10b981", title: "القرآن الصوتي", sub: "تلاوات مختارة" },
-          { id: "adhkar", icon: SVG.adhkar, color: "#8b5cf6", title: "الأذكار", sub: "أذكار الصباح والمساء" },
-          { id: "transcripts", icon: SVG.book, color: "#f59e0b", title: "التفريغات", sub: "نصوص الدروس" },
-          { id: "radio", icon: SVG.radio, color: "#ec4899", title: "الإذاعة", sub: "بث مباشر ٢٤/٧" }
-        ],
-        external: [
-          { id: "notes", icon: SVG.notes, color: "#f97316", title: "الملاحظات", sub: "تدوين الفوائد", directUrl: NOTES_URL },
-          { id: "lessons", icon: SVG.folder, color: "#0ea5e9", title: "مكتبة الدروس", sub: "ملفات Dropbox", directUrl: DROPBOX_URL }
-        ]
-      }
-    };
+    // ==================== PERSISTENT STATE FOR MEMORIZATION & SCHEDULE ====================
+    // Memorization progress: { forty_hadith: { lastOpened: 1, items: { "1": { status: "learning"|"mastered"|"new", reps: 3, note: "..." } } } }
+    function loadMemProgress() {
+      try {
+        const raw = localStorage.getItem("palm_mem_progress_v1");
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return {};
+    }
 
-    const langs = ["ru", "en", "ar"];
-    const themeModes = ["auto", "light", "dark"];
-    const speedOptions = [1, 1.25, 1.5];
+    function saveMemProgress(data) {
+      try { localStorage.setItem("palm_mem_progress_v1", JSON.stringify(data)); } catch (_) {}
+    }
 
-    let currentLang = localStorage.getItem("palm_lang") || "ru";
-    if (!i18n[currentLang]) currentLang = "ru";
-    let currentTheme = localStorage.getItem("palm_theme") || "auto";
+    function getHadithProgress(bookId, num) {
+      const store = loadMemProgress();
+      const bookData = store[bookId] || { lastOpened: 1, items: {} };
+      return bookData.items[String(num)] || { status: "new", reps: 0, note: "" };
+    }
 
-    let activeSectionId = null;
-    let selectedBookId = null;
-    let selectedHadithNumber = null;
-    let selectedPlannerTab = "tracker_14"; // "tracker_14" | "weekly_prayers"
-    let selectedWeekDayIdx = 0;
+    function updateHadithProgress(bookId, num, patch) {
+      const store = loadMemProgress();
+      if (!store[bookId]) store[bookId] = { lastOpened: num, items: {} };
+      store[bookId].lastOpened = num;
+      const prev = store[bookId].items[String(num)] || { status: "new", reps: 0, note: "" };
+      store[bookId].items[String(num)] = { ...prev, ...patch };
+      saveMemProgress(store);
+    }
 
-    let isRecPlaying = false;
-    let loopRec = false;
-    let recError = false;
-    let recAudio = null;
-
-    let expAudio = null;
-    let expSourceUrl = "";
-    let isExpPlaying = false;
-    let loopExp = false;
-    let expSpeedIdx = 0;
-    let expError = false;
-    let isSeekingExp = false;
-
-    let pointASec = null;
-    let pointBSec = null;
-    let abLoopEnabled = false;
-    let abNotice = "";
-
-    let pdfDocInstance = null;
-    let pdfLoadedUrl = "";
-    let pdfCurrentPage = 1;
-    let pdfTotalPages = 1;
-    let pdfScale = 1.0;
-    let pdfHasError = false;
-
-    let ignoreNextPopstate = false;
+    function getBookStats(bookId, totalCount) {
+      const store = loadMemProgress();
+      const bookData = store[bookId] || { lastOpened: 1, items: {} };
+      let mastered = 0;
+      let learning = 0;
+      Object.values(bookData.items || {}).forEach((st) => {
+        if (st.status === "mastered") mastered += 1;
+        else if (st.status === "learning") learning += 1;
+      });
+      return {
+        mastered,
+        learning,
+        remaining: Math.max(0, totalCount - mastered - learning),
+        lastOpened: bookData.lastOpened || 1
+      };
+    }
 
     function loadTrackerData() {
       try {
@@ -1330,12 +1296,381 @@
           if (parsed && typeof parsed === "object") return parsed;
         }
       } catch (_) {}
-      return {};
+      // Seed a helpful first-time example for Monday (day_0) so user sees how clean it looks
+      return {
+        day_0: {
+          before_fajr: [{ id: "seed_1", text: "Тахаджуд и истигфар", done: false }],
+          fajr_sunrise: [{ id: "seed_2", text: "Утренние азкары + 2 стр. Корана", done: false }],
+          asr_maghrib: [{ id: "seed_3", text: "Повторение хадиса №1 (10 раз)", done: false }],
+          maghrib_isha: [{ id: "seed_4", text: "Вечерние азкары + чтение с ребёнком", done: false }]
+        }
+      };
     }
 
     function saveWeeklyScheduleData(data) {
       try { localStorage.setItem("palm_weekly_schedule_v2", JSON.stringify(data)); } catch (_) {}
     }
+
+    // Detect approximate current prayer window by local hour so user sees "СЕЙЧАС / NOW" badge
+    function getCurrentIntervalId() {
+      const h = new Date().getHours();
+      if (h < 5) return "before_fajr";
+      if (h < 7) return "fajr_sunrise";
+      if (h < 12) return "sunrise_dhuhr";
+      if (h < 15) return "dhuhr_asr";
+      if (h < 18) return "asr_maghrib";
+      if (h < 20) return "maghrib_isha";
+      return "after_isha";
+    }
+
+    // Get today's weekday index (0 = Mon ... 6 = Sun)
+    function getTodayWeekIdx() {
+      const jsDay = new Date().getDay(); // 0 = Sun, 1 = Mon ...
+      return jsDay === 0 ? 6 : jsDay - 1;
+    }
+
+    const i18n = {
+      ru: {
+        dir: "ltr",
+        back: "Назад",
+        secMain: "Основное",
+        secLibrary: "Материалы и аудио",
+        secCloud: "Внешние разделы",
+        inDev: "Раздел готовится к запуску.",
+        // Memorization
+        chooseBook: "Книги для заучивания",
+        continueStudy: "Продолжить заучивание",
+        statMastered: "Выучено",
+        statLearning: "В процессе",
+        statLeft: "Осталось",
+        filterAll: "Все (50)",
+        filterLearning: "Учу",
+        filterMastered: "Выучено",
+        hadithLabel: "Хадис №",
+        statusNew: "Не начат",
+        statusLearning: "Учу сейчас",
+        statusMastered: "Выучен",
+        imageTitle: "Текст / Карточка",
+        hideTextBtn: "Скрыть для проверки",
+        showTextBtn: "Показать текст",
+        blindHint: "Режим самопроверки: воспроизведите текст по памяти, затем откройте карточку.",
+        bookTitle: "Книга (PDF)",
+        noImageYet: "Карточка пока не добавлена",
+        noPdfYet: "PDF-файл пока не добавлен",
+        pdfLoading: "Загрузка документа...",
+        pdfError: "Не удалось отобразить PDF.",
+        pdfOpenExternal: "Открыть PDF",
+        recitationTitle: "Чтение матна",
+        repsLabel: "Повторов:",
+        explanationTitle: "Аудиоразъяснение",
+        noRecitation: "Аудиоозвучка пока не добавлена.",
+        noExplanation: "Ссылка на разъяснение не указана.",
+        expError: "Не удалось загрузить аудио из Dropbox.",
+        loopBtn: "Автоповтор",
+        abTitle: "Отрезок A–B",
+        setA: "Точка A",
+        setB: "Точка B",
+        abLoopBtn: "Цикл A–B",
+        clearAbBtn: "Сброс",
+        abHint: "Формат ММ:СС или фиксация во время воспроизведения.",
+        abInvalidRange: "Точка B должна быть позже точки A.",
+        noteTitle: "Личная заметка / Сложные слова",
+        notePlaceholder: "Запишите перевод трудного слова, корневые буквы или нюанс из разъяснения...",
+        prevHadith: "Предыдущий",
+        nextHadith: "Следующий",
+        // Schedule
+        segSchedule: "День по намазам",
+        segTracker: "Трекер (14 дн.)",
+        nowBadge: "Сейчас",
+        copyFromMonBtn: "Скопировать с ПН",
+        clearDayBtn: "Очистить день",
+        slotPlaceholder: "Добавить дело в интервал...",
+        quickPresets: ["Коран: хифз", "Азкары", "Урок", "Повторение матна", "Спорт"],
+        trackerGoalCol: "Цель / Дело",
+        trackerDragHint: "Потяните за значок слева от дела, чтобы изменить порядок",
+        trackerDaysLabels: ["пт", "сб", "вс", "пн", "вт", "ср", "чт", "пт", "сб", "вс", "пн", "вт", "ср", "чт"],
+        trackerDoneCount: "Выполнено",
+        trackerPointsTotal: "Баллы",
+        trackerProgress: "Прогресс",
+        trackerStepWeight: "Вес отметки:",
+        trackerPointUnit: "балл.",
+        trackerNewGoalPlaceholder: "Добавить новую цель...",
+        trackerAddBtn: "Добавить",
+        trackerResetBtn: "Сбросить",
+        trackerDefaultGoals: [
+          "Коран: наизусть",
+          "Коран: чтение",
+          "Уроки",
+          "Бизнес",
+          "Спорт"
+        ],
+        weekDaysShort: ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"],
+        weekDaysFull: ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"],
+        prayerIntervals: [
+          { id: "before_fajr", name: "До Фаджра" },
+          { id: "fajr_sunrise", name: "Фаджр → Восход" },
+          { id: "sunrise_dhuhr", name: "Восход → Зухр" },
+          { id: "dhuhr_asr", name: "Зухр → Аср" },
+          { id: "asr_maghrib", name: "Аср → Магриб" },
+          { id: "maghrib_isha", name: "Магриб → Иша" },
+          { id: "after_isha", name: "После Иша" }
+        ],
+        featured: [
+          { id: "memorize", icon: SVG.brain, color: "#0d9488", title: "Заучивание", sub: "Хадисы, A–B и самопроверка" },
+          { id: "planner", icon: SVG.calendar, color: "#2563eb", title: "Расписание", sub: "День по намазам и трекер" }
+        ],
+        library: [
+          { id: "quran", icon: SVG.headphones, color: "#10b981", title: "Аудио Куран", sub: "Чтецы и суры" },
+          { id: "adhkar", icon: SVG.adhkar, color: "#8b5cf6", title: "Зикры", sub: "Утренние и вечерние" },
+          { id: "transcripts", icon: SVG.book, color: "#f59e0b", title: "Конспекты", sub: "Тексты уроков" },
+          { id: "radio", icon: SVG.radio, color: "#ec4899", title: "Радио", sub: "Прямой эфир 24/7" }
+        ],
+        external: [
+          { id: "notes", icon: SVG.notes, color: "#f97316", title: "Заметки", sub: "Личные конспекты", directUrl: NOTES_URL },
+          { id: "lessons", icon: SVG.folder, color: "#0ea5e9", title: "Сборник уроков", sub: "Архив в Dropbox", directUrl: DROPBOX_URL }
+        ]
+      },
+      en: {
+        dir: "ltr",
+        back: "Back",
+        secMain: "Core",
+        secLibrary: "Study & Audio",
+        secCloud: "External",
+        inDev: "This section is coming soon.",
+        chooseBook: "Books",
+        continueStudy: "Continue Memorizing",
+        statMastered: "Mastered",
+        statLearning: "Learning",
+        statLeft: "Remaining",
+        filterAll: "All (50)",
+        filterLearning: "Learning",
+        filterMastered: "Mastered",
+        hadithLabel: "Hadith #",
+        statusNew: "Not started",
+        statusLearning: "Learning",
+        statusMastered: "Mastered",
+        imageTitle: "Matn / Card",
+        hideTextBtn: "Hide to recall",
+        showTextBtn: "Reveal text",
+        blindHint: "Self-test mode: recite from memory first, then reveal to verify.",
+        bookTitle: "Book (PDF)",
+        noImageYet: "No card image added yet",
+        noPdfYet: "No PDF added yet",
+        pdfLoading: "Loading PDF...",
+        pdfError: "Could not display PDF inline.",
+        pdfOpenExternal: "Open PDF",
+        recitationTitle: "Recitation",
+        repsLabel: "Repeats:",
+        explanationTitle: "Explanation",
+        noRecitation: "Recitation audio is not added yet.",
+        noExplanation: "Explanation link is not set.",
+        expError: "Failed to load audio stream.",
+        loopBtn: "Loop",
+        abTitle: "Segment A–B",
+        setA: "Set A",
+        setB: "Set B",
+        abLoopBtn: "Loop A–B",
+        clearAbBtn: "Clear",
+        abHint: "Use MM:SS format or tap buttons while playing.",
+        abInvalidRange: "Point B must be after Point A.",
+        noteTitle: "Personal Note / Vocabulary",
+        notePlaceholder: "Write word meanings, root letters, or key points from the explanation...",
+        prevHadith: "Previous",
+        nextHadith: "Next",
+        segSchedule: "Prayer Schedule",
+        segTracker: "Tracker (14d)",
+        nowBadge: "Now",
+        copyFromMonBtn: "Copy from Mon",
+        clearDayBtn: "Clear day",
+        slotPlaceholder: "Add task to interval...",
+        quickPresets: ["Quran Hifz", "Adhkar", "Lesson", "Matn Review", "Sport"],
+        trackerGoalCol: "Goal / Task",
+        trackerDragHint: "Drag the handle on the left to reorder goals",
+        trackerDaysLabels: ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"],
+        trackerDoneCount: "Done",
+        trackerPointsTotal: "Points",
+        trackerProgress: "Progress",
+        trackerStepWeight: "Point weight:",
+        trackerPointUnit: "pts",
+        trackerNewGoalPlaceholder: "Add a new goal...",
+        trackerAddBtn: "Add",
+        trackerResetBtn: "Reset",
+        trackerDefaultGoals: [
+          "Quran: Memorization",
+          "Quran: Reading",
+          "Lessons",
+          "Business",
+          "Sport"
+        ],
+        weekDaysShort: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+        weekDaysFull: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        prayerIntervals: [
+          { id: "before_fajr", name: "Before Fajr" },
+          { id: "fajr_sunrise", name: "Fajr → Sunrise" },
+          { id: "sunrise_dhuhr", name: "Sunrise → Dhuhr" },
+          { id: "dhuhr_asr", name: "Dhuhr → Asr" },
+          { id: "asr_maghrib", name: "Asr → Maghrib" },
+          { id: "maghrib_isha", name: "Maghrib → Isha" },
+          { id: "after_isha", name: "After Isha" }
+        ],
+        featured: [
+          { id: "memorize", icon: SVG.brain, color: "#0d9488", title: "Memorization", sub: "Hadiths, A–B & recall" },
+          { id: "planner", icon: SVG.calendar, color: "#2563eb", title: "Schedule", sub: "Prayer intervals & tracker" }
+        ],
+        library: [
+          { id: "quran", icon: SVG.headphones, color: "#10b981", title: "Audio Quran", sub: "Reciters & Surahs" },
+          { id: "adhkar", icon: SVG.adhkar, color: "#8b5cf6", title: "Adhkar", sub: "Morning & Evening" },
+          { id: "transcripts", icon: SVG.book, color: "#f59e0b", title: "Transcripts", sub: "Written lectures" },
+          { id: "radio", icon: SVG.radio, color: "#ec4899", title: "Radio", sub: "24/7 Live streams" }
+        ],
+        external: [
+          { id: "notes", icon: SVG.notes, color: "#f97316", title: "Notes", sub: "Personal study notes", directUrl: NOTES_URL },
+          { id: "lessons", icon: SVG.folder, color: "#0ea5e9", title: "Lessons Archive", sub: "Dropbox folders", directUrl: DROPBOX_URL }
+        ]
+      },
+      ar: {
+        dir: "rtl",
+        back: "رجوع",
+        secMain: "الأساسية",
+        secLibrary: "المكتبة والصوتيات",
+        secCloud: "روابط خارجية",
+        inDev: "هذا القسم قيد الإعداد.",
+        chooseBook: "كتب الحفظ",
+        continueStudy: "متابعة الحفظ",
+        statMastered: "محفوظ",
+        statLearning: "قيد الحفظ",
+        statLeft: "متبقي",
+        filterAll: "الكل (٥٠)",
+        filterLearning: "قيد الحفظ",
+        filterMastered: "محفوظ",
+        hadithLabel: "الحديث رقم",
+        statusNew: "لم يبدأ",
+        statusLearning: "أحفظه الآن",
+        statusMastered: "تم الحفظ",
+        imageTitle: "متن الحديث",
+        hideTextBtn: "إخفاء للتسميع",
+        showTextBtn: "إظهار النص",
+        blindHint: "وضع التسميع: اقرأ من حفظك أولاً ثم أظهر النص للتحقق.",
+        bookTitle: "الكتاب (PDF)",
+        noImageYet: "لم تُضف صورة بعد",
+        noPdfYet: "لم يُضف ملف PDF بعد",
+        pdfLoading: "جارٍ التحميل...",
+        pdfError: "تعذر عرض ملف PDF.",
+        pdfOpenExternal: "فتح PDF",
+        recitationTitle: "قراءة المتن",
+        repsLabel: "التكرار:",
+        explanationTitle: "الشرح الصوتي",
+        noRecitation: "لم تُضف القراءة الصوتية بعد.",
+        noExplanation: "رابط الشرح غير مضاف.",
+        expError: "تعذر تحميل الصوت.",
+        loopBtn: "تكرار",
+        abTitle: "مقطع A–B",
+        setA: "نقطة A",
+        setB: "نقطة B",
+        abLoopBtn: "تكرار A–B",
+        clearAbBtn: "مسح",
+        abHint: "صيغة دقائق:ثوانٍ أو التحديد أثناء الاستماع.",
+        abInvalidRange: "يجب أن تكون B أكبر من A.",
+        noteTitle: "ملاحظة شخصية / معاني الكلمات",
+        notePlaceholder: "اكتب معاني الكلمات الغريبة أو الفوائد المستنبطة من الشرح...",
+        prevHadith: "السابق",
+        nextHadith: "التالي",
+        segSchedule: "جدول الصلوات",
+        segTracker: "المتابعة (١٤ يومًا)",
+        nowBadge: "الآن",
+        copyFromMonBtn: "نسخ من الإثنين",
+        clearDayBtn: "مسح اليوم",
+        slotPlaceholder: "إضافة مهمة...",
+        quickPresets: ["حفظ القرآن", "الأذكار", "درس", "مراجعة المتن", "رياضة"],
+        trackerGoalCol: "الهدف / العمل",
+        trackerDragHint: "اسحب المقبض بجانب الهدف لتغيير الترتيب",
+        trackerDaysLabels: ["جم", "سب", "أح", "إث", "ثل", "أر", "خم", "جم", "سب", "أح", "إث", "ثل", "أر", "خم"],
+        trackerDoneCount: "المنجز",
+        trackerPointsTotal: "النقاط",
+        trackerProgress: "الإنجاز",
+        trackerStepWeight: "وزن العلامة:",
+        trackerPointUnit: "نقطة",
+        trackerNewGoalPlaceholder: "إضافة هدف جديد...",
+        trackerAddBtn: "إضافة",
+        trackerResetBtn: "تصفير",
+        trackerDefaultGoals: [
+          "القرآن: حفظ",
+          "القرآن: تلاوة",
+          "الدروس",
+          "العمل",
+          "الرياضة"
+        ],
+        weekDaysShort: ["إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت", "أحد"],
+        weekDaysFull: ["الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"],
+        prayerIntervals: [
+          { id: "before_fajr", name: "قبل الفجر" },
+          { id: "fajr_sunrise", name: "الفجر ← الشروق" },
+          { id: "sunrise_dhuhr", name: "الشروق ← الظهر" },
+          { id: "dhuhr_asr", name: "الظهر ← العصر" },
+          { id: "asr_maghrib", name: "العصر ← المغرب" },
+          { id: "maghrib_isha", name: "المغرب ← العشاء" },
+          { id: "after_isha", name: "بعد العشاء" }
+        ],
+        featured: [
+          { id: "memorize", icon: SVG.brain, color: "#0d9488", title: "الحفظ والمراجعة", sub: "الأحاديث والتسميع" },
+          { id: "planner", icon: SVG.calendar, color: "#2563eb", title: "الجدول", sub: "الصلوات والمتابعة" }
+        ],
+        library: [
+          { id: "quran", icon: SVG.headphones, color: "#10b981", title: "القرآن الصوتي", sub: "تلاوات مختارة" },
+          { id: "adhkar", icon: SVG.adhkar, color: "#8b5cf6", title: "الأذكار", sub: "أذكار الصباح والمساء" },
+          { id: "transcripts", icon: SVG.book, color: "#f59e0b", title: "التفريغات", sub: "نصوص الدروس" },
+          { id: "radio", icon: SVG.radio, color: "#ec4899", title: "الإذاعة", sub: "بث مباشر ٢٤/٧" }
+        ],
+        external: [
+          { id: "notes", icon: SVG.notes, color: "#f97316", title: "الملاحظات", sub: "تدوين الفوائد", directUrl: NOTES_URL },
+          { id: "lessons", icon: SVG.folder, color: "#0ea5e9", title: "مكتبة الدروس", sub: "ملفات Dropbox", directUrl: DROPBOX_URL }
+        ]
+      }
+    };
+
+    const langs = ["ru", "en", "ar"];
+    const themeModes = ["auto", "light", "dark"];
+    const speedOptions = [1, 1.25, 1.5];
+
+    let currentLang = localStorage.getItem("palm_lang") || "ru";
+    if (!i18n[currentLang]) currentLang = "ru";
+    let currentTheme = localStorage.getItem("palm_theme") || "auto";
+
+    let activeSectionId = null;
+    let selectedBookId = null;
+    let selectedHadithNumber = null;
+    let hadithFilter = "all"; // "all" | "learning" | "mastered"
+    let hideMatnForRecall = false;
+
+    let selectedPlannerTab = "weekly_prayers"; // Default to the improved Prayer Schedule!
+    let selectedWeekDayIdx = getTodayWeekIdx();
+
+    let isRecPlaying = false;
+    let loopRec = false;
+    let recError = false;
+    let recAudio = null;
+
+    let expAudio = null;
+    let expSourceUrl = "";
+    let isExpPlaying = false;
+    let loopExp = false;
+    let expSpeedIdx = 0;
+    let expError = false;
+    let isSeekingExp = false;
+
+    let pointASec = null;
+    let pointBSec = null;
+    let abLoopEnabled = false;
+    let abNotice = "";
+
+    let pdfDocInstance = null;
+    let pdfLoadedUrl = "";
+    let pdfCurrentPage = 1;
+    let pdfTotalPages = 1;
+    let pdfScale = 1.0;
+    let pdfHasError = false;
+
+    let ignoreNextPopstate = false;
 
     function resetPdfState() {
       pdfDocInstance = null;
@@ -1624,8 +1959,17 @@
       isRecPlaying = true;
       recAudio = new Audio(url);
       recAudio.onended = () => {
+        // Increment repetition counter on each completed recitation!
+        if (selectedBookId && selectedHadithNumber !== null) {
+          const curProg = getHadithProgress(selectedBookId, selectedHadithNumber);
+          const nextReps = (curProg.reps || 0) + 1;
+          const nextStatus = curProg.status === "new" ? "learning" : curProg.status;
+          updateHadithProgress(selectedBookId, selectedHadithNumber, { reps: nextReps, status: nextStatus });
+        }
+
         if (loopRec && isRecPlaying) {
-          setTimeout(() => { if (loopRec && isRecPlaying) toggleRecAudio(url); }, 400);
+          renderHadithDetail();
+          setTimeout(() => { if (loopRec && isRecPlaying) toggleRecAudio(url); }, 450);
         } else {
           isRecPlaying = false;
           renderHadithDetail();
@@ -1644,10 +1988,11 @@
       activeSectionId = null;
       selectedBookId = null;
       selectedHadithNumber = null;
+      hideMatnForRecall = false;
       document.getElementById("detailView").classList.remove("active");
       document.getElementById("homeView").classList.add("active");
       document.getElementById("detailContent").innerHTML = "";
-      syncBackButtonAndGuard();
+      renderHome();
     }
 
     function stepBack() {
@@ -1658,6 +2003,7 @@
           stopAllAudio();
           resetAbPoints();
           resetPdfState();
+          hideMatnForRecall = false;
           renderHadithNumbers();
           return true;
         }
@@ -1702,6 +2048,16 @@
       applyTheme();
       syncBackButtonAndGuard();
 
+      // Calculate live badges for Featured cards
+      const memStats = getBookStats("forty_hadith", 50);
+      const todayKey = "day_" + getTodayWeekIdx();
+      const weekStore = loadWeeklyScheduleData();
+      const todayObj = weekStore[todayKey] || {};
+      let todayTotal = 0, todayDone = 0;
+      dict.prayerIntervals.forEach((iv) => {
+        (todayObj[iv.id] || []).forEach((t) => { todayTotal++; if (t.done) todayDone++; });
+      });
+
       const home = document.getElementById("homeView");
       home.innerHTML = `
         <div class="section-caption">${dict.secMain}</div>
@@ -1716,10 +2072,17 @@
 
       const featuredGrid = document.getElementById("featuredGrid");
       dict.featured.forEach((item) => {
+        const badgeText = item.id === "memorize"
+          ? `${memStats.mastered}/50`
+          : `${todayDone}/${todayTotal}`;
+
         const card = document.createElement("button");
         card.className = "hero-card";
         card.innerHTML = `
-          <div class="hero-badge-icon" style="background:${item.color};">${item.icon}</div>
+          <div class="hero-top-row">
+            <div class="hero-badge-icon" style="background:${item.color};">${item.icon}</div>
+            <span class="hero-stat-pill">${badgeText}</span>
+          </div>
           <div>
             <div class="hero-title">${item.title}</div>
             <div class="hero-sub">${item.sub}</div>
@@ -1754,7 +2117,7 @@
       buildGroup("externalGroup", dict.external, true);
     }
 
-    // ==================== ПЛАН ДНЯ (Segmented Control + Native Table) ====================
+    // ==================== PERFECTED SCHEDULE SECTION ====================
     function renderPlannerView() {
       syncBackButtonAndGuard();
       const dict = i18n[currentLang];
@@ -1762,17 +2125,11 @@
 
       box.innerHTML = `
         <div class="segmented">
-          <button class="seg-btn ${selectedPlannerTab === "tracker_14" ? "active" : ""}" id="segTrackerBtn">${dict.segTracker}</button>
           <button class="seg-btn ${selectedPlannerTab === "weekly_prayers" ? "active" : ""}" id="segScheduleBtn">${dict.segSchedule}</button>
+          <button class="seg-btn ${selectedPlannerTab === "tracker_14" ? "active" : ""}" id="segTrackerBtn">${dict.segTracker}</button>
         </div>
         <div id="plannerInner"></div>
       `;
-
-      document.getElementById("segTrackerBtn").onclick = () => {
-        haptic("selection");
-        selectedPlannerTab = "tracker_14";
-        renderPlannerView();
-      };
 
       document.getElementById("segScheduleBtn").onclick = () => {
         haptic("selection");
@@ -1780,8 +2137,199 @@
         renderPlannerView();
       };
 
-      if (selectedPlannerTab === "tracker_14") renderTracker14Inner();
-      else renderWeeklyPrayersInner();
+      document.getElementById("segTrackerBtn").onclick = () => {
+        haptic("selection");
+        selectedPlannerTab = "tracker_14";
+        renderPlannerView();
+      };
+
+      if (selectedPlannerTab === "weekly_prayers") renderWeeklyPrayersInner();
+      else renderTracker14Inner();
+    }
+
+    function renderWeeklyPrayersInner() {
+      const dict = i18n[currentLang];
+      const container = document.getElementById("plannerInner");
+      const allData = loadWeeklyScheduleData();
+      const dayKey = "day_" + selectedWeekDayIdx;
+      const dayData = allData[dayKey] || {};
+      const isTodaySelected = selectedWeekDayIdx === getTodayWeekIdx();
+      const nowIntervalId = isTodaySelected ? getCurrentIntervalId() : null;
+
+      let totalTasks = 0;
+      let doneTasks = 0;
+      dict.prayerIntervals.forEach((interval) => {
+        const tasks = Array.isArray(dayData[interval.id]) ? dayData[interval.id] : [];
+        tasks.forEach((t) => {
+          totalTasks += 1;
+          if (t && t.done) doneTasks += 1;
+        });
+      });
+
+      const dayPct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      const dayPillsHtml = dict.weekDaysShort.map((lbl, idx) => {
+        const dObj = allData["day_" + idx] || {};
+        const hasAny = dict.prayerIntervals.some((iv) => Array.isArray(dObj[iv.id]) && dObj[iv.id].length > 0);
+        return `
+          <button class="day-pill ${idx === selectedWeekDayIdx ? "active" : ""} ${hasAny ? "has-tasks" : ""}" data-day-idx="${idx}">
+            <span>${lbl}</span>
+            <span class="day-pill-dot"></span>
+          </button>
+        `;
+      }).join("");
+
+      const blocksHtml = dict.prayerIntervals.map((interval) => {
+        const tasks = Array.isArray(dayData[interval.id]) ? dayData[interval.id] : [];
+        const isNow = interval.id === nowIntervalId;
+
+        const listHtml = tasks.map((task, tIdx) => `
+          <div class="task-line">
+            <button class="check-circle ${task.done ? "checked" : ""}" data-toggle-int="${interval.id}" data-toggle-idx="${tIdx}">
+              ${SVG.check}
+            </button>
+            <span class="task-line-text ${task.done ? "done" : ""}">${escapeHtml(task.text)}</span>
+            <button class="icon-del-btn" data-del-int="${interval.id}" data-del-idx="${tIdx}">${SVG.close}</button>
+          </div>
+        `).join("");
+
+        const presetsHtml = dict.quickPresets.map((preset) => `
+          <button class="preset-chip" data-preset-int="${interval.id}" data-preset-text="${escapeHtml(preset)}">+ ${escapeHtml(preset)}</button>
+        `).join("");
+
+        return `
+          <div class="interval-card ${isNow ? "is-now" : ""}">
+            <div class="block-label">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span>${interval.name}</span>
+                ${isNow ? `<span class="now-badge">${dict.nowBadge}</span>` : ""}
+              </div>
+              <span>${tasks.filter((t) => t.done).length}/${tasks.length}</span>
+            </div>
+
+            ${listHtml ? `<div style="margin-bottom:8px;">${listHtml}</div>` : ""}
+
+            <div class="preset-chips-row">${presetsHtml}</div>
+
+            <div class="clean-input-row">
+              <input type="text" class="clean-text-input" id="input_${interval.id}" data-add-input="${interval.id}" placeholder="${dict.slotPlaceholder}" />
+              <button class="accent-action-btn" style="width:35px; padding:0;" data-add-btn="${interval.id}">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="days-pill-bar">${dayPillsHtml}</div>
+
+        <div class="surface-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:13px; gap:6px; flex-wrap:wrap;">
+            <span><strong>${dict.weekDaysFull[selectedWeekDayIdx]}</strong> · <span class="muted">${doneTasks}/${totalTasks} (${dayPct}%)</span></span>
+            <div style="display:flex; align-items:center; gap:5px;">
+              ${selectedWeekDayIdx !== 0 ? `<button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="copyFromMonBtn">${SVG.copy}<span>${dict.copyFromMonBtn}</span></button>` : ""}
+              <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="clearCurrentDayBtn">${dict.clearDayBtn}</button>
+            </div>
+          </div>
+          <div class="slim-progress">
+            <div class="slim-progress-bar" style="width:${dayPct}%;"></div>
+          </div>
+        </div>
+
+        ${blocksHtml}
+      `;
+
+      container.querySelectorAll("[data-day-idx]").forEach((btn) => {
+        btn.onclick = () => {
+          haptic("selection");
+          selectedWeekDayIdx = Number(btn.getAttribute("data-day-idx"));
+          renderWeeklyPrayersInner();
+        };
+      });
+
+      const addTask = (intervalId, explicitText) => {
+        const inp = document.getElementById("input_" + intervalId);
+        const text = explicitText !== undefined ? explicitText : (inp ? inp.value.trim() : "");
+        if (!text) return;
+        haptic("light");
+        const store = loadWeeklyScheduleData();
+        if (!store[dayKey]) store[dayKey] = {};
+        if (!Array.isArray(store[dayKey][intervalId])) store[dayKey][intervalId] = [];
+        store[dayKey][intervalId].push({ id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), text, done: false });
+        saveWeeklyScheduleData(store);
+        renderWeeklyPrayersInner();
+      };
+
+      container.querySelectorAll("[data-preset-int]").forEach((chip) => {
+        chip.onclick = () => {
+          addTask(chip.getAttribute("data-preset-int"), chip.getAttribute("data-preset-text"));
+        };
+      });
+
+      container.querySelectorAll("[data-add-btn]").forEach((btn) => {
+        btn.onclick = () => addTask(btn.getAttribute("data-add-btn"));
+      });
+
+      container.querySelectorAll("[data-add-input]").forEach((inp) => {
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); addTask(inp.getAttribute("data-add-input")); }
+        });
+      });
+
+      container.querySelectorAll("[data-toggle-int]").forEach((btn) => {
+        btn.onclick = () => {
+          haptic("selection");
+          const intervalId = btn.getAttribute("data-toggle-int");
+          const idx = Number(btn.getAttribute("data-toggle-idx"));
+          const store = loadWeeklyScheduleData();
+          if (store[dayKey] && store[dayKey][intervalId] && store[dayKey][intervalId][idx]) {
+            store[dayKey][intervalId][idx].done = !store[dayKey][intervalId][idx].done;
+            saveWeeklyScheduleData(store);
+            renderWeeklyPrayersInner();
+          }
+        };
+      });
+
+      container.querySelectorAll("[data-del-int]").forEach((btn) => {
+        btn.onclick = () => {
+          haptic("light");
+          const intervalId = btn.getAttribute("data-del-int");
+          const idx = Number(btn.getAttribute("data-del-idx"));
+          const store = loadWeeklyScheduleData();
+          if (store[dayKey] && store[dayKey][intervalId]) {
+            store[dayKey][intervalId].splice(idx, 1);
+            saveWeeklyScheduleData(store);
+            renderWeeklyPrayersInner();
+          }
+        };
+      });
+
+      const copyMonBtn = document.getElementById("copyFromMonBtn");
+      if (copyMonBtn) {
+        copyMonBtn.onclick = () => {
+          haptic("light");
+          const store = loadWeeklyScheduleData();
+          const mon = store["day_0"] || {};
+          const cloned = {};
+          Object.keys(mon).forEach((ivId) => {
+            cloned[ivId] = (mon[ivId] || []).map((t, idx) => ({
+              id: "cp_" + Date.now() + "_" + idx,
+              text: t.text,
+              done: false
+            }));
+          });
+          store[dayKey] = cloned;
+          saveWeeklyScheduleData(store);
+          renderWeeklyPrayersInner();
+        };
+      }
+
+      document.getElementById("clearCurrentDayBtn").onclick = () => {
+        haptic("light");
+        const store = loadWeeklyScheduleData();
+        delete store[dayKey];
+        saveWeeklyScheduleData(store);
+        renderWeeklyPrayersInner();
+      };
     }
 
     function renderTracker14Inner() {
@@ -1881,7 +2429,6 @@
         </div>
       `;
 
-      // Pointer drag-and-drop reorder
       const tbody = document.getElementById("trackerTableBody");
       if (tbody) {
         let draggingIdx = null;
@@ -1998,147 +2545,14 @@
       };
     }
 
-    function renderWeeklyPrayersInner() {
-      const dict = i18n[currentLang];
-      const container = document.getElementById("plannerInner");
-      const allData = loadWeeklyScheduleData();
-      const dayKey = "day_" + selectedWeekDayIdx;
-      const dayData = allData[dayKey] || {};
-
-      let totalTasks = 0;
-      let doneTasks = 0;
-      dict.prayerIntervals.forEach((interval) => {
-        const tasks = Array.isArray(dayData[interval.id]) ? dayData[interval.id] : [];
-        tasks.forEach((t) => {
-          totalTasks += 1;
-          if (t && t.done) doneTasks += 1;
-        });
-      });
-
-      const dayPct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
-
-      const dayPillsHtml = dict.weekDaysShort
-        .map((lbl, idx) => `<button class="day-pill ${idx === selectedWeekDayIdx ? "active" : ""}" data-day-idx="${idx}">${lbl}</button>`)
-        .join("");
-
-      const blocksHtml = dict.prayerIntervals.map((interval) => {
-        const tasks = Array.isArray(dayData[interval.id]) ? dayData[interval.id] : [];
-        const listHtml = tasks.map((task, tIdx) => `
-          <div class="task-line">
-            <button class="check-circle ${task.done ? "checked" : ""}" data-toggle-int="${interval.id}" data-toggle-idx="${tIdx}">
-              ${SVG.check}
-            </button>
-            <span class="task-line-text ${task.done ? "done" : ""}">${escapeHtml(task.text)}</span>
-            <button class="icon-del-btn" data-del-int="${interval.id}" data-del-idx="${tIdx}">${SVG.close}</button>
-          </div>
-        `).join("");
-
-        return `
-          <div class="surface-card">
-            <div class="block-label">
-              <span>${interval.name}</span>
-              <span>${tasks.filter((t) => t.done).length}/${tasks.length}</span>
-            </div>
-            ${listHtml ? `<div style="margin-bottom:8px;">${listHtml}</div>` : ""}
-            <div class="clean-input-row">
-              <input type="text" class="clean-text-input" id="input_${interval.id}" data-add-input="${interval.id}" placeholder="${dict.slotPlaceholder}" />
-              <button class="accent-action-btn" style="width:36px; padding:0;" data-add-btn="${interval.id}">+</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      container.innerHTML = `
-        <div class="days-pill-bar">${dayPillsHtml}</div>
-
-        <div class="surface-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:13px;">
-            <span><strong>${dict.weekDaysFull[selectedWeekDayIdx]}</strong> · <span class="muted">${doneTasks}/${totalTasks} (${dayPct}%)</span></span>
-            <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="clearCurrentDayBtn">${dict.clearDayBtn}</button>
-          </div>
-          <div class="slim-progress">
-            <div class="slim-progress-bar" style="width:${dayPct}%;"></div>
-          </div>
-        </div>
-
-        ${blocksHtml}
-      `;
-
-      container.querySelectorAll("[data-day-idx]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("selection");
-          selectedWeekDayIdx = Number(btn.getAttribute("data-day-idx"));
-          renderWeeklyPrayersInner();
-        };
-      });
-
-      const addTask = (intervalId) => {
-        const inp = document.getElementById("input_" + intervalId);
-        const text = inp ? inp.value.trim() : "";
-        if (!text) return;
-        haptic("light");
-        const store = loadWeeklyScheduleData();
-        if (!store[dayKey]) store[dayKey] = {};
-        if (!Array.isArray(store[dayKey][intervalId])) store[dayKey][intervalId] = [];
-        store[dayKey][intervalId].push({ id: "t_" + Date.now(), text, done: false });
-        saveWeeklyScheduleData(store);
-        renderWeeklyPrayersInner();
-      };
-
-      container.querySelectorAll("[data-add-btn]").forEach((btn) => {
-        btn.onclick = () => addTask(btn.getAttribute("data-add-btn"));
-      });
-
-      container.querySelectorAll("[data-add-input]").forEach((inp) => {
-        inp.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") { e.preventDefault(); addTask(inp.getAttribute("data-add-input")); }
-        });
-      });
-
-      container.querySelectorAll("[data-toggle-int]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("selection");
-          const intervalId = btn.getAttribute("data-toggle-int");
-          const idx = Number(btn.getAttribute("data-toggle-idx"));
-          const store = loadWeeklyScheduleData();
-          if (store[dayKey] && store[dayKey][intervalId] && store[dayKey][intervalId][idx]) {
-            store[dayKey][intervalId][idx].done = !store[dayKey][intervalId][idx].done;
-            saveWeeklyScheduleData(store);
-            renderWeeklyPrayersInner();
-          }
-        };
-      });
-
-      container.querySelectorAll("[data-del-int]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("light");
-          const intervalId = btn.getAttribute("data-del-int");
-          const idx = Number(btn.getAttribute("data-del-idx"));
-          const store = loadWeeklyScheduleData();
-          if (store[dayKey] && store[dayKey][intervalId]) {
-            store[dayKey][intervalId].splice(idx, 1);
-            saveWeeklyScheduleData(store);
-            renderWeeklyPrayersInner();
-          }
-        };
-      });
-
-      document.getElementById("clearCurrentDayBtn").onclick = () => {
-        haptic("light");
-        const store = loadWeeklyScheduleData();
-        delete store[dayKey];
-        saveWeeklyScheduleData(store);
-        renderWeeklyPrayersInner();
-      };
-    }
-
-    // ==================== ЗАУЧИВАНИЕ (Telegram Inset Grouped + Minimalist Player) ====================
+    // ==================== PERFECTED MEMORIZATION SECTION ====================
     function renderMemorizeBooks() {
       stopAllAudio();
       resetAbPoints();
       resetPdfState();
       selectedBookId = null;
       selectedHadithNumber = null;
+      hideMatnForRecall = false;
       syncBackButtonAndGuard();
 
       const dict = i18n[currentLang];
@@ -2146,12 +2560,13 @@
 
       let rows = "";
       MEMORIZE_LIBRARY.forEach((book) => {
+        const stats = getBookStats(book.id, book.items.length);
         rows += `
           <button class="tg-row" data-book-id="${book.id}">
             <span class="tg-row-icon" style="background:var(--accent);">${SVG.book}</span>
             <div class="tg-row-body">
               <div class="tg-row-title">${getBookTitle(book)}</div>
-              <div class="tg-row-sub">1–50</div>
+              <div class="tg-row-sub">${dict.statMastered}: ${stats.mastered}/${book.items.length} · ${dict.statLearning}: ${stats.learning}</div>
             </div>
             <span class="tg-row-trailing">${SVG.chevron}</span>
           </button>
@@ -2167,6 +2582,7 @@
         btn.onclick = () => {
           haptic("light");
           selectedBookId = btn.getAttribute("data-book-id");
+          hadithFilter = "all";
           pushGuardHistory();
           renderHadithNumbers();
         };
@@ -2178,6 +2594,7 @@
       resetAbPoints();
       resetPdfState();
       selectedHadithNumber = null;
+      hideMatnForRecall = false;
       syncBackButtonAndGuard();
 
       const dict = i18n[currentLang];
@@ -2185,22 +2602,85 @@
       const items = (book && book.items) || FORTY_HADITH_ITEMS;
       document.getElementById("detailTitle").textContent = getBookTitle(book);
 
+      const stats = getBookStats(selectedBookId, items.length);
+      const pct = Math.round((stats.mastered / items.length) * 100);
+
+      const filteredItems = items.filter((item) => {
+        const prog = getHadithProgress(selectedBookId, item.number);
+        if (hadithFilter === "learning") return prog.status === "learning";
+        if (hadithFilter === "mastered") return prog.status === "mastered";
+        return true;
+      });
+
       const box = document.getElementById("detailContent");
       let tiles = "";
-      items.forEach((item) => {
-        const hasAny = Boolean(item.imageUrl || item.pdfUrl || item.recitationUrl || item.explanationUrl);
+      filteredItems.forEach((item) => {
+        const prog = getHadithProgress(selectedBookId, item.number);
+        const hasMedia = Boolean(item.imageUrl || item.pdfUrl || item.recitationUrl || item.explanationUrl);
+        const statusCls = prog.status === "mastered"
+          ? "status-mastered"
+          : (prog.status === "learning" ? "status-learning" : "");
+
         tiles += `
-          <button class="num-tile ${hasAny ? "has-content" : ""}" data-hadith-num="${item.number}">
+          <button class="num-tile ${statusCls}" data-hadith-num="${item.number}">
             <span>${item.number}</span>
-            ${hasAny ? `<span class="dot-indicator"></span>` : ""}
+            <span class="num-tile-dots">${hasMedia ? `<span class="dot-media"></span>` : ""}</span>
           </button>
         `;
       });
 
       box.innerHTML = `
-        <div class="section-caption" style="margin-top:0;">${dict.chooseHadithNumber}</div>
+        <div class="surface-card">
+          <div class="mem-summary-bar">
+            <div class="mem-stat-box">
+              <div class="mem-stat-val" style="color:var(--success);">${stats.mastered}</div>
+              <div class="mem-stat-lbl">${dict.statMastered}</div>
+            </div>
+            <div class="mem-stat-box">
+              <div class="mem-stat-val" style="color:var(--warning);">${stats.learning}</div>
+              <div class="mem-stat-lbl">${dict.statLearning}</div>
+            </div>
+            <div class="mem-stat-box">
+              <div class="mem-stat-val">${stats.remaining}</div>
+              <div class="mem-stat-lbl">${dict.statLeft}</div>
+            </div>
+          </div>
+          <div class="slim-progress">
+            <div class="slim-progress-bar" style="width:${pct}%;"></div>
+          </div>
+        </div>
+
+        <button class="continue-banner" id="continueStudyBtn">
+          <div>
+            <div style="font-size:14px; font-weight:600; color:var(--accent);">${dict.continueStudy}</div>
+            <div style="font-size:12px;" class="muted">${dict.hadithLabel} ${stats.lastOpened}</div>
+          </div>
+          <span style="color:var(--accent);">${SVG.chevron}</span>
+        </button>
+
+        <div class="segmented">
+          <button class="seg-btn ${hadithFilter === "all" ? "active" : ""}" data-filter="all">${dict.filterAll}</button>
+          <button class="seg-btn ${hadithFilter === "learning" ? "active" : ""}" data-filter="learning">${dict.filterLearning} (${stats.learning})</button>
+          <button class="seg-btn ${hadithFilter === "mastered" ? "active" : ""}" data-filter="mastered">${dict.filterMastered} (${stats.mastered})</button>
+        </div>
+
         <div class="numbers-grid">${tiles}</div>
       `;
+
+      document.getElementById("continueStudyBtn").onclick = () => {
+        haptic("light");
+        selectedHadithNumber = stats.lastOpened || 1;
+        pushGuardHistory();
+        renderHadithDetail();
+      };
+
+      box.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.onclick = () => {
+          haptic("selection");
+          hadithFilter = btn.getAttribute("data-filter");
+          renderHadithNumbers();
+        };
+      });
 
       box.querySelectorAll("[data-hadith-num]").forEach((btn) => {
         btn.onclick = () => {
@@ -2219,6 +2699,10 @@
       const items = (book && book.items) || FORTY_HADITH_ITEMS;
       const item = items.find((h) => h.number === selectedHadithNumber) || items[0];
 
+      // Save as last opened
+      updateHadithProgress(selectedBookId, item.number, {});
+      const prog = getHadithProgress(selectedBookId, item.number);
+
       document.getElementById("detailTitle").textContent = `${dict.hadithLabel} ${item.number}`;
 
       const hasPdf = Boolean(item.pdfUrl && item.pdfUrl.trim());
@@ -2229,49 +2713,48 @@
 
       const box = document.getElementById("detailContent");
       box.innerHTML = `
-        <div class="surface-card">
-          <div class="block-label"><span>${dict.imageTitle}</span></div>
-          <div class="media-frame">
-            ${hasImage
-              ? `<img src="${item.imageUrl}" alt="${dict.hadithLabel} ${item.number}" />`
-              : `<div class="empty-state-box">${dict.noImageYet}</div>`}
-          </div>
+        <div class="status-bar">
+          <button class="status-pill-btn ${prog.status === "new" ? "active-new" : ""}" data-set-status="new">
+            ${dict.statusNew}
+          </button>
+          <button class="status-pill-btn ${prog.status === "learning" ? "active-learning" : ""}" data-set-status="learning">
+            ${dict.statusLearning}
+          </button>
+          <button class="status-pill-btn ${prog.status === "mastered" ? "active-mastered" : ""}" data-set-status="mastered">
+            ${SVG.check}<span>${dict.statusMastered}</span>
+          </button>
         </div>
 
         <div class="surface-card">
-          <div class="block-label"><span>${dict.bookTitle}</span></div>
+          <div class="block-label">
+            <span>${dict.imageTitle}</span>
+            ${hasImage ? `
+              <button class="mini-ctrl-btn ${hideMatnForRecall ? "active" : ""}" style="background:${hideMatnForRecall ? "var(--accent)" : "var(--fill-quaternary)"};" id="toggleBlindBtn">
+                ${hideMatnForRecall ? SVG.eye : SVG.eyeOff}
+                <span>${hideMatnForRecall ? dict.showTextBtn : dict.hideTextBtn}</span>
+              </button>
+            ` : ""}
+          </div>
           <div class="media-frame">
-            ${hasPdf
-              ? `
-                <div class="pdf-bar">
-                  <div class="pdf-bar-group">
-                    <button class="mini-ctrl-btn" id="pdfPrevBtn">←</button>
-                    <input type="text" id="pdfPageInput" class="compact-input" value="${pdfCurrentPage}" />
-                    <span class="mono-time" id="pdfPageTotal">/ ${pdfTotalPages}</span>
-                    <button class="mini-ctrl-btn" id="pdfNextBtn">→</button>
-                  </div>
-                  <div class="pdf-bar-group">
-                    <button class="mini-ctrl-btn" id="pdfZoomOutBtn">−</button>
-                    <span class="mono-time" id="pdfZoomLabel">${Math.round(pdfScale * 100)}%</span>
-                    <button class="mini-ctrl-btn" id="pdfZoomInBtn">+</button>
-                    <button class="mini-ctrl-btn" id="pdfOpenExtBtn">${SVG.external}</button>
-                  </div>
-                </div>
-                <div class="pdf-canvas-area" id="pdfCanvasWrap">
-                  <div class="empty-state-box" id="pdfStatusBox">${dict.pdfLoading}</div>
-                  <canvas id="pdfPageCanvas" style="display:none;"></canvas>
-                </div>
-              `
-              : `<div class="empty-state-box">${dict.noPdfYet}</div>`}
+            ${hasImage
+              ? (hideMatnForRecall
+                ? `<div class="blind-cover"><p class="muted" style="font-size:13px; margin-bottom:10px;">${dict.blindHint}</p><button class="accent-action-btn" id="revealBlindNowBtn">${dict.showTextBtn}</button></div>`
+                : `<img src="${item.imageUrl}" alt="${dict.hadithLabel} ${item.number}" />`)
+              : `<div class="empty-state-box">${dict.noImageYet}</div>`}
           </div>
         </div>
 
         <div class="surface-card">
           <div class="block-label">
             <span>${dict.recitationTitle}</span>
-            <button class="mini-ctrl-btn ${loopRec ? "active" : ""}" style="background:${loopRec ? "var(--accent)" : "var(--fill-quaternary)"};" id="recLoopBtn">
-              ${SVG.repeat} <span>${dict.loopBtn}</span>
-            </button>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="incRepsBtn" title="+1">
+                ${dict.repsLabel} <strong>${prog.reps || 0}</strong> +
+              </button>
+              <button class="mini-ctrl-btn ${loopRec ? "active" : ""}" style="background:${loopRec ? "var(--accent)" : "var(--fill-quaternary)"};" id="recLoopBtn">
+                ${SVG.repeat} <span>${dict.loopBtn}</span>
+              </button>
+            </div>
           </div>
           <div style="display:flex; align-items:center; gap:12px;">
             <button class="play-circle-btn" id="recPlayBtn">
@@ -2331,11 +2814,84 @@
             : `<div class="empty-state-box">${dict.noExplanation}</div>`}
         </div>
 
+        <div class="surface-card">
+          <div class="block-label"><span>${dict.noteTitle}</span></div>
+          <textarea class="personal-note-area" id="hadithPersonalNote" placeholder="${dict.notePlaceholder}">${escapeHtml(prog.note || "")}</textarea>
+        </div>
+
+        <div class="surface-card">
+          <div class="block-label"><span>${dict.bookTitle}</span></div>
+          <div class="media-frame">
+            ${hasPdf
+              ? `
+                <div class="pdf-bar">
+                  <div class="pdf-bar-group">
+                    <button class="mini-ctrl-btn" id="pdfPrevBtn">←</button>
+                    <input type="text" id="pdfPageInput" class="compact-input" value="${pdfCurrentPage}" />
+                    <span class="mono-time" id="pdfPageTotal">/ ${pdfTotalPages}</span>
+                    <button class="mini-ctrl-btn" id="pdfNextBtn">→</button>
+                  </div>
+                  <div class="pdf-bar-group">
+                    <button class="mini-ctrl-btn" id="pdfZoomOutBtn">−</button>
+                    <span class="mono-time" id="pdfZoomLabel">${Math.round(pdfScale * 100)}%</span>
+                    <button class="mini-ctrl-btn" id="pdfZoomInBtn">+</button>
+                    <button class="mini-ctrl-btn" id="pdfOpenExtBtn">${SVG.external}</button>
+                  </div>
+                </div>
+                <div class="pdf-canvas-area" id="pdfCanvasWrap">
+                  <div class="empty-state-box" id="pdfStatusBox">${dict.pdfLoading}</div>
+                  <canvas id="pdfPageCanvas" style="display:none;"></canvas>
+                </div>
+              `
+              : `<div class="empty-state-box">${dict.noPdfYet}</div>`}
+          </div>
+        </div>
+
         <div class="bottom-nav-split">
           <button class="secondary-pill-btn" id="prevHadithBtn">← ${dict.prevHadith}</button>
           <button class="secondary-pill-btn" id="nextHadithBtn">${dict.nextHadith} →</button>
         </div>
       `;
+
+      box.querySelectorAll("[data-set-status]").forEach((btn) => {
+        btn.onclick = () => {
+          haptic("selection");
+          updateHadithProgress(selectedBookId, item.number, { status: btn.getAttribute("data-set-status") });
+          renderHadithDetail();
+        };
+      });
+
+      const toggleBlind = document.getElementById("toggleBlindBtn");
+      if (toggleBlind) {
+        toggleBlind.onclick = () => {
+          haptic("selection");
+          hideMatnForRecall = !hideMatnForRecall;
+          renderHadithDetail();
+        };
+      }
+      const revealNow = document.getElementById("revealBlindNowBtn");
+      if (revealNow) {
+        revealNow.onclick = () => {
+          haptic("light");
+          hideMatnForRecall = false;
+          renderHadithDetail();
+        };
+      }
+
+      document.getElementById("incRepsBtn").onclick = () => {
+        haptic("selection");
+        const nextReps = (prog.reps || 0) + 1;
+        const nextStatus = prog.status === "new" ? "learning" : prog.status;
+        updateHadithProgress(selectedBookId, item.number, { reps: nextReps, status: nextStatus });
+        renderHadithDetail();
+      };
+
+      const noteArea = document.getElementById("hadithPersonalNote");
+      if (noteArea) {
+        noteArea.addEventListener("input", () => {
+          updateHadithProgress(selectedBookId, item.number, { note: noteArea.value });
+        });
+      }
 
       if (hasPdf) {
         loadAndShowPdf(item.pdfUrl);
