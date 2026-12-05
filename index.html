@@ -1,49 +1,42 @@
-html_code = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Palm</title>
+  <title>Palm — Dev</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
-      --bg: #efeff4;
-      --surface: #ffffff;
-      --surface-elevated: #ffffff;
-      --fill-tertiary: rgba(118, 118, 128, 0.12);
-      --fill-quaternary: rgba(118, 118, 128, 0.08);
+      --bg: #f4f5f7;
+      --card: #ffffff;
       --text: #000000;
-      --text-secondary: #8e8e93;
+      --muted: #4b5563;
       --accent: #0d9488;
-      --accent-text: #ffffff;
       --accent-soft: rgba(13, 148, 136, 0.12);
-      --success: #34c759;
-      --success-soft: rgba(52, 199, 89, 0.14);
-      --warning: #ff9500;
-      --warning-soft: rgba(255, 149, 0, 0.14);
-      --separator: rgba(60, 60, 67, 0.14);
-      --destructive: #ff3b30;
-      --radius-card: 14px;
+      --border: #e4e4e7;
     }
 
-    html[data-theme="dark"] {
-      --bg: #000000;
-      --surface: #1c1c1e;
-      --surface-elevated: #2c2c2e;
-      --fill-tertiary: rgba(118, 118, 128, 0.24);
-      --fill-quaternary: rgba(118, 118, 128, 0.18);
+    html[data-theme="light"],
+    body[data-theme="light"] {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #000000;
+      --muted: #4b5563;
+      --accent: #0d9488;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+      --border: #e4e4e7;
+    }
+
+    html[data-theme="dark"],
+    body[data-theme="dark"] {
+      --bg: #111315;
+      --card: #1c1f24;
       --text: #ffffff;
-      --text-secondary: #8e8e93;
+      --muted: #cbd5e1;
       --accent: #14b8a6;
-      --accent-text: #ffffff;
-      --accent-soft: rgba(20, 184, 166, 0.18);
-      --success: #30d158;
-      --success-soft: rgba(48, 209, 88, 0.18);
-      --warning: #ff9f0a;
-      --warning-soft: rgba(255, 159, 10, 0.18);
-      --separator: rgba(84, 84, 88, 0.36);
-      --destructive: #ff453a;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --border: #2c3038;
     }
 
     * {
@@ -54,371 +47,268 @@ html_code = r'''<!DOCTYPE html>
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
       min-height: 100vh;
-      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    button, input, select {
-      font-family: inherit;
-      color: inherit;
+    html[data-theme="light"] body,
+    html[data-theme="light"] .brand-title,
+    html[data-theme="light"] .card,
+    html[data-theme="light"] .card-title,
+    html[data-theme="light"] .pill-btn,
+    html[data-theme="light"] .back-btn,
+    html[data-theme="light"] .section-box,
+    html[data-theme="light"] .list-item-btn,
+    html[data-theme="light"] .num-btn,
+    html[data-theme="light"] .secondary-btn,
+    html[data-theme="light"] .ab-input,
+    html[data-theme="light"] .page-num-input,
+    html[data-theme="light"] .planner-input,
+    html[data-theme="light"] .planner-cell-input,
+    html[data-theme="light"] .tracker-table th,
+    html[data-theme="light"] .tracker-table td,
+    html[data-theme="light"] .slot-task-text,
+    html[data-theme="light"] h2 {
+      color: #000000;
+    }
+
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] .brand-title,
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .card-title,
+    html[data-theme="dark"] .pill-btn,
+    html[data-theme="dark"] .back-btn,
+    html[data-theme="dark"] .section-box,
+    html[data-theme="dark"] .list-item-btn,
+    html[data-theme="dark"] .num-btn,
+    html[data-theme="dark"] .secondary-btn,
+    html[data-theme="dark"] .ab-input,
+    html[data-theme="dark"] .page-num-input,
+    html[data-theme="dark"] .planner-input,
+    html[data-theme="dark"] .planner-cell-input,
+    html[data-theme="dark"] .tracker-table th,
+    html[data-theme="dark"] .tracker-table td,
+    html[data-theme="dark"] .slot-task-text,
+    html[data-theme="dark"] h2 {
+      color: #ffffff;
+    }
+
+    html[data-theme="light"] .card-sub,
+    html[data-theme="light"] .muted-text {
+      color: #4b5563;
+    }
+
+    html[data-theme="dark"] .card-sub,
+    html[data-theme="dark"] .muted-text {
+      color: #cbd5e1;
     }
 
     .app {
       max-width: 520px;
       margin: 0 auto;
-      padding: 12px 16px 44px;
+      padding: 16px 16px 36px;
     }
 
-    /* Top Header */
-    .topbar {
+    .header {
       direction: ltr;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 0 14px;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .topbar-left {
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .app-icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: none;
+    .brand-logo-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       background: var(--accent-soft);
       color: var(--accent);
+      border: 1px solid transparent;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      font-size: 20px;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      font-family: inherit;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, border-color 0.2s ease;
     }
 
-    .app-icon-btn:active {
-      transform: scale(0.92);
+    .brand-logo-btn:active {
+      transform: scale(0.94);
+      border-color: var(--accent);
     }
 
-    .app-name {
-      font-size: 26px;
+    .brand-title {
+      font-size: 22px;
       font-weight: 700;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.3px;
     }
 
-    .topbar-actions {
+    .controls {
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    .ghost-pill {
-      height: 30px;
-      padding: 0 11px;
-      border-radius: 999px;
-      border: none;
-      background: var(--fill-tertiary);
-      color: var(--text);
+    .pill-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
+      font-family: inherit;
     }
 
-    .ghost-pill:active {
-      opacity: 0.7;
+    .pill-btn:active {
+      transform: scale(0.96);
     }
 
-    .section-caption {
-      font-size: 12px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--text-secondary);
-      padding: 0 12px 6px;
-      margin-top: 18px;
+    html[dir="rtl"] .section-box,
+    html[dir="rtl"] .muted-text,
+    html[dir="rtl"] .card-title,
+    html[dir="rtl"] .card-sub {
+      text-align: right;
     }
 
-    .section-caption:first-child {
-      margin-top: 4px;
-    }
-
-    /* Home Featured Cards */
-    .featured-grid {
+    .grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
     }
 
-    .hero-card {
-      background: var(--surface);
-      border: none;
-      border-radius: var(--radius-card);
-      padding: 14px;
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 14px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      justify-content: space-between;
       gap: 12px;
-      text-align: start;
       cursor: pointer;
-      transition: transform 0.14s ease;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+      text-align: start;
+      font-family: inherit;
     }
 
-    .hero-card:active {
+    .card:active {
       transform: scale(0.97);
+      border-color: var(--accent);
     }
 
-    .hero-top-row {
-      width: 100%;
+    .card.full-width {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--accent-soft);
+      color: var(--accent);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-    }
-
-    .hero-badge-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      display: inline-flex;
-      align-items: center;
       justify-content: center;
-      color: #ffffff;
+      font-size: 22px;
+      flex-shrink: 0;
     }
 
-    .hero-stat-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--fill-quaternary);
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .hero-title {
-      font-size: 16px;
+    .card-title {
+      font-size: 15px;
       font-weight: 600;
-      letter-spacing: -0.2px;
-      line-height: 1.2;
+      line-height: 1.25;
     }
 
-    .hero-sub {
+    .card-sub {
       font-size: 12px;
-      color: var(--text-secondary);
       margin-top: 3px;
       line-height: 1.3;
     }
 
-    /* Telegram Inset Grouped List */
-    .tg-group {
-      background: var(--surface);
-      border-radius: var(--radius-card);
-      overflow: hidden;
-    }
-
-    .tg-row {
-      width: 100%;
-      background: transparent;
-      border: none;
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-align: start;
-      cursor: pointer;
-      position: relative;
-    }
-
-    .tg-row:active {
-      background: var(--fill-quaternary);
-    }
-
-    .tg-row:not(:last-child)::after {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      inset-inline-start: 56px;
-      inset-inline-end: 0;
-      height: 0.5px;
-      background: var(--separator);
-    }
-
-    .tg-row-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      flex-shrink: 0;
-    }
-
-    .tg-row-body {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .tg-row-title {
-      font-size: 16px;
-      font-weight: 400;
-      line-height: 1.25;
-    }
-
-    .tg-row-sub {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-top: 1px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .tg-row-trailing {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-secondary);
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-
-    /* Views */
     .view {
       display: none;
     }
 
     .view.active {
       display: block;
-      animation: fadeSlideIn 0.16s ease;
     }
 
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .sub-header {
+    .back-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .nav-back-link {
-      background: none;
-      border: none;
-      color: var(--accent);
-      font-size: 16px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      padding: 4px 0;
-    }
-
-    .sub-title {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      margin-bottom: 12px;
-    }
-
-    .surface-card {
-      background: var(--surface);
-      border-radius: var(--radius-card);
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .muted {
-      color: var(--text-secondary);
-    }
-
-    /* Segmented Control */
-    .segmented {
-      display: flex;
-      background: var(--fill-tertiary);
-      border-radius: 10px;
-      padding: 2px;
-      margin-bottom: 12px;
-    }
-
-    .seg-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 7px 6px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-      transition: background-color 0.16s ease;
-      white-space: nowrap;
-    }
-
-    .seg-btn.active {
-      background: var(--surface-elevated);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-    }
-
-    /* ==================== MEMORIZATION ENHANCEMENTS ==================== */
-    .mem-summary-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .mem-stat-box {
-      background: var(--fill-quaternary);
-      border-radius: 11px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-
-    .mem-stat-val {
-      font-size: 16px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .mem-stat-lbl {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 1px;
-    }
-
-    .continue-banner {
-      width: 100%;
-      background: var(--surface);
-      border: none;
-      border-radius: var(--radius-card);
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .back-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .section-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      line-height: 1.5;
+    }
+
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-item-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px 16px;
       text-align: start;
       cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
-    .continue-banner:active {
-      opacity: 0.85;
+    .list-item-btn:active {
+      transform: scale(0.98);
+      border-color: var(--accent);
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .numbers-grid {
@@ -427,659 +317,624 @@ html_code = r'''<!DOCTYPE html>
       gap: 8px;
     }
 
-    .num-tile {
-      aspect-ratio: 1 / 0.92;
-      background: var(--surface);
-      border: none;
-      border-radius: 12px;
+    .num-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 6px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.12s ease;
-    }
-
-    .num-tile:active {
-      transform: scale(0.93);
-    }
-
-    .num-tile.status-learning {
-      background: var(--warning-soft);
-      color: var(--warning);
-    }
-
-    .num-tile.status-mastered {
-      background: var(--success-soft);
-      color: var(--success);
-    }
-
-    .num-tile-dots {
-      display: flex;
-      align-items: center;
       gap: 3px;
-      height: 5px;
     }
 
-    .dot-media {
-      width: 4px;
-      height: 4px;
+    .num-btn:active {
+      transform: scale(0.95);
+      border-color: var(--accent);
+    }
+
+    .num-btn.has-content {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .num-dot {
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: var(--accent);
-      opacity: 0.7;
     }
 
-    /* Status Selector Pills on Hadith Detail */
-    .status-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
+    .hadith-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
 
-    .status-pill-btn {
-      border: none;
-      border-radius: 11px;
-      padding: 9px 6px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--surface);
-      color: var(--text-secondary);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-    }
-
-    .status-pill-btn.active-new {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 0 0 1.5px var(--separator) inset;
-    }
-
-    .status-pill-btn.active-learning {
-      background: var(--warning-soft);
-      color: var(--warning);
-    }
-
-    .status-pill-btn.active-mastered {
-      background: var(--success-soft);
-      color: var(--success);
-    }
-
-    /* Mode Switcher inside Hadith Detail (Study vs Self-Test / Blind) */
-    .blind-cover {
-      padding: 28px 16px;
-      text-align: center;
-      background: var(--fill-quaternary);
-      border-radius: 11px;
-    }
-
-    .block-label {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .media-frame {
-      border-radius: 11px;
+    .hadith-image-wrap {
+      width: 100%;
+      border-radius: 14px;
       overflow: hidden;
-      background: var(--fill-quaternary);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 14px;
     }
 
-    .media-frame img {
+    .hadith-image-wrap img {
       width: 100%;
       height: auto;
       display: block;
     }
 
-    .empty-state-box {
-      padding: 20px 14px;
+    .hadith-image-placeholder {
+      padding: 24px 16px;
       text-align: center;
       font-size: 13px;
-      color: var(--text-secondary);
     }
 
-    .pdf-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-      padding: 8px 10px;
-      background: var(--fill-quaternary);
-      border-bottom: 0.5px solid var(--separator);
-    }
-
-    .pdf-bar-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .mini-ctrl-btn {
-      height: 28px;
-      min-width: 28px;
-      padding: 0 9px;
-      border-radius: 8px;
-      border: none;
-      background: var(--surface);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-
-    .mini-ctrl-btn:active {
-      opacity: 0.7;
-    }
-
-    .mini-ctrl-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .compact-input {
-      height: 28px;
-      width: 48px;
-      border-radius: 8px;
-      border: none;
-      background: var(--surface);
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .pdf-canvas-area {
-      max-height: 400px;
-      overflow: auto;
-      display: flex;
-      justify-content: center;
-      padding: 12px;
-    }
-
-    .pdf-canvas-area canvas {
-      display: block;
-      border-radius: 6px;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
-    }
-
-    /* Audio Player & Repeat Counter */
-    .player-transport {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      margin: 6px 0 12px;
-    }
-
-    .play-circle-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: var(--accent-text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .play-circle-btn:active {
-      transform: scale(0.93);
-    }
-
-    .skip-circle-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: var(--fill-tertiary);
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .timeline-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .tg-slider {
-      flex: 1;
-      accent-color: var(--accent);
-      height: 4px;
-      cursor: pointer;
-    }
-
-    .mono-time {
-      font-size: 11px;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-secondary);
-    }
-
-    .player-chips {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 0.5px solid var(--separator);
-      flex-wrap: wrap;
-    }
-
-    .ab-drawer {
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 11px;
-      background: var(--fill-quaternary);
-    }
-
-    .ab-grid {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-
-    .personal-note-area {
+    .pdf-viewer-box {
       width: 100%;
-      min-height: 68px;
-      border-radius: 10px;
-      border: none;
-      background: var(--fill-quaternary);
-      padding: 10px 12px;
-      font-size: 13.5px;
-      line-height: 1.4;
-      resize: vertical;
-      outline: none;
-    }
-
-    .personal-note-area::placeholder {
-      color: var(--text-secondary);
-    }
-
-    /* ==================== SCHEDULE & PLANNER ENHANCEMENTS ==================== */
-    .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .kpi-item {
-      background: var(--fill-quaternary);
-      border-radius: 11px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-
-    .kpi-num {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .kpi-lbl {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 1px;
-    }
-
-    .slim-progress {
-      width: 100%;
-      height: 5px;
-      border-radius: 999px;
-      background: var(--fill-tertiary);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 14px;
       overflow: hidden;
     }
 
-    .slim-progress-bar {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
-    .days-pill-bar {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      background: var(--fill-tertiary);
-      padding: 3px;
-      border-radius: 11px;
-      margin-bottom: 12px;
-    }
-
-    .day-pill {
-      border: none;
-      background: transparent;
-      padding: 6px 2px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .day-pill.active {
-      background: var(--surface-elevated);
-      color: var(--accent);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-    }
-
-    .day-pill-dot {
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--accent);
-      opacity: 0;
-    }
-
-    .day-pill.has-tasks .day-pill-dot {
-      opacity: 1;
-    }
-
-    /* Current Interval Highlight */
-    .interval-card {
-      background: var(--surface);
-      border-radius: var(--radius-card);
-      padding: 13px 14px;
-      margin-bottom: 10px;
-      position: relative;
-    }
-
-    .interval-card.is-now {
-      box-shadow: 0 0 0 1.5px var(--accent) inset;
-    }
-
-    .now-badge {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .task-line {
+    .pdf-toolbar {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 0;
-      border-bottom: 0.5px solid var(--separator);
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
     }
 
-    .task-line:last-child {
-      border-bottom: none;
-    }
-
-    .task-line-text {
-      flex: 1;
-      font-size: 14px;
-      line-height: 1.35;
-      word-break: break-word;
-    }
-
-    .task-line-text.done {
-      text-decoration: line-through;
-      color: var(--text-secondary);
-    }
-
-    .task-tag-pill {
-      font-size: 10px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-
-    .check-circle {
-      width: 23px;
-      height: 23px;
-      border-radius: 50%;
-      border: 1.5px solid var(--text-secondary);
-      background: transparent;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: transparent;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .check-circle.checked {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .icon-del-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 4px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .clean-input-row {
+    .pdf-toolbar-group {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
-    .clean-text-input {
-      flex: 1;
-      height: 35px;
-      border-radius: 10px;
-      border: none;
-      background: var(--fill-quaternary);
-      padding: 0 11px;
-      font-size: 13.5px;
-      outline: none;
+    .page-num-input {
+      width: 46px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 6px;
+      font-size: 12px;
+      text-align: center;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
     }
 
-    .clean-text-input::placeholder {
-      color: var(--text-secondary);
+    .pdf-canvas-wrap {
+      width: 100%;
+      max-height: 420px;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px;
     }
 
-    .accent-action-btn {
-      height: 35px;
-      padding: 0 13px;
-      border-radius: 10px;
-      border: none;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
+    .pdf-canvas-wrap canvas {
+      display: block;
+      max-width: none;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
     }
 
-    .preset-chips-row {
+    .pdf-status {
+      padding: 24px 16px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .audio-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .audio-block-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .audio-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .seek-row {
       display: flex;
       align-items: center;
-      gap: 5px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 6px;
+      gap: 8px;
+      margin-top: 10px;
     }
 
-    .preset-chips-row::-webkit-scrollbar {
-      display: none;
-    }
-
-    .preset-chip {
-      border: none;
-      background: var(--fill-quaternary);
-      color: var(--text-secondary);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
+    .seek-slider {
+      flex: 1;
+      accent-color: var(--accent);
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .preset-chip:active {
+    .time-label {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .extra-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .ab-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .ab-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .ab-point-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .ab-input {
+      width: 66px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.96);
+    }
+
+    .secondary-btn.active-toggle {
       background: var(--accent-soft);
+      border-color: var(--accent);
       color: var(--accent);
     }
 
-    /* Tracker Table */
-    .table-container {
-      background: var(--surface);
-      border-radius: var(--radius-card);
-      overflow-x: auto;
-      margin-bottom: 12px;
-    }
-
-    .tg-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    .tg-table th,
-    .tg-table td {
-      padding: 8px 6px;
-      text-align: center;
-      border-bottom: 0.5px solid var(--separator);
-      white-space: nowrap;
-    }
-
-    .tg-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    .tg-table th {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--surface);
-    }
-
-    .tg-table th:first-child,
-    .tg-table td:first-child {
-      position: sticky;
-      left: 0;
-      background: var(--surface);
-      z-index: 2;
-      text-align: start;
-      min-width: 155px;
-      max-width: 190px;
-      white-space: normal;
-      padding-left: 10px;
-      border-right: 0.5px solid var(--separator);
-    }
-
-    .row-dragging td {
-      background: var(--accent-soft) !important;
-    }
-
-    .row-dragging td:first-child {
-      background: var(--surface) !important;
-    }
-
-    .grip-btn {
-      width: 22px;
-      height: 24px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: grab;
-      touch-action: none;
-      flex-shrink: 0;
-    }
-
-    .bottom-nav-split {
+    .nav-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: 12px;
     }
 
-    .secondary-pill-btn {
-      height: 38px;
-      border-radius: 11px;
-      border: none;
-      background: var(--surface);
-      font-size: 14px;
-      font-weight: 600;
+    /* Стили раздела "План дня" */
+    .planner-summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .planner-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-pill-val {
+      font-size: 16px;
+      font-weight: 700;
       color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-pill-lbl {
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .tracker-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    .tracker-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .tracker-table th,
+    .tracker-table td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 7px 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .tracker-table th:first-child,
+    .tracker-table td:first-child {
+      position: sticky;
+      left: 0;
+      background: var(--card);
+      z-index: 2;
+      text-align: start;
+      min-width: 160px;
+      max-width: 195px;
+      white-space: normal;
+      font-weight: 600;
+      padding-left: 8px;
+    }
+
+    .tracker-table th {
+      background: var(--bg);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .tracker-table th:first-child {
+      background: var(--bg);
+      z-index: 3;
+    }
+
+    .tracker-row-dragging td {
+      background: var(--accent-soft) !important;
+    }
+
+    .tracker-row-dragging td:first-child {
+      background: var(--card) !important;
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .drag-handle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .drag-handle-btn:active {
+      cursor: grabbing;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .day-check-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
       cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      transition: all 0.15s ease;
+    }
+
+    .day-check-btn.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .tracker-goal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tracker-goal-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tracker-goal-title {
+      word-break: break-word;
+      line-height: 1.25;
+    }
+
+    .del-row-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 2px 4px;
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+
+    .add-goal-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .planner-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .days-tabs-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .day-tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .day-tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .prayer-slot-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .prayer-slot-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .prayer-slot-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .slot-tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .slot-task-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 9px;
+    }
+
+    .slot-task-text {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .slot-task-text.done {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .slot-add-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .planner-cell-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .slot-add-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .slot-add-btn:active {
+      transform: scale(0.95);
+    }
+
+    .slot-done-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: transparent;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot-done-btn.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <header class="topbar">
-      <div class="topbar-left">
-        <button class="app-icon-btn" id="logoHomeBtn" aria-label="Home">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4"/>
-            <path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3"/>
-            <path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35"/>
-            <path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14"/>
-          </svg>
-        </button>
-        <span class="app-name">Palm</span>
+    <header class="header">
+      <div class="brand">
+        <button class="brand-logo-btn" id="logoHomeBtn" title="Главная" aria-label="Главная">🌴</button>
+        <div class="brand-title">Palm</div>
       </div>
 
-      <div class="topbar-actions">
-        <button class="ghost-pill" id="langBtn">RU</button>
-        <button class="ghost-pill" id="themeBtn" aria-label="Theme"></button>
+      <div class="controls">
+        <button class="pill-btn" id="langBtn" title="Язык">RU</button>
+        <button class="pill-btn" id="themeBtn" title="Тема">🌓 Авто</button>
       </div>
     </header>
 
-    <main id="homeView" class="view active"></main>
+    <main id="homeView" class="view active">
+      <div class="grid" id="menuGrid"></div>
+    </main>
 
     <section id="detailView" class="view">
-      <div class="sub-header">
-        <button class="nav-back-link" id="backBtn"></button>
+      <div class="back-bar">
+        <button class="back-btn" id="backBtn">← Назад</button>
+        <h2 id="detailTitle" style="font-size: 18px;"></h2>
       </div>
-      <h1 class="sub-title" id="detailTitle"></h1>
       <div id="detailContent"></div>
     </section>
   </div>
@@ -1096,47 +951,12 @@ html_code = r'''<!DOCTYPE html>
       tg.expand();
     }
 
-    function haptic(type = "light") {
-      try {
-        if (tg && tg.HapticFeedback) {
-          if (type === "selection") tg.HapticFeedback.selectionChanged();
-          else tg.HapticFeedback.impactOccurred(type);
-        }
-      } catch (_) {}
-    }
-
-    const SVG = {
-      brain: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>`,
-      calendar: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`,
-      notes: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
-      folder: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`,
-      headphones: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>`,
-      adhkar: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
-      radio: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>`,
-      book: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
-      chevron: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
-      chevronLeft: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
-      external: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>`,
-      play: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
-      pause: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
-      stop: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
-      repeat: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
-      grip: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg>`,
-      check: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
-      close: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
-      eyeOff: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`,
-      eye: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
-      copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
-      sun: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
-      moon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
-      autoTheme: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18Z" fill="currentColor"/></svg>`
-    };
-
     const NOTES_URL = "https://t.me/PalmaBot/notes";
     const DROPBOX_URL = "https://www.dropbox.com/sh/u3cb88krc4j9168/AAC6X7Tko_ERpEeVj3aEhruva?dl=0";
 
     const FORTY_HADITH_ITEMS = Array.from({ length: 50 }, (_, idx) => {
       const num = idx + 1;
+
       if (num === 1) {
         return {
           number: num,
@@ -1146,7 +966,14 @@ html_code = r'''<!DOCTYPE html>
           explanationUrl: "https://www.dropbox.com/scl/fi/e6eeeg71z1re8lxw7ebs9/1.mp3?rlkey=hy0iocg5rjjpmxjwv99xopxjj&st=45xgflts&dl=0"
         };
       }
-      return { number: num, imageUrl: "", pdfUrl: "", recitationUrl: "", explanationUrl: "" };
+
+      return {
+        number: num,
+        imageUrl: "",
+        pdfUrl: "",
+        recitationUrl: "",
+        explanationUrl: ""
+      };
     });
 
     const MEMORIZE_LIBRARY = [
@@ -1157,6 +984,7 @@ html_code = r'''<!DOCTYPE html>
           en: "Forty Hadith of An-Nawawi",
           ar: "الأربعون النووية"
         },
+        type: "numbered_50",
         items: FORTY_HADITH_ITEMS
       }
     ];
@@ -1183,28 +1011,36 @@ html_code = r'''<!DOCTYPE html>
       const rem = total % 60;
       const mm = String(mins).padStart(2, "0");
       const ss = String(rem).padStart(2, "0");
-      return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+      if (hrs > 0) {
+        return `${hrs}:${mm}:${ss}`;
+      }
+      return `${mm}:${ss}`;
     }
 
     function parseTimeInput(raw) {
       if (raw === null || raw === undefined) return null;
       const str = String(raw).trim();
       if (!str) return null;
+
       if (/^\d+(\.\d+)?$/.test(str)) {
         const val = Number(str);
         return isFinite(val) && val >= 0 ? val : null;
       }
+
       const parts = str.split(":").map((p) => p.trim());
       if (parts.length === 2 || parts.length === 3) {
         if (parts.some((p) => !/^\d+(\.\d+)?$/.test(p))) return null;
         const nums = parts.map(Number);
-        return parts.length === 2 ? nums[0] * 60 + nums[1] : nums[0] * 3600 + nums[1] * 60 + nums[2];
+        if (parts.length === 2) {
+          return nums[0] * 60 + nums[1];
+        }
+        return nums[0] * 3600 + nums[1] * 60 + nums[2];
       }
+
       return null;
     }
 
     function openExternalLink(url) {
-      haptic("light");
       if (tg && url.startsWith("https://t.me/") && typeof tg.openTelegramLink === "function") {
         tg.openTelegramLink(url);
       } else if (tg && typeof tg.openLink === "function") {
@@ -1222,181 +1058,62 @@ html_code = r'''<!DOCTYPE html>
         .replace(/"/g, "&quot;");
     }
 
-    // ==================== PERSISTENT STATE FOR MEMORIZATION & SCHEDULE ====================
-    // Memorization progress: { forty_hadith: { lastOpened: 1, items: { "1": { status: "learning"|"mastered"|"new", reps: 3, note: "..." } } } }
-    function loadMemProgress() {
-      try {
-        const raw = localStorage.getItem("palm_mem_progress_v1");
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      return {};
-    }
-
-    function saveMemProgress(data) {
-      try { localStorage.setItem("palm_mem_progress_v1", JSON.stringify(data)); } catch (_) {}
-    }
-
-    function getHadithProgress(bookId, num) {
-      const store = loadMemProgress();
-      const bookData = store[bookId] || { lastOpened: 1, items: {} };
-      return bookData.items[String(num)] || { status: "new", reps: 0, note: "" };
-    }
-
-    function updateHadithProgress(bookId, num, patch) {
-      const store = loadMemProgress();
-      if (!store[bookId]) store[bookId] = { lastOpened: num, items: {} };
-      store[bookId].lastOpened = num;
-      const prev = store[bookId].items[String(num)] || { status: "new", reps: 0, note: "" };
-      store[bookId].items[String(num)] = { ...prev, ...patch };
-      saveMemProgress(store);
-    }
-
-    function getBookStats(bookId, totalCount) {
-      const store = loadMemProgress();
-      const bookData = store[bookId] || { lastOpened: 1, items: {} };
-      let mastered = 0;
-      let learning = 0;
-      Object.values(bookData.items || {}).forEach((st) => {
-        if (st.status === "mastered") mastered += 1;
-        else if (st.status === "learning") learning += 1;
-      });
-      return {
-        mastered,
-        learning,
-        remaining: Math.max(0, totalCount - mastered - learning),
-        lastOpened: bookData.lastOpened || 1
-      };
-    }
-
-    function loadTrackerData() {
-      try {
-        const raw = localStorage.getItem("palm_tracker_v1");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.rows)) return parsed;
-        }
-      } catch (_) {}
-      const defaults = i18n[currentLang].trackerDefaultGoals.map((title, idx) => ({
-        id: "g_" + idx + "_" + Date.now(),
-        title,
-        days: Array(14).fill(false)
-      }));
-      return { pointWeight: 12.5, rows: defaults };
-    }
-
-    function saveTrackerData(data) {
-      try { localStorage.setItem("palm_tracker_v1", JSON.stringify(data)); } catch (_) {}
-    }
-
-    function loadWeeklyScheduleData() {
-      try {
-        const raw = localStorage.getItem("palm_weekly_schedule_v2");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") return parsed;
-        }
-      } catch (_) {}
-      // Seed a helpful first-time example for Monday (day_0) so user sees how clean it looks
-      return {
-        day_0: {
-          before_fajr: [{ id: "seed_1", text: "Тахаджуд и истигфар", done: false }],
-          fajr_sunrise: [{ id: "seed_2", text: "Утренние азкары + 2 стр. Корана", done: false }],
-          asr_maghrib: [{ id: "seed_3", text: "Повторение хадиса №1 (10 раз)", done: false }],
-          maghrib_isha: [{ id: "seed_4", text: "Вечерние азкары + чтение с ребёнком", done: false }]
-        }
-      };
-    }
-
-    function saveWeeklyScheduleData(data) {
-      try { localStorage.setItem("palm_weekly_schedule_v2", JSON.stringify(data)); } catch (_) {}
-    }
-
-    // Detect approximate current prayer window by local hour so user sees "СЕЙЧАС / NOW" badge
-    function getCurrentIntervalId() {
-      const h = new Date().getHours();
-      if (h < 5) return "before_fajr";
-      if (h < 7) return "fajr_sunrise";
-      if (h < 12) return "sunrise_dhuhr";
-      if (h < 15) return "dhuhr_asr";
-      if (h < 18) return "asr_maghrib";
-      if (h < 20) return "maghrib_isha";
-      return "after_isha";
-    }
-
-    // Get today's weekday index (0 = Mon ... 6 = Sun)
-    function getTodayWeekIdx() {
-      const jsDay = new Date().getDay(); // 0 = Sun, 1 = Mon ...
-      return jsDay === 0 ? 6 : jsDay - 1;
-    }
-
     const i18n = {
       ru: {
         dir: "ltr",
-        back: "Назад",
-        secMain: "Основное",
-        secLibrary: "Материалы и аудио",
-        secCloud: "Внешние разделы",
-        inDev: "Раздел готовится к запуску.",
-        // Memorization
-        chooseBook: "Книги для заучивания",
-        continueStudy: "Продолжить заучивание",
-        statMastered: "Выучено",
-        statLearning: "В процессе",
-        statLeft: "Осталось",
-        filterAll: "Все (50)",
-        filterLearning: "Учу",
-        filterMastered: "Выучено",
+        back: "← Назад",
+        homeTitle: "Главная",
+        toBooks: "К книгам",
+        toNumbers: "К списку 1–50",
+        toTemplates: "К шаблонам",
+        themes: { auto: "🌓 Авто", light: "☀️ Светлая", dark: "🌙 Тёмная" },
+        inDev: "Этот раздел в разработке в тестовом проекте.",
+        chooseBook: "Выберите книгу:",
+        chooseHadithNumber: "Выберите номер хадиса (1–50):",
         hadithLabel: "Хадис №",
-        statusNew: "Не начат",
-        statusLearning: "Учу сейчас",
-        statusMastered: "Выучен",
-        imageTitle: "Текст / Карточка",
-        hideTextBtn: "Скрыть для проверки",
-        showTextBtn: "Показать текст",
-        blindHint: "Режим самопроверки: воспроизведите текст по памяти, затем откройте карточку.",
+        imageTitle: "Картинка хадиса",
         bookTitle: "Книга (PDF)",
-        noImageYet: "Карточка пока не добавлена",
-        noPdfYet: "PDF-файл пока не добавлен",
-        pdfLoading: "Загрузка документа...",
-        pdfError: "Не удалось отобразить PDF.",
-        pdfOpenExternal: "Открыть PDF",
-        recitationTitle: "Чтение матна",
-        repsLabel: "Повторов:",
+        noImageYet: "Картинка для этого хадиса пока не добавлена",
+        noPdfYet: "PDF-книга для этого хадиса пока не добавлена",
+        pdfLoading: "Загружаем PDF-документ...",
+        pdfError: "Не удалось открыть PDF внутри плеера (возможно, облако ограничило доступ к файлу из скрипта).",
+        pdfOpenExternal: "Открыть PDF отдельно",
+        recitationTitle: "Аудиоозвучка",
         explanationTitle: "Аудиоразъяснение",
-        noRecitation: "Аудиоозвучка пока не добавлена.",
-        noExplanation: "Ссылка на разъяснение не указана.",
-        expError: "Не удалось загрузить аудио из Dropbox.",
-        loopBtn: "Автоповтор",
-        abTitle: "Отрезок A–B",
-        setA: "Точка A",
-        setB: "Точка B",
-        abLoopBtn: "Цикл A–B",
-        clearAbBtn: "Сброс",
-        abHint: "Формат ММ:СС или фиксация во время воспроизведения.",
-        abInvalidRange: "Точка B должна быть позже точки A.",
-        noteTitle: "Личная заметка / Сложные слова",
-        notePlaceholder: "Запишите перевод трудного слова, корневые буквы или нюанс из разъяснения...",
-        prevHadith: "Предыдущий",
-        nextHadith: "Следующий",
-        // Schedule
-        segSchedule: "День по намазам",
-        segTracker: "Трекер (14 дн.)",
-        nowBadge: "Сейчас",
-        copyFromMonBtn: "Скопировать с ПН",
-        clearDayBtn: "Очистить день",
-        slotPlaceholder: "Добавить дело в интервал...",
-        quickPresets: ["Коран: хифз", "Азкары", "Урок", "Повторение матна", "Спорт"],
+        noRecitation: "Аудиоозвучка для этого хадиса пока не добавлена.",
+        noExplanation: "Ссылка на аудиоразъяснение для этого хадиса не указана.",
+        expError: "Не удалось загрузить поток разъяснения. Проверьте доступ по ссылке в Dropbox.",
+        playBtn: "▶ Слушать",
+        pauseBtn: "⏸ Пауза",
+        stopBtn: "⏹ Стоп",
+        rewindBack: "⏪ -15с",
+        forwardNext: "+15с ⏩",
+        loopBtn: "🔁 Повтор",
+        abTitle: "Повтор фрагмента (А — Б)",
+        setA: "Задать А",
+        setB: "Задать Б",
+        abLoopBtn: "🔁 A–B цикл",
+        clearAbBtn: "✕ Сброс",
+        abHint: "Укажите точки в формате ММ:СС (например, 01:20 и 02:45) или кнопками во время прослушивания.",
+        abInvalidRange: "Точка Б должна быть больше точки А.",
+        prevHadith: "← Предыдущий",
+        nextHadith: "Следующий →",
+        // План дня
+        chooseTemplate: "Выберите вид шаблона для заполнения:",
+        tpl1Title: "Трекер (7 дн.)",
+        tpl1Sub: "Отметки по дням, перестановка дел и подсчёт баллов",
+        tpl2Title: "Ритм намазов",
+        tpl2Sub: "Несколько дел в каждом промежутке дня по намазам",
         trackerGoalCol: "Цель / Дело",
-        trackerDragHint: "Потяните за значок слева от дела, чтобы изменить порядок",
+        trackerDragHint: "Зажмите значок ☰ слева от дела и потяните вверх или вниз, чтобы поменять порядок.",
         trackerDaysLabels: ["пт", "сб", "вс", "пн", "вт", "ср", "чт", "пт", "сб", "вс", "пн", "вт", "ср", "чт"],
         trackerDoneCount: "Выполнено",
         trackerPointsTotal: "Баллы",
-        trackerProgress: "Прогресс",
-        trackerStepWeight: "Вес отметки:",
+        trackerStepWeight: "1 отметка =",
         trackerPointUnit: "балл.",
-        trackerNewGoalPlaceholder: "Добавить новую цель...",
-        trackerAddBtn: "Добавить",
-        trackerResetBtn: "Сбросить",
+        trackerNewGoalPlaceholder: "Новая цель (например: Зикры / Хадисы)...",
+        trackerAddBtn: "+ Добавить",
+        trackerResetBtn: "Сбросить отметки",
         trackerDefaultGoals: [
           "Коран: наизусть",
           "Коран: чтение",
@@ -1415,86 +1132,69 @@ html_code = r'''<!DOCTYPE html>
           { id: "maghrib_isha", name: "Магриб → Иша" },
           { id: "after_isha", name: "После Иша" }
         ],
-        featured: [
-          { id: "memorize", icon: SVG.brain, color: "#0d9488", title: "Заучивание", sub: "Хадисы, A–B и самопроверка" },
-          { id: "planner", icon: SVG.calendar, color: "#2563eb", title: "Расписание", sub: "День по намазам и трекер" }
-        ],
-        library: [
-          { id: "quran", icon: SVG.headphones, color: "#10b981", title: "Аудио Куран", sub: "Чтецы и суры" },
-          { id: "adhkar", icon: SVG.adhkar, color: "#8b5cf6", title: "Зикры", sub: "Утренние и вечерние" },
-          { id: "transcripts", icon: SVG.book, color: "#f59e0b", title: "Конспекты", sub: "Тексты уроков" },
-          { id: "radio", icon: SVG.radio, color: "#ec4899", title: "Радио", sub: "Прямой эфир 24/7" }
-        ],
-        external: [
-          { id: "notes", icon: SVG.notes, color: "#f97316", title: "Заметки", sub: "Личные конспекты", directUrl: NOTES_URL },
-          { id: "lessons", icon: SVG.folder, color: "#0ea5e9", title: "Сборник уроков", sub: "Архив в Dropbox", directUrl: DROPBOX_URL }
+        slotPlaceholder: "Добавить дело в этот промежуток...",
+        noTasksYet: "Пока нет дел",
+        clearDayBtn: "Очистить день",
+        dayProgressLabel: "Выполнено задач за день",
+        items: [
+          { id: "memorize", icon: "🧠", title: "Заучивание", sub: "Карточки и хадисы" },
+          { id: "planner", icon: "📅", title: "Расписание", sub: "Трекер и ритм намазов" }
         ]
       },
       en: {
         dir: "ltr",
-        back: "Back",
-        secMain: "Core",
-        secLibrary: "Study & Audio",
-        secCloud: "External",
-        inDev: "This section is coming soon.",
-        chooseBook: "Books",
-        continueStudy: "Continue Memorizing",
-        statMastered: "Mastered",
-        statLearning: "Learning",
-        statLeft: "Remaining",
-        filterAll: "All (50)",
-        filterLearning: "Learning",
-        filterMastered: "Mastered",
+        back: "← Back",
+        homeTitle: "Home",
+        toBooks: "Books",
+        toNumbers: "List 1–50",
+        toTemplates: "Templates",
+        themes: { auto: "🌓 Auto", light: "☀️ Light", dark: "🌙 Dark" },
+        inDev: "This section is under development in the test build.",
+        chooseBook: "Choose a book:",
+        chooseHadithNumber: "Choose a hadith number (1–50):",
         hadithLabel: "Hadith #",
-        statusNew: "Not started",
-        statusLearning: "Learning",
-        statusMastered: "Mastered",
-        imageTitle: "Matn / Card",
-        hideTextBtn: "Hide to recall",
-        showTextBtn: "Reveal text",
-        blindHint: "Self-test mode: recite from memory first, then reveal to verify.",
+        imageTitle: "Hadith Image",
         bookTitle: "Book (PDF)",
-        noImageYet: "No card image added yet",
-        noPdfYet: "No PDF added yet",
-        pdfLoading: "Loading PDF...",
-        pdfError: "Could not display PDF inline.",
-        pdfOpenExternal: "Open PDF",
-        recitationTitle: "Recitation",
-        repsLabel: "Repeats:",
-        explanationTitle: "Explanation",
-        noRecitation: "Recitation audio is not added yet.",
-        noExplanation: "Explanation link is not set.",
-        expError: "Failed to load audio stream.",
-        loopBtn: "Loop",
-        abTitle: "Segment A–B",
+        noImageYet: "No image added for this hadith yet",
+        noPdfYet: "No PDF book added for this hadith yet",
+        pdfLoading: "Loading PDF document...",
+        pdfError: "Could not render PDF inside the viewer (the cloud host may block script access).",
+        pdfOpenExternal: "Open PDF externally",
+        recitationTitle: "Audio Recitation",
+        explanationTitle: "Audio Explanation",
+        noRecitation: "Audio recitation for this hadith is not added yet.",
+        noExplanation: "Audio explanation link is not set for this hadith.",
+        expError: "Failed to load audio explanation stream. Check Dropbox link permissions.",
+        playBtn: "▶ Play",
+        pauseBtn: "⏸ Pause",
+        stopBtn: "⏹ Stop",
+        rewindBack: "⏪ -15s",
+        forwardNext: "+15s ⏩",
+        loopBtn: "🔁 Repeat",
+        abTitle: "Segment Loop (A — B)",
         setA: "Set A",
         setB: "Set B",
-        abLoopBtn: "Loop A–B",
-        clearAbBtn: "Clear",
-        abHint: "Use MM:SS format or tap buttons while playing.",
-        abInvalidRange: "Point B must be after Point A.",
-        noteTitle: "Personal Note / Vocabulary",
-        notePlaceholder: "Write word meanings, root letters, or key points from the explanation...",
-        prevHadith: "Previous",
-        nextHadith: "Next",
-        segSchedule: "Prayer Schedule",
-        segTracker: "Tracker (14d)",
-        nowBadge: "Now",
-        copyFromMonBtn: "Copy from Mon",
-        clearDayBtn: "Clear day",
-        slotPlaceholder: "Add task to interval...",
-        quickPresets: ["Quran Hifz", "Adhkar", "Lesson", "Matn Review", "Sport"],
+        abLoopBtn: "🔁 A–B Loop",
+        clearAbBtn: "✕ Clear",
+        abHint: "Enter times as MM:SS (e.g. 01:20 and 02:45) or set them while playing.",
+        abInvalidRange: "Point B must be greater than Point A.",
+        prevHadith: "← Previous",
+        nextHadith: "Next →",
+        chooseTemplate: "Choose a planner template:",
+        tpl1Title: "Tracker (7d)",
+        tpl1Sub: "Track daily habits, reorder goals, and count points",
+        tpl2Title: "Prayer Rhythm",
+        tpl2Sub: "Multiple tasks inside each interval between prayers",
         trackerGoalCol: "Goal / Task",
-        trackerDragHint: "Drag the handle on the left to reorder goals",
+        trackerDragHint: "Press and hold ☰ next to a goal, then drag up or down to reorder.",
         trackerDaysLabels: ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"],
-        trackerDoneCount: "Done",
+        trackerDoneCount: "Completed",
         trackerPointsTotal: "Points",
-        trackerProgress: "Progress",
-        trackerStepWeight: "Point weight:",
+        trackerStepWeight: "1 check =",
         trackerPointUnit: "pts",
-        trackerNewGoalPlaceholder: "Add a new goal...",
-        trackerAddBtn: "Add",
-        trackerResetBtn: "Reset",
+        trackerNewGoalPlaceholder: "New goal (e.g. Adhkar / Hadith)...",
+        trackerAddBtn: "+ Add",
+        trackerResetBtn: "Reset checks",
         trackerDefaultGoals: [
           "Quran: Memorization",
           "Quran: Reading",
@@ -1513,86 +1213,69 @@ html_code = r'''<!DOCTYPE html>
           { id: "maghrib_isha", name: "Maghrib → Isha" },
           { id: "after_isha", name: "After Isha" }
         ],
-        featured: [
-          { id: "memorize", icon: SVG.brain, color: "#0d9488", title: "Memorization", sub: "Hadiths, A–B & recall" },
-          { id: "planner", icon: SVG.calendar, color: "#2563eb", title: "Schedule", sub: "Prayer intervals & tracker" }
-        ],
-        library: [
-          { id: "quran", icon: SVG.headphones, color: "#10b981", title: "Audio Quran", sub: "Reciters & Surahs" },
-          { id: "adhkar", icon: SVG.adhkar, color: "#8b5cf6", title: "Adhkar", sub: "Morning & Evening" },
-          { id: "transcripts", icon: SVG.book, color: "#f59e0b", title: "Transcripts", sub: "Written lectures" },
-          { id: "radio", icon: SVG.radio, color: "#ec4899", title: "Radio", sub: "24/7 Live streams" }
-        ],
-        external: [
-          { id: "notes", icon: SVG.notes, color: "#f97316", title: "Notes", sub: "Personal study notes", directUrl: NOTES_URL },
-          { id: "lessons", icon: SVG.folder, color: "#0ea5e9", title: "Lessons Archive", sub: "Dropbox folders", directUrl: DROPBOX_URL }
+        slotPlaceholder: "Add a task to this interval...",
+        noTasksYet: "No tasks yet",
+        clearDayBtn: "Clear day",
+        dayProgressLabel: "Tasks completed today",
+        items: [
+          { id: "memorize", icon: "🧠", title: "Memorization", sub: "Cards & hadiths" },
+          { id: "planner", icon: "📅", title: "Schedule", sub: "Tracker & prayer rhythm" }
         ]
       },
       ar: {
         dir: "rtl",
-        back: "رجوع",
-        secMain: "الأساسية",
-        secLibrary: "المكتبة والصوتيات",
-        secCloud: "روابط خارجية",
-        inDev: "هذا القسم قيد الإعداد.",
-        chooseBook: "كتب الحفظ",
-        continueStudy: "متابعة الحفظ",
-        statMastered: "محفوظ",
-        statLearning: "قيد الحفظ",
-        statLeft: "متبقي",
-        filterAll: "الكل (٥٠)",
-        filterLearning: "قيد الحفظ",
-        filterMastered: "محفوظ",
+        back: "رجوع →",
+        homeTitle: "الرئيسية",
+        toBooks: "الكتب",
+        toNumbers: "القائمة ١–٥٠",
+        toTemplates: "القوالب",
+        themes: { auto: "🌓 تلقائي", light: "☀️ فاتح", dark: "🌙 داكن" },
+        inDev: "هذا القسم قيد التطوير في النسخة التجريبية.",
+        chooseBook: "اختر كتابًا:",
+        chooseHadithNumber: "اختر رقم الحديث (١–٥٠):",
         hadithLabel: "الحديث رقم",
-        statusNew: "لم يبدأ",
-        statusLearning: "أحفظه الآن",
-        statusMastered: "تم الحفظ",
-        imageTitle: "متن الحديث",
-        hideTextBtn: "إخفاء للتسميع",
-        showTextBtn: "إظهار النص",
-        blindHint: "وضع التسميع: اقرأ من حفظك أولاً ثم أظهر النص للتحقق.",
+        imageTitle: "صورة الحديث",
         bookTitle: "الكتاب (PDF)",
-        noImageYet: "لم تُضف صورة بعد",
-        noPdfYet: "لم يُضف ملف PDF بعد",
-        pdfLoading: "جارٍ التحميل...",
-        pdfError: "تعذر عرض ملف PDF.",
-        pdfOpenExternal: "فتح PDF",
-        recitationTitle: "قراءة المتن",
-        repsLabel: "التكرار:",
+        noImageYet: "لم تُضف صورة لهذا الحديث بعد",
+        noPdfYet: "لم يُضف ملف PDF لهذا الحديث بعد",
+        pdfLoading: "جارٍ تحميل ملف PDF...",
+        pdfError: "تعذر عرض ملف PDF داخل التطبيق (قد يمنع المصدر الوصول المباشر من المتصفح).",
+        pdfOpenExternal: "فتح PDF خارجيًا",
+        recitationTitle: "التلاوة / القراءة الصوتية",
         explanationTitle: "الشرح الصوتي",
-        noRecitation: "لم تُضف القراءة الصوتية بعد.",
-        noExplanation: "رابط الشرح غير مضاف.",
-        expError: "تعذر تحميل الصوت.",
-        loopBtn: "تكرار",
-        abTitle: "مقطع A–B",
-        setA: "نقطة A",
-        setB: "نقطة B",
-        abLoopBtn: "تكرار A–B",
-        clearAbBtn: "مسح",
-        abHint: "صيغة دقائق:ثوانٍ أو التحديد أثناء الاستماع.",
-        abInvalidRange: "يجب أن تكون B أكبر من A.",
-        noteTitle: "ملاحظة شخصية / معاني الكلمات",
-        notePlaceholder: "اكتب معاني الكلمات الغريبة أو الفوائد المستنبطة من الشرح...",
-        prevHadith: "السابق",
-        nextHadith: "التالي",
-        segSchedule: "جدول الصلوات",
-        segTracker: "المتابعة (١٤ يومًا)",
-        nowBadge: "الآن",
-        copyFromMonBtn: "نسخ من الإثنين",
-        clearDayBtn: "مسح اليوم",
-        slotPlaceholder: "إضافة مهمة...",
-        quickPresets: ["حفظ القرآن", "الأذكار", "درس", "مراجعة المتن", "رياضة"],
+        noRecitation: "لم تُضف التلاوة الصوتية لهذا الحديث بعد.",
+        noExplanation: "لم يُضف رابط الشرح الصوتي لهذا الحديث.",
+        expError: "تعذر تحميل الشرح الصوتي. تحقق من صلاحيات رابط Dropbox.",
+        playBtn: "▶ تشغيل",
+        pauseBtn: "⏸ إيقاف مؤقت",
+        stopBtn: "⏹ إيقاف",
+        rewindBack: "⏪ -١٥ث",
+        forwardNext: "+١٥ث ⏩",
+        loopBtn: "🔁 تكرار",
+        abTitle: "تكرار مقطع (أ — ب)",
+        setA: "تحديد أ",
+        setB: "تحديد ب",
+        abLoopBtn: "🔁 تكرار أ–ب",
+        clearAbBtn: "✕ مسح",
+        abHint: "أدخل الوقت بصيغة دقائق:ثوانٍ (مثال 01:20 إلى 02:45) أو حدده أثناء الاستماع.",
+        abInvalidRange: "يجب أن تكون النقطة ب أكبر من النقطة أ.",
+        prevHadith: "السابق →",
+        nextHadith: "← التالي",
+        chooseTemplate: "اختر نوع الجدول:",
+        tpl1Title: "المتابعة (٧ أيام)",
+        tpl1Sub: "تتبع الأعمال اليومية وترتيبها وحساب النقاط",
+        tpl2Title: "إيقاع الصلوات",
+        tpl2Sub: "إضافة عدة مهام في كل فترة بين الصلوات",
         trackerGoalCol: "الهدف / العمل",
-        trackerDragHint: "اسحب المقبض بجانب الهدف لتغيير الترتيب",
+        trackerDragHint: "اضغط مطولاً على رمز ☰ بجانب العمل واسحب للأعلى أو الأسفل لتغيير الترتيب.",
         trackerDaysLabels: ["جم", "سب", "أح", "إث", "ثل", "أر", "خم", "جم", "سب", "أح", "إث", "ثل", "أر", "خم"],
         trackerDoneCount: "المنجز",
         trackerPointsTotal: "النقاط",
-        trackerProgress: "الإنجاز",
-        trackerStepWeight: "وزن العلامة:",
+        trackerStepWeight: "العلامة =",
         trackerPointUnit: "نقطة",
-        trackerNewGoalPlaceholder: "إضافة هدف جديد...",
-        trackerAddBtn: "إضافة",
-        trackerResetBtn: "تصفير",
+        trackerNewGoalPlaceholder: "هدف جديد (مثلاً: الأذكار / الحديث)...",
+        trackerAddBtn: "+ إضافة",
+        trackerResetBtn: "تصفير العلامات",
         trackerDefaultGoals: [
           "القرآن: حفظ",
           "القرآن: تلاوة",
@@ -1611,19 +1294,13 @@ html_code = r'''<!DOCTYPE html>
           { id: "maghrib_isha", name: "المغرب ← العشاء" },
           { id: "after_isha", name: "بعد العشاء" }
         ],
-        featured: [
-          { id: "memorize", icon: SVG.brain, color: "#0d9488", title: "الحفظ والمراجعة", sub: "الأحاديث والتسميع" },
-          { id: "planner", icon: SVG.calendar, color: "#2563eb", title: "الجدول", sub: "الصلوات والمتابعة" }
-        ],
-        library: [
-          { id: "quran", icon: SVG.headphones, color: "#10b981", title: "القرآن الصوتي", sub: "تلاوات مختارة" },
-          { id: "adhkar", icon: SVG.adhkar, color: "#8b5cf6", title: "الأذكار", sub: "أذكار الصباح والمساء" },
-          { id: "transcripts", icon: SVG.book, color: "#f59e0b", title: "التفريغات", sub: "نصوص الدروس" },
-          { id: "radio", icon: SVG.radio, color: "#ec4899", title: "الإذاعة", sub: "بث مباشر ٢٤/٧" }
-        ],
-        external: [
-          { id: "notes", icon: SVG.notes, color: "#f97316", title: "الملاحظات", sub: "تدوين الفوائد", directUrl: NOTES_URL },
-          { id: "lessons", icon: SVG.folder, color: "#0ea5e9", title: "مكتبة الدروس", sub: "ملفات Dropbox", directUrl: DROPBOX_URL }
+        slotPlaceholder: "أضف مهمة في هذه الفترة...",
+        noTasksYet: "لا توجد مهام بعد",
+        clearDayBtn: "مسح اليوم",
+        dayProgressLabel: "إنجاز اليوم",
+        items: [
+          { id: "memorize", icon: "🧠", title: "الحفظ والمراجعة", sub: "بطاقات وأحاديث" },
+          { id: "planner", icon: "📅", title: "الجدول", sub: "المتابعة وإيقاع الصلوات" }
         ]
       }
     };
@@ -1635,15 +1312,13 @@ html_code = r'''<!DOCTYPE html>
     let currentLang = localStorage.getItem("palm_lang") || "ru";
     if (!i18n[currentLang]) currentLang = "ru";
     let currentTheme = localStorage.getItem("palm_theme") || "auto";
-
     let activeSectionId = null;
     let selectedBookId = null;
     let selectedHadithNumber = null;
-    let hadithFilter = "all"; // "all" | "learning" | "mastered"
-    let hideMatnForRecall = false;
 
-    let selectedPlannerTab = "weekly_prayers"; // Default to the improved Prayer Schedule!
-    let selectedWeekDayIdx = getTodayWeekIdx();
+    // Состояние раздела "План дня"
+    let selectedPlannerTemplate = null; // "tracker_14" | "weekly_prayers"
+    let selectedWeekDayIdx = 0;
 
     let isRecPlaying = false;
     let loopRec = false;
@@ -1672,6 +1347,47 @@ html_code = r'''<!DOCTYPE html>
 
     let ignoreNextPopstate = false;
 
+    // Хранилище для Шаблона 1 ("План дня" - 14 дней)
+    function loadTrackerData() {
+      try {
+        const raw = localStorage.getItem("palm_tracker_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.rows)) return parsed;
+        }
+      } catch (_) {}
+      const defaults = i18n[currentLang].trackerDefaultGoals.map((title, idx) => ({
+        id: "g_" + idx + "_" + Date.now(),
+        title,
+        days: Array(14).fill(false)
+      }));
+      return { pointWeight: 12.5, rows: defaults };
+    }
+
+    function saveTrackerData(data) {
+      try {
+        localStorage.setItem("palm_tracker_v1", JSON.stringify(data));
+      } catch (_) {}
+    }
+
+    // Хранилище для Шаблона 2 ("Расписание на неделю" - интервалы между намазами, список задач в каждом)
+    function loadWeeklyScheduleData() {
+      try {
+        const raw = localStorage.getItem("palm_weekly_schedule_v2");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+        }
+      } catch (_) {}
+      return {};
+    }
+
+    function saveWeeklyScheduleData(data) {
+      try {
+        localStorage.setItem("palm_weekly_schedule_v2", JSON.stringify(data));
+      } catch (_) {}
+    }
+
     function resetPdfState() {
       pdfDocInstance = null;
       pdfLoadedUrl = "";
@@ -1694,12 +1410,15 @@ html_code = r'''<!DOCTYPE html>
       if (zoomLabel) zoomLabel.textContent = `${Math.round(pdfScale * 100)}%`;
 
       if (!pdfDocInstance || !canvas) return;
+
       try {
         const page = await pdfDocInstance.getPage(pdfCurrentPage);
         const container = document.getElementById("pdfCanvasWrap");
         const baseWidth = container ? Math.max(240, container.clientWidth - 24) : 320;
-        const unscaled = page.getViewport({ scale: 1 });
-        const viewport = page.getViewport({ scale: (baseWidth / unscaled.width) * pdfScale });
+        const unscaledViewport = page.getViewport({ scale: 1 });
+        const fitScale = baseWidth / unscaledViewport.width;
+        const finalScale = fitScale * pdfScale;
+        const viewport = page.getViewport({ scale: finalScale });
 
         const ctx = canvas.getContext("2d");
         canvas.width = Math.floor(viewport.width);
@@ -1707,6 +1426,7 @@ html_code = r'''<!DOCTYPE html>
 
         if (statusBox) statusBox.style.display = "none";
         canvas.style.display = "block";
+
         await page.render({ canvasContext: ctx, viewport }).promise;
       } catch (_) {
         pdfHasError = true;
@@ -1747,7 +1467,11 @@ html_code = r'''<!DOCTYPE html>
       }
 
       try {
-        const doc = await window.pdfjsLib.getDocument({ url: streamPdfUrl, withCredentials: false }).promise;
+        const loadingTask = window.pdfjsLib.getDocument({
+          url: streamPdfUrl,
+          withCredentials: false
+        });
+        const doc = await loadingTask.promise;
         pdfDocInstance = doc;
         pdfLoadedUrl = streamPdfUrl;
         pdfTotalPages = doc.numPages || 1;
@@ -1765,7 +1489,8 @@ html_code = r'''<!DOCTYPE html>
 
     function getBookTitle(book) {
       if (!book) return "";
-      return typeof book.title === "string" ? book.title : (book.title[currentLang] || book.title.ru || "");
+      if (typeof book.title === "string") return book.title;
+      return book.title[currentLang] || book.title.ru || "";
     }
 
     function pushGuardHistory() {
@@ -1773,7 +1498,9 @@ html_code = r'''<!DOCTYPE html>
       ignoreNextPopstate = true;
       window.history.pushState({ palmGuard: Date.now() }, "");
       window.history.pushState({ palmGuard: Date.now() + 1 }, "");
-      setTimeout(() => { ignoreNextPopstate = false; }, 60);
+      setTimeout(() => {
+        ignoreNextPopstate = false;
+      }, 60);
     }
 
     function syncBackButtonAndGuard() {
@@ -1835,7 +1562,9 @@ html_code = r'''<!DOCTYPE html>
       if (pointASec !== null && pointBSec !== null && pointBSec > pointASec) {
         if (expAudio.currentTime >= pointBSec - 0.05) {
           expAudio.currentTime = pointASec;
-          if (expAudio.paused) expAudio.play().catch(() => {});
+          if (expAudio.paused) {
+            expAudio.play().catch(() => {});
+          }
         }
       }
     }
@@ -1843,7 +1572,9 @@ html_code = r'''<!DOCTYPE html>
     function ensureExpAudio(streamUrl) {
       if (!streamUrl) return null;
       if (!expAudio || expSourceUrl !== streamUrl) {
-        if (expAudio) expAudio.pause();
+        if (expAudio) {
+          expAudio.pause();
+        }
         expSourceUrl = streamUrl;
         expAudio = new Audio(streamUrl);
         expAudio.preload = "metadata";
@@ -1852,8 +1583,14 @@ html_code = r'''<!DOCTYPE html>
 
         expAudio.addEventListener("loadedmetadata", updateExpProgressUI);
         expAudio.addEventListener("timeupdate", handleExpTimeTick);
-        expAudio.addEventListener("play", () => { isExpPlaying = true; updateExpButtonsUI(); });
-        expAudio.addEventListener("pause", () => { isExpPlaying = false; updateExpButtonsUI(); });
+        expAudio.addEventListener("play", () => {
+          isExpPlaying = true;
+          updateExpButtonsUI();
+        });
+        expAudio.addEventListener("pause", () => {
+          isExpPlaying = false;
+          updateExpButtonsUI();
+        });
         expAudio.addEventListener("ended", () => {
           if (abLoopEnabled && pointASec !== null) {
             expAudio.currentTime = pointASec;
@@ -1888,10 +1625,10 @@ html_code = r'''<!DOCTYPE html>
       const abBtn = document.getElementById("abLoopToggleBtn");
       const noticeEl = document.getElementById("abNoticeText");
 
-      if (playBtn) playBtn.innerHTML = isExpPlaying ? SVG.pause : SVG.play;
-      if (loopBtn) loopBtn.classList.toggle("active", loopExp);
+      if (playBtn) playBtn.textContent = isExpPlaying ? dict.pauseBtn : dict.playBtn;
+      if (loopBtn) loopBtn.classList.toggle("active-toggle", loopExp);
       if (speedBtn) speedBtn.textContent = `${speedOptions[expSpeedIdx]}x`;
-      if (abBtn) abBtn.classList.toggle("active", abLoopEnabled);
+      if (abBtn) abBtn.classList.toggle("active-toggle", abLoopEnabled);
       if (noticeEl) noticeEl.textContent = abNotice || dict.abHint;
     }
 
@@ -1912,21 +1649,24 @@ html_code = r'''<!DOCTYPE html>
     }
 
     function toggleExpPlayPause(streamUrl) {
-      haptic("light");
       const player = ensureExpAudio(streamUrl);
       if (!player) return;
       expError = false;
       if (player.paused) {
         stopRecAudio();
         const recBtn = document.getElementById("recPlayBtn");
-        if (recBtn) recBtn.innerHTML = SVG.play;
+        if (recBtn) recBtn.textContent = i18n[currentLang].playBtn;
 
         if (abLoopEnabled && pointASec !== null && pointBSec !== null && pointBSec > pointASec) {
           if (player.currentTime < pointASec || player.currentTime >= pointBSec) {
             player.currentTime = pointASec;
           }
         }
-        player.play().catch(() => { expError = true; renderHadithDetail(); });
+
+        player.play().catch(() => {
+          expError = true;
+          renderHadithDetail();
+        });
       } else {
         player.pause();
       }
@@ -1934,16 +1674,15 @@ html_code = r'''<!DOCTYPE html>
     }
 
     function seekExpBy(seconds, streamUrl) {
-      haptic("selection");
       const player = ensureExpAudio(streamUrl);
       if (!player) return;
       const dur = isFinite(player.duration) && player.duration > 0 ? player.duration : Infinity;
-      player.currentTime = Math.max(0, Math.min(dur, (player.currentTime || 0) + seconds));
+      const nextTime = Math.max(0, Math.min(dur, (player.currentTime || 0) + seconds));
+      player.currentTime = nextTime;
       updateExpProgressUI();
     }
 
     function toggleRecAudio(url) {
-      haptic("light");
       if (isRecPlaying) {
         stopRecAudio();
         renderHadithDetail();
@@ -1956,54 +1695,53 @@ html_code = r'''<!DOCTYPE html>
         renderHadithDetail();
         return;
       }
+
       isRecPlaying = true;
       recAudio = new Audio(url);
       recAudio.onended = () => {
-        // Increment repetition counter on each completed recitation!
-        if (selectedBookId && selectedHadithNumber !== null) {
-          const curProg = getHadithProgress(selectedBookId, selectedHadithNumber);
-          const nextReps = (curProg.reps || 0) + 1;
-          const nextStatus = curProg.status === "new" ? "learning" : curProg.status;
-          updateHadithProgress(selectedBookId, selectedHadithNumber, { reps: nextReps, status: nextStatus });
-        }
-
         if (loopRec && isRecPlaying) {
-          renderHadithDetail();
-          setTimeout(() => { if (loopRec && isRecPlaying) toggleRecAudio(url); }, 450);
+          setTimeout(() => {
+            if (loopRec && isRecPlaying) toggleRecAudio(url);
+          }, 400);
         } else {
           isRecPlaying = false;
           renderHadithDetail();
         }
       };
-      recAudio.onerror = () => { isRecPlaying = false; recError = true; renderHadithDetail(); };
-      recAudio.play().catch(() => { isRecPlaying = false; recError = true; renderHadithDetail(); });
+      recAudio.onerror = () => {
+        isRecPlaying = false;
+        recError = true;
+        renderHadithDetail();
+      };
+      recAudio.play().catch(() => {
+        isRecPlaying = false;
+        recError = true;
+        renderHadithDetail();
+      });
       renderHadithDetail();
     }
 
     function goHomeScreen() {
-      haptic("light");
       stopAllAudio();
       resetAbPoints();
       resetPdfState();
       activeSectionId = null;
       selectedBookId = null;
       selectedHadithNumber = null;
-      hideMatnForRecall = false;
+      selectedPlannerTemplate = null;
       document.getElementById("detailView").classList.remove("active");
       document.getElementById("homeView").classList.add("active");
       document.getElementById("detailContent").innerHTML = "";
-      renderHome();
+      syncBackButtonAndGuard();
     }
 
     function stepBack() {
       if (!activeSectionId) return false;
-      haptic("light");
       if (activeSectionId === "memorize") {
         if (selectedHadithNumber !== null) {
           stopAllAudio();
           resetAbPoints();
           resetPdfState();
-          hideMatnForRecall = false;
           renderHadithNumbers();
           return true;
         }
@@ -2012,31 +1750,43 @@ html_code = r'''<!DOCTYPE html>
           return true;
         }
       }
+      if (activeSectionId === "planner") {
+        if (selectedPlannerTemplate !== null) {
+          renderPlannerChoice();
+          return true;
+        }
+      }
       goHomeScreen();
       return true;
     }
 
     if (tg && tg.BackButton && typeof tg.BackButton.onClick === "function") {
-      tg.BackButton.onClick(() => { if (stepBack()) pushGuardHistory(); });
+      tg.BackButton.onClick(() => {
+        if (stepBack()) pushGuardHistory();
+      });
     }
 
     window.addEventListener("popstate", () => {
       if (ignoreNextPopstate) return;
-      if (activeSectionId && stepBack()) pushGuardHistory();
+      if (activeSectionId && stepBack()) {
+        pushGuardHistory();
+      }
     });
 
     function applyTheme() {
       const btn = document.getElementById("themeBtn");
-      if (currentTheme === "light") btn.innerHTML = SVG.sun;
-      else if (currentTheme === "dark") btn.innerHTML = SVG.moon;
-      else btn.innerHTML = SVG.autoTheme;
+      btn.textContent = i18n[currentLang].themes[currentTheme];
 
       let resolved = currentTheme;
       if (currentTheme === "auto") {
-        if (tg && tg.colorScheme) resolved = tg.colorScheme;
-        else resolved = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        if (tg && tg.colorScheme) {
+          resolved = tg.colorScheme;
+        } else {
+          resolved = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
       }
       document.documentElement.setAttribute("data-theme", resolved);
+      document.body.setAttribute("data-theme", resolved);
     }
 
     function renderHome() {
@@ -2044,391 +1794,186 @@ html_code = r'''<!DOCTYPE html>
       document.documentElement.dir = dict.dir;
       document.documentElement.lang = currentLang;
       document.getElementById("langBtn").textContent = currentLang.toUpperCase();
-      document.getElementById("backBtn").innerHTML = `${SVG.chevronLeft}<span>${dict.back}</span>`;
+      document.getElementById("backBtn").textContent = dict.back;
+      document.getElementById("logoHomeBtn").title = dict.homeTitle;
+      document.getElementById("logoHomeBtn").setAttribute("aria-label", dict.homeTitle);
       applyTheme();
       syncBackButtonAndGuard();
 
-      // Calculate live badges for Featured cards
-      const memStats = getBookStats("forty_hadith", 50);
-      const todayKey = "day_" + getTodayWeekIdx();
-      const weekStore = loadWeeklyScheduleData();
-      const todayObj = weekStore[todayKey] || {};
-      let todayTotal = 0, todayDone = 0;
-      dict.prayerIntervals.forEach((iv) => {
-        (todayObj[iv.id] || []).forEach((t) => { todayTotal++; if (t.done) todayDone++; });
-      });
+      const grid = document.getElementById("menuGrid");
+      grid.innerHTML = "";
 
-      const home = document.getElementById("homeView");
-      home.innerHTML = `
-        <div class="section-caption">${dict.secMain}</div>
-        <div class="featured-grid" id="featuredGrid"></div>
-
-        <div class="section-caption">${dict.secLibrary}</div>
-        <div class="tg-group" id="libraryGroup"></div>
-
-        <div class="section-caption">${dict.secCloud}</div>
-        <div class="tg-group" id="externalGroup"></div>
-      `;
-
-      const featuredGrid = document.getElementById("featuredGrid");
-      dict.featured.forEach((item) => {
-        const badgeText = item.id === "memorize"
-          ? `${memStats.mastered}/50`
-          : `${todayDone}/${todayTotal}`;
-
+      dict.items.forEach((item) => {
         const card = document.createElement("button");
-        card.className = "hero-card";
+        card.className = "card" + (item.full ? " full-width" : "");
         card.innerHTML = `
-          <div class="hero-top-row">
-            <div class="hero-badge-icon" style="background:${item.color};">${item.icon}</div>
-            <span class="hero-stat-pill">${badgeText}</span>
-          </div>
+          <div class="card-icon">${item.icon}</div>
           <div>
-            <div class="hero-title">${item.title}</div>
-            <div class="hero-sub">${item.sub}</div>
+            <div class="card-title">${item.title}</div>
+            <div class="card-sub">${item.sub}</div>
           </div>
         `;
-        card.onclick = () => { haptic("light"); openSection(item); };
-        featuredGrid.appendChild(card);
+        card.onclick = () => {
+          if (item.directUrl) {
+            openExternalLink(item.directUrl);
+          } else {
+            openSection(item);
+          }
+        };
+        grid.appendChild(card);
       });
-
-      const buildGroup = (containerId, list, isExternal) => {
-        const group = document.getElementById(containerId);
-        list.forEach((item) => {
-          const row = document.createElement("button");
-          row.className = "tg-row";
-          row.innerHTML = `
-            <span class="tg-row-icon" style="background:${item.color};">${item.icon}</span>
-            <div class="tg-row-body">
-              <div class="tg-row-title">${item.title}</div>
-              <div class="tg-row-sub">${item.sub}</div>
-            </div>
-            <span class="tg-row-trailing">${isExternal ? SVG.external : SVG.chevron}</span>
-          `;
-          row.onclick = () => {
-            if (item.directUrl) openExternalLink(item.directUrl);
-            else { haptic("light"); openSection(item); }
-          };
-          group.appendChild(row);
-        });
-      };
-
-      buildGroup("libraryGroup", dict.library, false);
-      buildGroup("externalGroup", dict.external, true);
     }
 
-    // ==================== PERFECTED SCHEDULE SECTION ====================
-    function renderPlannerView() {
+    // ==================== РАЗДЕЛ "ПЛАН ДНЯ" ====================
+    function renderPlannerChoice() {
+      selectedPlannerTemplate = null;
       syncBackButtonAndGuard();
       const dict = i18n[currentLang];
       const box = document.getElementById("detailContent");
 
       box.innerHTML = `
-        <div class="segmented">
-          <button class="seg-btn ${selectedPlannerTab === "weekly_prayers" ? "active" : ""}" id="segScheduleBtn">${dict.segSchedule}</button>
-          <button class="seg-btn ${selectedPlannerTab === "tracker_14" ? "active" : ""}" id="segTrackerBtn">${dict.segTracker}</button>
-        </div>
-        <div id="plannerInner"></div>
-      `;
-
-      document.getElementById("segScheduleBtn").onclick = () => {
-        haptic("selection");
-        selectedPlannerTab = "weekly_prayers";
-        renderPlannerView();
-      };
-
-      document.getElementById("segTrackerBtn").onclick = () => {
-        haptic("selection");
-        selectedPlannerTab = "tracker_14";
-        renderPlannerView();
-      };
-
-      if (selectedPlannerTab === "weekly_prayers") renderWeeklyPrayersInner();
-      else renderTracker14Inner();
-    }
-
-    function renderWeeklyPrayersInner() {
-      const dict = i18n[currentLang];
-      const container = document.getElementById("plannerInner");
-      const allData = loadWeeklyScheduleData();
-      const dayKey = "day_" + selectedWeekDayIdx;
-      const dayData = allData[dayKey] || {};
-      const isTodaySelected = selectedWeekDayIdx === getTodayWeekIdx();
-      const nowIntervalId = isTodaySelected ? getCurrentIntervalId() : null;
-
-      let totalTasks = 0;
-      let doneTasks = 0;
-      dict.prayerIntervals.forEach((interval) => {
-        const tasks = Array.isArray(dayData[interval.id]) ? dayData[interval.id] : [];
-        tasks.forEach((t) => {
-          totalTasks += 1;
-          if (t && t.done) doneTasks += 1;
-        });
-      });
-
-      const dayPct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
-
-      const dayPillsHtml = dict.weekDaysShort.map((lbl, idx) => {
-        const dObj = allData["day_" + idx] || {};
-        const hasAny = dict.prayerIntervals.some((iv) => Array.isArray(dObj[iv.id]) && dObj[iv.id].length > 0);
-        return `
-          <button class="day-pill ${idx === selectedWeekDayIdx ? "active" : ""} ${hasAny ? "has-tasks" : ""}" data-day-idx="${idx}">
-            <span>${lbl}</span>
-            <span class="day-pill-dot"></span>
+        <p class="muted-text" style="margin-bottom: 12px;">${dict.chooseTemplate}</p>
+        <div class="stack-list">
+          <button class="list-item-btn" id="openTpl1Btn">
+            <div>
+              <div class="card-title">📊 ${dict.tpl1Title}</div>
+              <div class="card-sub">${dict.tpl1Sub}</div>
+            </div>
+            <span class="badge">7 дн.</span>
           </button>
-        `;
-      }).join("");
 
-      const blocksHtml = dict.prayerIntervals.map((interval) => {
-        const tasks = Array.isArray(dayData[interval.id]) ? dayData[interval.id] : [];
-        const isNow = interval.id === nowIntervalId;
-
-        const listHtml = tasks.map((task, tIdx) => `
-          <div class="task-line">
-            <button class="check-circle ${task.done ? "checked" : ""}" data-toggle-int="${interval.id}" data-toggle-idx="${tIdx}">
-              ${SVG.check}
-            </button>
-            <span class="task-line-text ${task.done ? "done" : ""}">${escapeHtml(task.text)}</span>
-            <button class="icon-del-btn" data-del-int="${interval.id}" data-del-idx="${tIdx}">${SVG.close}</button>
-          </div>
-        `).join("");
-
-        const presetsHtml = dict.quickPresets.map((preset) => `
-          <button class="preset-chip" data-preset-int="${interval.id}" data-preset-text="${escapeHtml(preset)}">+ ${escapeHtml(preset)}</button>
-        `).join("");
-
-        return `
-          <div class="interval-card ${isNow ? "is-now" : ""}">
-            <div class="block-label">
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span>${interval.name}</span>
-                ${isNow ? `<span class="now-badge">${dict.nowBadge}</span>` : ""}
-              </div>
-              <span>${tasks.filter((t) => t.done).length}/${tasks.length}</span>
+          <button class="list-item-btn" id="openTpl2Btn">
+            <div>
+              <div class="card-title">🕌 ${dict.tpl2Title}</div>
+              <div class="card-sub">${dict.tpl2Sub}</div>
             </div>
-
-            ${listHtml ? `<div style="margin-bottom:8px;">${listHtml}</div>` : ""}
-
-            <div class="preset-chips-row">${presetsHtml}</div>
-
-            <div class="clean-input-row">
-              <input type="text" class="clean-text-input" id="input_${interval.id}" data-add-input="${interval.id}" placeholder="${dict.slotPlaceholder}" />
-              <button class="accent-action-btn" style="width:35px; padding:0;" data-add-btn="${interval.id}">+</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      container.innerHTML = `
-        <div class="days-pill-bar">${dayPillsHtml}</div>
-
-        <div class="surface-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:13px; gap:6px; flex-wrap:wrap;">
-            <span><strong>${dict.weekDaysFull[selectedWeekDayIdx]}</strong> · <span class="muted">${doneTasks}/${totalTasks} (${dayPct}%)</span></span>
-            <div style="display:flex; align-items:center; gap:5px;">
-              ${selectedWeekDayIdx !== 0 ? `<button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="copyFromMonBtn">${SVG.copy}<span>${dict.copyFromMonBtn}</span></button>` : ""}
-              <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="clearCurrentDayBtn">${dict.clearDayBtn}</button>
-            </div>
-          </div>
-          <div class="slim-progress">
-            <div class="slim-progress-bar" style="width:${dayPct}%;"></div>
-          </div>
+            <span class="badge">7 дн.</span>
+          </button>
         </div>
-
-        ${blocksHtml}
       `;
 
-      container.querySelectorAll("[data-day-idx]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("selection");
-          selectedWeekDayIdx = Number(btn.getAttribute("data-day-idx"));
-          renderWeeklyPrayersInner();
-        };
-      });
-
-      const addTask = (intervalId, explicitText) => {
-        const inp = document.getElementById("input_" + intervalId);
-        const text = explicitText !== undefined ? explicitText : (inp ? inp.value.trim() : "");
-        if (!text) return;
-        haptic("light");
-        const store = loadWeeklyScheduleData();
-        if (!store[dayKey]) store[dayKey] = {};
-        if (!Array.isArray(store[dayKey][intervalId])) store[dayKey][intervalId] = [];
-        store[dayKey][intervalId].push({ id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), text, done: false });
-        saveWeeklyScheduleData(store);
-        renderWeeklyPrayersInner();
+      document.getElementById("openTpl1Btn").onclick = () => {
+        selectedPlannerTemplate = "tracker_14";
+        pushGuardHistory();
+        renderTracker14Template();
       };
 
-      container.querySelectorAll("[data-preset-int]").forEach((chip) => {
-        chip.onclick = () => {
-          addTask(chip.getAttribute("data-preset-int"), chip.getAttribute("data-preset-text"));
-        };
-      });
-
-      container.querySelectorAll("[data-add-btn]").forEach((btn) => {
-        btn.onclick = () => addTask(btn.getAttribute("data-add-btn"));
-      });
-
-      container.querySelectorAll("[data-add-input]").forEach((inp) => {
-        inp.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") { e.preventDefault(); addTask(inp.getAttribute("data-add-input")); }
-        });
-      });
-
-      container.querySelectorAll("[data-toggle-int]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("selection");
-          const intervalId = btn.getAttribute("data-toggle-int");
-          const idx = Number(btn.getAttribute("data-toggle-idx"));
-          const store = loadWeeklyScheduleData();
-          if (store[dayKey] && store[dayKey][intervalId] && store[dayKey][intervalId][idx]) {
-            store[dayKey][intervalId][idx].done = !store[dayKey][intervalId][idx].done;
-            saveWeeklyScheduleData(store);
-            renderWeeklyPrayersInner();
-          }
-        };
-      });
-
-      container.querySelectorAll("[data-del-int]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("light");
-          const intervalId = btn.getAttribute("data-del-int");
-          const idx = Number(btn.getAttribute("data-del-idx"));
-          const store = loadWeeklyScheduleData();
-          if (store[dayKey] && store[dayKey][intervalId]) {
-            store[dayKey][intervalId].splice(idx, 1);
-            saveWeeklyScheduleData(store);
-            renderWeeklyPrayersInner();
-          }
-        };
-      });
-
-      const copyMonBtn = document.getElementById("copyFromMonBtn");
-      if (copyMonBtn) {
-        copyMonBtn.onclick = () => {
-          haptic("light");
-          const store = loadWeeklyScheduleData();
-          const mon = store["day_0"] || {};
-          const cloned = {};
-          Object.keys(mon).forEach((ivId) => {
-            cloned[ivId] = (mon[ivId] || []).map((t, idx) => ({
-              id: "cp_" + Date.now() + "_" + idx,
-              text: t.text,
-              done: false
-            }));
-          });
-          store[dayKey] = cloned;
-          saveWeeklyScheduleData(store);
-          renderWeeklyPrayersInner();
-        };
-      }
-
-      document.getElementById("clearCurrentDayBtn").onclick = () => {
-        haptic("light");
-        const store = loadWeeklyScheduleData();
-        delete store[dayKey];
-        saveWeeklyScheduleData(store);
-        renderWeeklyPrayersInner();
+      document.getElementById("openTpl2Btn").onclick = () => {
+        selectedPlannerTemplate = "weekly_prayers";
+        pushGuardHistory();
+        renderWeeklyPrayersTemplate();
       };
     }
 
-    function renderTracker14Inner() {
+    function renderTracker14Template() {
+      syncBackButtonAndGuard();
       const dict = i18n[currentLang];
-      const container = document.getElementById("plannerInner");
+      const box = document.getElementById("detailContent");
       const data = loadTrackerData();
       const weight = Number(data.pointWeight) || 12.5;
 
       let totalChecks = 0;
       const maxChecks = data.rows.length * 14;
-      data.rows.forEach((r) => r.days.forEach((d) => { if (d) totalChecks += 1; }));
+      data.rows.forEach((r) => {
+        r.days.forEach((d) => {
+          if (d) totalChecks += 1;
+        });
+      });
+
       const totalPoints = Number((totalChecks * weight).toFixed(1));
       const pct = maxChecks > 0 ? Math.round((totalChecks / maxChecks) * 100) : 0;
 
-      const daysHead = dict.trackerDaysLabels
-        .map((lbl, idx) => `<th>${lbl}<div style="font-weight:400; font-size:10px;">${idx + 1}</div></th>`)
-        .join("");
+      let tableHeadDays = dict.trackerDaysLabels.map((lbl, idx) => `<th>${lbl}<br><span style="font-weight:400; opacity:0.7;">${idx + 1}</span></th>`).join("");
 
-      const rowsHtml = data.rows.map((row, rIdx) => {
+      let tableRowsHtml = data.rows.map((row, rIdx) => {
         const rowCount = row.days.filter(Boolean).length;
-        const cells = row.days.map((checked, dIdx) => `
+        const cellsHtml = row.days.map((checked, dIdx) => `
           <td>
-            <button class="check-circle ${checked ? "checked" : ""}" data-r="${rIdx}" data-d="${dIdx}">
-              ${SVG.check}
-            </button>
+            <button class="day-check-btn ${checked ? "checked" : ""}" data-r="${rIdx}" data-d="${dIdx}">✓</button>
           </td>
         `).join("");
 
         return `
           <tr data-tracker-row="${rIdx}">
             <td>
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                <div style="display:flex; align-items:center; gap:6px; min-width:0;">
-                  <span class="grip-btn" data-drag-r="${rIdx}">${SVG.grip}</span>
-                  <span style="font-weight:500; word-break:break-word;">${escapeHtml(row.title)}</span>
+              <div class="tracker-goal-row">
+                <div class="tracker-goal-left">
+                  <span class="drag-handle-btn" data-drag-r="${rIdx}" title="Перетащить">☰</span>
+                  <span class="tracker-goal-title">${escapeHtml(row.title)}</span>
                 </div>
-                <button class="icon-del-btn" data-del-r="${rIdx}">${SVG.close}</button>
+                <button class="del-row-btn" data-del-r="${rIdx}" title="Удалить">✕</button>
               </div>
             </td>
-            ${cells}
-            <td style="font-weight:600; color:var(--accent);">${rowCount}/14</td>
+            ${cellsHtml}
+            <td style="font-weight:700; color:var(--accent);">${rowCount}/14</td>
           </tr>
         `;
       }).join("");
 
-      container.innerHTML = `
-        <div class="surface-card">
-          <div class="kpi-strip">
-            <div class="kpi-item">
-              <div class="kpi-num">${totalChecks}/${maxChecks}</div>
-              <div class="kpi-lbl">${dict.trackerDoneCount}</div>
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+          <button class="secondary-btn" id="backToTplBtn">← ${dict.toTemplates}</button>
+          <span class="badge">${dict.tpl1Title.split("(")[0].trim()}</span>
+        </div>
+
+        <div class="planner-summary-card">
+          <div class="planner-stats-row">
+            <div class="stat-pill">
+              <div class="stat-pill-val">${totalChecks} / ${maxChecks}</div>
+              <div class="stat-pill-lbl muted-text">${dict.trackerDoneCount}</div>
             </div>
-            <div class="kpi-item">
-              <div class="kpi-num">${totalPoints}</div>
-              <div class="kpi-lbl">${dict.trackerPointsTotal}</div>
+            <div class="stat-pill">
+              <div class="stat-pill-val">${totalPoints}</div>
+              <div class="stat-pill-lbl muted-text">${dict.trackerPointsTotal}</div>
             </div>
-            <div class="kpi-item">
-              <div class="kpi-num">${pct}%</div>
-              <div class="kpi-lbl">${dict.trackerProgress}</div>
+            <div class="stat-pill">
+              <div class="stat-pill-val">${pct}%</div>
+              <div class="stat-pill-lbl muted-text">Прогресс</div>
             </div>
           </div>
 
-          <div class="slim-progress">
-            <div class="slim-progress-bar" style="width:${pct}%;"></div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width:${pct}%;"></div>
           </div>
 
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; font-size:12px;">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <span class="muted">${dict.trackerStepWeight}</span>
-              <input type="number" step="0.5" id="pointWeightInput" class="compact-input" style="background:var(--fill-quaternary);" value="${weight}" />
-              <span class="muted">${dict.trackerPointUnit}</span>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:6px; font-size:12px;">
+              <span class="muted-text">${dict.trackerStepWeight}</span>
+              <input type="number" step="0.5" id="pointWeightInput" class="ab-input" style="width:62px;" value="${weight}" />
+              <span class="muted-text">${dict.trackerPointUnit}</span>
             </div>
-            <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="resetTrackerChecksBtn">${dict.trackerResetBtn}</button>
+            <button class="secondary-btn" id="resetTrackerChecksBtn">${dict.trackerResetBtn}</button>
           </div>
         </div>
 
-        <p class="muted" style="font-size:12px; padding:0 4px 8px;">${dict.trackerDragHint}</p>
+        <p class="muted-text" style="font-size:11px; margin-bottom:8px;">${dict.trackerDragHint}</p>
 
-        <div class="table-container">
-          <table class="tg-table">
+        <div class="tracker-scroll-wrap">
+          <table class="tracker-table">
             <thead>
               <tr>
                 <th>${dict.trackerGoalCol}</th>
-                ${daysHead}
+                ${tableHeadDays}
                 <th>Σ</th>
               </tr>
             </thead>
-            <tbody id="trackerTableBody">${rowsHtml}</tbody>
+            <tbody id="trackerTableBody">
+              ${tableRowsHtml}
+            </tbody>
           </table>
         </div>
 
-        <div class="surface-card" style="padding:10px;">
-          <div class="clean-input-row">
-            <input type="text" id="newGoalInput" class="clean-text-input" placeholder="${dict.trackerNewGoalPlaceholder}" />
-            <button class="accent-action-btn" id="addGoalBtn">${dict.trackerAddBtn}</button>
+        <div class="section-box" style="padding:14px;">
+          <div class="add-goal-row" style="margin-top:0;">
+            <input type="text" id="newGoalInput" class="planner-input" placeholder="${dict.trackerNewGoalPlaceholder}" />
+            <button class="primary-btn" id="addGoalBtn" style="flex:0 0 auto; min-width:auto; padding:9px 14px;">${dict.trackerAddBtn}</button>
           </div>
         </div>
       `;
 
+      document.getElementById("backToTplBtn").onclick = renderPlannerChoice;
+
+      // Перетаскивание строк зажатием за ручку ☰ (Pointer Events: работает и на телефоне, и мышкой)
       const tbody = document.getElementById("trackerTableBody");
       if (tbody) {
         let draggingIdx = null;
@@ -2436,10 +1981,11 @@ html_code = r'''<!DOCTYPE html>
 
         const finishDrag = () => {
           if (draggingIdx === null) return;
-          tbody.querySelectorAll("tr[data-tracker-row]").forEach((tr) => tr.classList.remove("row-dragging"));
+          const allTrs = Array.from(tbody.querySelectorAll("tr[data-tracker-row]"));
+          allTrs.forEach((tr) => tr.classList.remove("tracker-row-dragging"));
           draggingIdx = null;
           activeHandle = null;
-          renderTracker14Inner();
+          renderTracker14Template();
         };
 
         tbody.querySelectorAll("[data-drag-r]").forEach((handle) => {
@@ -2447,12 +1993,13 @@ html_code = r'''<!DOCTYPE html>
             e.preventDefault();
             const tr = handle.closest("tr[data-tracker-row]");
             if (!tr) return;
-            haptic("medium");
             draggingIdx = Number(tr.getAttribute("data-tracker-row"));
             activeHandle = handle;
-            tr.classList.add("row-dragging");
+            tr.classList.add("tracker-row-dragging");
             if (typeof handle.setPointerCapture === "function") {
-              try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+              try {
+                handle.setPointerCapture(e.pointerId);
+              } catch (_) {}
             }
           });
 
@@ -2469,18 +2016,19 @@ html_code = r'''<!DOCTYPE html>
               const rect = allTrs[i].getBoundingClientRect();
               const midY = rect.top + rect.height / 2;
               if ((i < draggingIdx && clientY < midY) || (i > draggingIdx && clientY > midY)) {
-                haptic("selection");
                 const currentData = loadTrackerData();
                 const [moved] = currentData.rows.splice(draggingIdx, 1);
                 currentData.rows.splice(i, 0, moved);
                 saveTrackerData(currentData);
 
-                if (i < draggingIdx) tbody.insertBefore(currentTr, allTrs[i]);
-                else tbody.insertBefore(currentTr, allTrs[i].nextSibling);
+                if (i < draggingIdx) {
+                  tbody.insertBefore(currentTr, allTrs[i]);
+                } else {
+                  tbody.insertBefore(currentTr, allTrs[i].nextSibling);
+                }
 
-                Array.from(tbody.querySelectorAll("tr[data-tracker-row]")).forEach((rowEl, idx) => {
-                  rowEl.setAttribute("data-tracker-row", String(idx));
-                });
+                const updatedTrs = Array.from(tbody.querySelectorAll("tr[data-tracker-row]"));
+                updatedTrs.forEach((rowEl, idx) => rowEl.setAttribute("data-tracker-row", String(idx)));
                 draggingIdx = i;
                 break;
               }
@@ -2492,28 +2040,26 @@ html_code = r'''<!DOCTYPE html>
         });
       }
 
-      container.querySelectorAll(".check-circle").forEach((btn) => {
+      box.querySelectorAll(".day-check-btn").forEach((btn) => {
         btn.onclick = () => {
-          haptic("selection");
           const r = Number(btn.getAttribute("data-r"));
           const d = Number(btn.getAttribute("data-d"));
           const current = loadTrackerData();
           if (current.rows[r]) {
             current.rows[r].days[d] = !current.rows[r].days[d];
             saveTrackerData(current);
-            renderTracker14Inner();
+            renderTracker14Template();
           }
         };
       });
 
-      container.querySelectorAll("[data-del-r]").forEach((btn) => {
+      box.querySelectorAll("[data-del-r]").forEach((btn) => {
         btn.onclick = () => {
-          haptic("light");
           const r = Number(btn.getAttribute("data-del-r"));
           const current = loadTrackerData();
           current.rows.splice(r, 1);
           saveTrackerData(current);
-          renderTracker14Inner();
+          renderTracker14Template();
         };
       });
 
@@ -2521,11 +2067,14 @@ html_code = r'''<!DOCTYPE html>
         const inp = document.getElementById("newGoalInput");
         const val = inp ? inp.value.trim() : "";
         if (!val) return;
-        haptic("light");
         const current = loadTrackerData();
-        current.rows.push({ id: "g_" + Date.now(), title: val, days: Array(14).fill(false) });
+        current.rows.push({
+          id: "g_" + Date.now(),
+          title: val,
+          days: Array(14).fill(false)
+        });
         saveTrackerData(current);
-        renderTracker14Inner();
+        renderTracker14Template();
       };
 
       document.getElementById("pointWeightInput").addEventListener("change", (e) => {
@@ -2533,56 +2082,220 @@ html_code = r'''<!DOCTYPE html>
         const current = loadTrackerData();
         current.pointWeight = isFinite(val) && val >= 0 ? val : 12.5;
         saveTrackerData(current);
-        renderTracker14Inner();
+        renderTracker14Template();
       });
 
       document.getElementById("resetTrackerChecksBtn").onclick = () => {
-        haptic("light");
         const current = loadTrackerData();
-        current.rows.forEach((r) => { r.days = Array(14).fill(false); });
+        current.rows.forEach((r) => {
+          r.days = Array(14).fill(false);
+        });
         saveTrackerData(current);
-        renderTracker14Inner();
+        renderTracker14Template();
       };
     }
 
-    // ==================== PERFECTED MEMORIZATION SECTION ====================
+    function renderWeeklyPrayersTemplate() {
+      syncBackButtonAndGuard();
+      const dict = i18n[currentLang];
+      const box = document.getElementById("detailContent");
+      const allData = loadWeeklyScheduleData();
+      const dayKey = "day_" + selectedWeekDayIdx;
+      const dayData = allData[dayKey] || {};
+
+      let totalTasks = 0;
+      let doneTasks = 0;
+      dict.prayerIntervals.forEach((interval) => {
+        const tasks = Array.isArray(dayData[interval.id]) ? dayData[interval.id] : [];
+        tasks.forEach((t) => {
+          totalTasks += 1;
+          if (t && t.done) doneTasks += 1;
+        });
+      });
+
+      const dayPct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      const daysTabsHtml = dict.weekDaysShort.map((dLabel, idx) => `
+        <button class="day-tab-btn ${idx === selectedWeekDayIdx ? "active" : ""}" data-day-idx="${idx}">
+          ${dLabel}
+        </button>
+      `).join("");
+
+      const blocksHtml = dict.prayerIntervals.map((interval) => {
+        const tasks = Array.isArray(dayData[interval.id]) ? dayData[interval.id] : [];
+
+        const tasksListHtml = tasks.length > 0
+          ? `<div class="slot-tasks-list">
+              ${tasks.map((task, tIdx) => `
+                <div class="slot-task-item">
+                  <button
+                    class="slot-done-btn ${task.done ? "checked" : ""}"
+                    data-toggle-int="${interval.id}"
+                    data-toggle-idx="${tIdx}"
+                  >✓</button>
+                  <span class="slot-task-text ${task.done ? "done" : ""}">${escapeHtml(task.text)}</span>
+                  <button
+                    class="del-row-btn"
+                    data-del-int="${interval.id}"
+                    data-del-idx="${tIdx}"
+                    title="Удалить"
+                  >✕</button>
+                </div>
+              `).join("")}
+            </div>`
+          : `<p class="muted-text" style="font-size:12px; margin-bottom:8px;">${dict.noTasksYet}</p>`;
+
+        return `
+          <div class="prayer-slot-card">
+            <div class="prayer-slot-header">
+              <span class="prayer-slot-name">🕌 ${interval.name}</span>
+              <span class="badge">${tasks.filter((t) => t.done).length}/${tasks.length}</span>
+            </div>
+
+            ${tasksListHtml}
+
+            <div class="slot-add-row">
+              <input
+                type="text"
+                class="planner-cell-input"
+                id="input_${interval.id}"
+                data-add-input="${interval.id}"
+                placeholder="${dict.slotPlaceholder}"
+              />
+              <button
+                class="slot-add-btn"
+                data-add-btn="${interval.id}"
+                title="Добавить"
+              >+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+          <button class="secondary-btn" id="backToTplFromWeekBtn">← ${dict.toTemplates}</button>
+          <span class="badge">${dict.weekDaysFull[selectedWeekDayIdx]}</span>
+        </div>
+
+        <div class="days-tabs-row">
+          ${daysTabsHtml}
+        </div>
+
+        <div class="planner-summary-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px;">
+            <span class="muted-text">${dict.dayProgressLabel}: <strong>${doneTasks} / ${totalTasks}</strong> (${dayPct}%)</span>
+            <button class="secondary-btn" id="clearCurrentDayBtn">${dict.clearDayBtn}</button>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width:${dayPct}%;"></div>
+          </div>
+        </div>
+
+        ${blocksHtml}
+      `;
+
+      document.getElementById("backToTplFromWeekBtn").onclick = renderPlannerChoice;
+
+      box.querySelectorAll("[data-day-idx]").forEach((btn) => {
+        btn.onclick = () => {
+          selectedWeekDayIdx = Number(btn.getAttribute("data-day-idx"));
+          renderWeeklyPrayersTemplate();
+        };
+      });
+
+      const addTaskToInterval = (intervalId) => {
+        const inp = document.getElementById("input_" + intervalId);
+        const text = inp ? inp.value.trim() : "";
+        if (!text) return;
+        const store = loadWeeklyScheduleData();
+        if (!store[dayKey]) store[dayKey] = {};
+        if (!Array.isArray(store[dayKey][intervalId])) store[dayKey][intervalId] = [];
+        store[dayKey][intervalId].push({
+          id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          text,
+          done: false
+        });
+        saveWeeklyScheduleData(store);
+        renderWeeklyPrayersTemplate();
+      };
+
+      box.querySelectorAll("[data-add-btn]").forEach((btn) => {
+        btn.onclick = () => {
+          addTaskToInterval(btn.getAttribute("data-add-btn"));
+        };
+      });
+
+      box.querySelectorAll("[data-add-input]").forEach((inp) => {
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addTaskToInterval(inp.getAttribute("data-add-input"));
+          }
+        });
+      });
+
+      box.querySelectorAll("[data-toggle-int]").forEach((btn) => {
+        btn.onclick = () => {
+          const intervalId = btn.getAttribute("data-toggle-int");
+          const idx = Number(btn.getAttribute("data-toggle-idx"));
+          const store = loadWeeklyScheduleData();
+          if (store[dayKey] && Array.isArray(store[dayKey][intervalId]) && store[dayKey][intervalId][idx]) {
+            store[dayKey][intervalId][idx].done = !store[dayKey][intervalId][idx].done;
+            saveWeeklyScheduleData(store);
+            renderWeeklyPrayersTemplate();
+          }
+        };
+      });
+
+      box.querySelectorAll("[data-del-int]").forEach((btn) => {
+        btn.onclick = () => {
+          const intervalId = btn.getAttribute("data-del-int");
+          const idx = Number(btn.getAttribute("data-del-idx"));
+          const store = loadWeeklyScheduleData();
+          if (store[dayKey] && Array.isArray(store[dayKey][intervalId])) {
+            store[dayKey][intervalId].splice(idx, 1);
+            saveWeeklyScheduleData(store);
+            renderWeeklyPrayersTemplate();
+          }
+        };
+      });
+
+      document.getElementById("clearCurrentDayBtn").onclick = () => {
+        const store = loadWeeklyScheduleData();
+        delete store[dayKey];
+        saveWeeklyScheduleData(store);
+        renderWeeklyPrayersTemplate();
+      };
+    }
+
+    // ==================== РАЗДЕЛ "ЗАУЧИВАНИЕ" ====================
     function renderMemorizeBooks() {
       stopAllAudio();
       resetAbPoints();
       resetPdfState();
       selectedBookId = null;
       selectedHadithNumber = null;
-      hideMatnForRecall = false;
       syncBackButtonAndGuard();
 
       const dict = i18n[currentLang];
       const box = document.getElementById("detailContent");
 
-      let rows = "";
+      let html = `<p class="muted-text" style="margin-bottom:12px;">${dict.chooseBook}</p><div class="stack-list">`;
       MEMORIZE_LIBRARY.forEach((book) => {
-        const stats = getBookStats(book.id, book.items.length);
-        rows += `
-          <button class="tg-row" data-book-id="${book.id}">
-            <span class="tg-row-icon" style="background:var(--accent);">${SVG.book}</span>
-            <div class="tg-row-body">
-              <div class="tg-row-title">${getBookTitle(book)}</div>
-              <div class="tg-row-sub">${dict.statMastered}: ${stats.mastered}/${book.items.length} · ${dict.statLearning}: ${stats.learning}</div>
-            </div>
-            <span class="tg-row-trailing">${SVG.chevron}</span>
+        html += `
+          <button class="list-item-btn" data-book-id="${book.id}">
+            <span class="card-title">${getBookTitle(book)}</span>
+            <span class="badge">1–50</span>
           </button>
         `;
       });
-
-      box.innerHTML = `
-        <div class="section-caption" style="margin-top:0;">${dict.chooseBook}</div>
-        <div class="tg-group">${rows}</div>
-      `;
+      html += `</div>`;
+      box.innerHTML = html;
 
       box.querySelectorAll("[data-book-id]").forEach((btn) => {
         btn.onclick = () => {
-          haptic("light");
           selectedBookId = btn.getAttribute("data-book-id");
-          hadithFilter = "all";
           pushGuardHistory();
           renderHadithNumbers();
         };
@@ -2594,97 +2307,39 @@ html_code = r'''<!DOCTYPE html>
       resetAbPoints();
       resetPdfState();
       selectedHadithNumber = null;
-      hideMatnForRecall = false;
       syncBackButtonAndGuard();
 
       const dict = i18n[currentLang];
       const book = MEMORIZE_LIBRARY.find((b) => b.id === selectedBookId);
-      const items = (book && book.items) || FORTY_HADITH_ITEMS;
-      document.getElementById("detailTitle").textContent = getBookTitle(book);
-
-      const stats = getBookStats(selectedBookId, items.length);
-      const pct = Math.round((stats.mastered / items.length) * 100);
-
-      const filteredItems = items.filter((item) => {
-        const prog = getHadithProgress(selectedBookId, item.number);
-        if (hadithFilter === "learning") return prog.status === "learning";
-        if (hadithFilter === "mastered") return prog.status === "mastered";
-        return true;
-      });
-
       const box = document.getElementById("detailContent");
-      let tiles = "";
-      filteredItems.forEach((item) => {
-        const prog = getHadithProgress(selectedBookId, item.number);
-        const hasMedia = Boolean(item.imageUrl || item.pdfUrl || item.recitationUrl || item.explanationUrl);
-        const statusCls = prog.status === "mastered"
-          ? "status-mastered"
-          : (prog.status === "learning" ? "status-learning" : "");
+      const items = (book && book.items) || FORTY_HADITH_ITEMS;
 
-        tiles += `
-          <button class="num-tile ${statusCls}" data-hadith-num="${item.number}">
+      let html = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+          <button class="secondary-btn" id="toBooksBtn">📚 ${dict.toBooks}</button>
+          <span class="muted-text" style="font-size:13px; font-weight:600;">${getBookTitle(book)}</span>
+        </div>
+        <p class="muted-text" style="margin-bottom:12px;">${dict.chooseHadithNumber}</p>
+        <div class="numbers-grid">
+      `;
+
+      items.forEach((item) => {
+        const hasAny = Boolean(item.imageUrl || item.pdfUrl || item.recitationUrl || item.explanationUrl);
+        html += `
+          <button class="num-btn ${hasAny ? "has-content" : ""}" data-hadith-num="${item.number}">
             <span>${item.number}</span>
-            <span class="num-tile-dots">${hasMedia ? `<span class="dot-media"></span>` : ""}</span>
+            ${hasAny ? `<span class="num-dot"></span>` : ""}
           </button>
         `;
       });
 
-      box.innerHTML = `
-        <div class="surface-card">
-          <div class="mem-summary-bar">
-            <div class="mem-stat-box">
-              <div class="mem-stat-val" style="color:var(--success);">${stats.mastered}</div>
-              <div class="mem-stat-lbl">${dict.statMastered}</div>
-            </div>
-            <div class="mem-stat-box">
-              <div class="mem-stat-val" style="color:var(--warning);">${stats.learning}</div>
-              <div class="mem-stat-lbl">${dict.statLearning}</div>
-            </div>
-            <div class="mem-stat-box">
-              <div class="mem-stat-val">${stats.remaining}</div>
-              <div class="mem-stat-lbl">${dict.statLeft}</div>
-            </div>
-          </div>
-          <div class="slim-progress">
-            <div class="slim-progress-bar" style="width:${pct}%;"></div>
-          </div>
-        </div>
+      html += `</div>`;
+      box.innerHTML = html;
 
-        <button class="continue-banner" id="continueStudyBtn">
-          <div>
-            <div style="font-size:14px; font-weight:600; color:var(--accent);">${dict.continueStudy}</div>
-            <div style="font-size:12px;" class="muted">${dict.hadithLabel} ${stats.lastOpened}</div>
-          </div>
-          <span style="color:var(--accent);">${SVG.chevron}</span>
-        </button>
-
-        <div class="segmented">
-          <button class="seg-btn ${hadithFilter === "all" ? "active" : ""}" data-filter="all">${dict.filterAll}</button>
-          <button class="seg-btn ${hadithFilter === "learning" ? "active" : ""}" data-filter="learning">${dict.filterLearning} (${stats.learning})</button>
-          <button class="seg-btn ${hadithFilter === "mastered" ? "active" : ""}" data-filter="mastered">${dict.filterMastered} (${stats.mastered})</button>
-        </div>
-
-        <div class="numbers-grid">${tiles}</div>
-      `;
-
-      document.getElementById("continueStudyBtn").onclick = () => {
-        haptic("light");
-        selectedHadithNumber = stats.lastOpened || 1;
-        pushGuardHistory();
-        renderHadithDetail();
-      };
-
-      box.querySelectorAll("[data-filter]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("selection");
-          hadithFilter = btn.getAttribute("data-filter");
-          renderHadithNumbers();
-        };
-      });
+      document.getElementById("toBooksBtn").onclick = renderMemorizeBooks;
 
       box.querySelectorAll("[data-hadith-num]").forEach((btn) => {
         btn.onclick = () => {
-          haptic("light");
           selectedHadithNumber = Number(btn.getAttribute("data-hadith-num"));
           pushGuardHistory();
           renderHadithDetail();
@@ -2699,208 +2354,202 @@ html_code = r'''<!DOCTYPE html>
       const items = (book && book.items) || FORTY_HADITH_ITEMS;
       const item = items.find((h) => h.number === selectedHadithNumber) || items[0];
 
-      // Save as last opened
-      updateHadithProgress(selectedBookId, item.number, {});
-      const prog = getHadithProgress(selectedBookId, item.number);
-
-      document.getElementById("detailTitle").textContent = `${dict.hadithLabel} ${item.number}`;
-
       const hasPdf = Boolean(item.pdfUrl && item.pdfUrl.trim());
       const hasImage = Boolean(item.imageUrl && item.imageUrl.trim());
+
       const streamExplanationUrl = normalizeDropboxUrl(item.explanationUrl);
       const hasExplanation = Boolean(streamExplanationUrl);
-      if (hasExplanation) ensureExpAudio(streamExplanationUrl);
+      if (hasExplanation) {
+        ensureExpAudio(streamExplanationUrl);
+      }
 
       const box = document.getElementById("detailContent");
       box.innerHTML = `
-        <div class="status-bar">
-          <button class="status-pill-btn ${prog.status === "new" ? "active-new" : ""}" data-set-status="new">
-            ${dict.statusNew}
-          </button>
-          <button class="status-pill-btn ${prog.status === "learning" ? "active-learning" : ""}" data-set-status="learning">
-            ${dict.statusLearning}
-          </button>
-          <button class="status-pill-btn ${prog.status === "mastered" ? "active-mastered" : ""}" data-set-status="mastered">
-            ${SVG.check}<span>${dict.statusMastered}</span>
-          </button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+          <button class="secondary-btn" id="toNumbersBtn">← ${dict.toNumbers}</button>
+          <span class="badge">${dict.hadithLabel} ${item.number} / 50</span>
         </div>
 
-        <div class="surface-card">
-          <div class="block-label">
-            <span>${dict.imageTitle}</span>
-            ${hasImage ? `
-              <button class="mini-ctrl-btn ${hideMatnForRecall ? "active" : ""}" style="background:${hideMatnForRecall ? "var(--accent)" : "var(--fill-quaternary)"};" id="toggleBlindBtn">
-                ${hideMatnForRecall ? SVG.eye : SVG.eyeOff}
-                <span>${hideMatnForRecall ? dict.showTextBtn : dict.hideTextBtn}</span>
-              </button>
-            ` : ""}
-          </div>
-          <div class="media-frame">
-            ${hasImage
-              ? (hideMatnForRecall
-                ? `<div class="blind-cover"><p class="muted" style="font-size:13px; margin-bottom:10px;">${dict.blindHint}</p><button class="accent-action-btn" id="revealBlindNowBtn">${dict.showTextBtn}</button></div>`
-                : `<img src="${item.imageUrl}" alt="${dict.hadithLabel} ${item.number}" />`)
-              : `<div class="empty-state-box">${dict.noImageYet}</div>`}
-          </div>
-        </div>
-
-        <div class="surface-card">
-          <div class="block-label">
-            <span>${dict.recitationTitle}</span>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="incRepsBtn" title="+1">
-                ${dict.repsLabel} <strong>${prog.reps || 0}</strong> +
-              </button>
-              <button class="mini-ctrl-btn ${loopRec ? "active" : ""}" style="background:${loopRec ? "var(--accent)" : "var(--fill-quaternary)"};" id="recLoopBtn">
-                ${SVG.repeat} <span>${dict.loopBtn}</span>
-              </button>
+        <div class="hadith-card">
+          <div style="margin-bottom: 14px;">
+            <div class="audio-block-title" style="margin-bottom: 6px;">
+              <span>🖼 ${dict.imageTitle}</span>
+            </div>
+            <div class="hadith-image-wrap" style="margin-bottom: 0;">
+              ${
+                hasImage
+                  ? `<img src="${item.imageUrl}" alt="${dict.hadithLabel} ${item.number}" />`
+                  : `<div class="hadith-image-placeholder muted-text">${dict.noImageYet}</div>`
+              }
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:12px;">
-            <button class="play-circle-btn" id="recPlayBtn">
-              ${isRecPlaying ? SVG.stop : SVG.play}
-            </button>
-            <div style="font-size:13px;" class="muted">
-              ${recError ? dict.noRecitation : `${dict.hadithLabel} ${item.number} · MP3`}
+
+          <div>
+            <div class="audio-block-title" style="margin-bottom: 6px;">
+              <span>📘 ${dict.bookTitle}</span>
             </div>
+            ${
+              hasPdf
+                ? `
+                  <div class="pdf-viewer-box" style="margin-bottom: 0;">
+                    <div class="pdf-toolbar">
+                      <div class="pdf-toolbar-group">
+                        <button class="secondary-btn" id="pdfPrevBtn">←</button>
+                        <input type="text" id="pdfPageInput" class="page-num-input" value="${pdfCurrentPage}" />
+                        <span class="time-label muted-text" id="pdfPageTotal">/ ${pdfTotalPages}</span>
+                        <button class="secondary-btn" id="pdfNextBtn">→</button>
+                      </div>
+                      <div class="pdf-toolbar-group">
+                        <button class="secondary-btn" id="pdfZoomOutBtn">−</button>
+                        <span class="time-label muted-text" id="pdfZoomLabel">${Math.round(pdfScale * 100)}%</span>
+                        <button class="secondary-btn" id="pdfZoomInBtn">+</button>
+                        <button class="secondary-btn" id="pdfZoomResetBtn">100%</button>
+                      </div>
+                    </div>
+                    <div class="pdf-canvas-wrap" id="pdfCanvasWrap">
+                      <div class="pdf-status muted-text" id="pdfStatusBox">${dict.pdfLoading}</div>
+                      <canvas id="pdfPageCanvas" style="display:none;"></canvas>
+                    </div>
+                    <div style="padding: 0 10px 10px; display:flex; justify-content:flex-end;">
+                      <button class="secondary-btn" id="pdfOpenExtBtn">📄 ${dict.pdfOpenExternal}</button>
+                    </div>
+                  </div>
+                `
+                : `<div class="hadith-image-wrap" style="margin-bottom: 0;"><div class="hadith-image-placeholder muted-text">${dict.noPdfYet}</div></div>`
+            }
+          </div>
+
+          <div class="audio-block">
+            <div class="audio-block-title">
+              <span>🎧 ${dict.recitationTitle}</span>
+            </div>
+            <div class="audio-controls">
+              <button class="primary-btn" id="recPlayBtn">
+                ${isRecPlaying ? dict.stopBtn : dict.playBtn}
+              </button>
+              <button class="secondary-btn ${loopRec ? "active-toggle" : ""}" id="recLoopBtn">
+                ${dict.loopBtn}
+              </button>
+            </div>
+            ${
+              recError
+                ? `<p class="muted-text" style="font-size:12px; margin-top:8px;">${dict.noRecitation}</p>`
+                : ""
+            }
+          </div>
+
+          <div class="audio-block">
+            <div class="audio-block-title">
+              <span>🎙 ${dict.explanationTitle}</span>
+            </div>
+            ${
+              hasExplanation
+                ? `
+                  <div class="audio-controls">
+                    <button class="secondary-btn" id="expRewindBtn">${dict.rewindBack}</button>
+                    <button class="primary-btn" id="expPlayPauseBtn">
+                      ${isExpPlaying ? dict.pauseBtn : dict.playBtn}
+                    </button>
+                    <button class="secondary-btn" id="expForwardBtn">${dict.forwardNext}</button>
+                  </div>
+
+                  <div class="seek-row">
+                    <span class="time-label muted-text" id="expCurTime">00:00</span>
+                    <input type="range" id="expSeekSlider" class="seek-slider" min="0" max="100" step="1" value="0" />
+                    <span class="time-label muted-text" id="expDurTime">--:--</span>
+                  </div>
+
+                  <div class="extra-controls">
+                    <button class="secondary-btn ${loopExp ? "active-toggle" : ""}" id="expLoopBtn">
+                      ${dict.loopBtn}
+                    </button>
+                    <button class="secondary-btn" id="expSpeedBtn">
+                      ${speedOptions[expSpeedIdx]}x
+                    </button>
+                    <button class="secondary-btn" id="expStopBtn">
+                      ${dict.stopBtn}
+                    </button>
+                  </div>
+
+                  <div class="ab-box">
+                    <div class="audio-block-title" style="margin-bottom:4px;">
+                      <span>✂️ ${dict.abTitle}</span>
+                    </div>
+
+                    <div class="ab-row">
+                      <div class="ab-point-group">
+                        <button class="secondary-btn" id="setPointABtn">${dict.setA}</button>
+                        <input
+                          type="text"
+                          id="abInputA"
+                          class="ab-input"
+                          placeholder="00:00"
+                          value="${pointASec !== null ? formatTime(pointASec) : ""}"
+                        />
+                      </div>
+
+                      <div class="ab-point-group">
+                        <button class="secondary-btn" id="setPointBBtn">${dict.setB}</button>
+                        <input
+                          type="text"
+                          id="abInputB"
+                          class="ab-input"
+                          placeholder="00:00"
+                          value="${pointBSec !== null ? formatTime(pointBSec) : ""}"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="ab-row">
+                      <button class="secondary-btn ${abLoopEnabled ? "active-toggle" : ""}" id="abLoopToggleBtn">
+                        ${dict.abLoopBtn}
+                      </button>
+                      <button class="secondary-btn" id="abClearBtn">
+                        ${dict.clearAbBtn}
+                      </button>
+                    </div>
+
+                    <p class="muted-text" id="abNoticeText" style="font-size:11px; margin-top:6px;">
+                      ${abNotice || dict.abHint}
+                    </p>
+                  </div>
+
+                  ${
+                    expError
+                      ? `<p class="muted-text" style="font-size:12px; margin-top:8px;">${dict.expError}</p>`
+                      : ""
+                  }
+                `
+                : `<p class="muted-text" style="font-size:12px;">${dict.noExplanation}</p>`
+            }
           </div>
         </div>
 
-        <div class="surface-card">
-          <div class="block-label"><span>${dict.explanationTitle}</span></div>
-          ${hasExplanation
-            ? `
-              <div class="player-transport">
-                <button class="skip-circle-btn" id="expRewindBtn">-15s</button>
-                <button class="play-circle-btn" id="expPlayPauseBtn">
-                  ${isExpPlaying ? SVG.pause : SVG.play}
-                </button>
-                <button class="skip-circle-btn" id="expForwardBtn">+15s</button>
-              </div>
-
-              <div class="timeline-row">
-                <span class="mono-time" id="expCurTime">00:00</span>
-                <input type="range" id="expSeekSlider" class="tg-slider" min="0" max="100" step="1" value="0" />
-                <span class="mono-time" id="expDurTime">--:--</span>
-              </div>
-
-              <div class="player-chips">
-                <button class="mini-ctrl-btn ${loopExp ? "active" : ""}" style="background:${loopExp ? "var(--accent)" : "var(--fill-quaternary)"};" id="expLoopBtn">
-                  ${SVG.repeat} <span>${dict.loopBtn}</span>
-                </button>
-                <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="expSpeedBtn">
-                  ${speedOptions[expSpeedIdx]}x
-                </button>
-                <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="expStopBtn">
-                  ${SVG.stop}
-                </button>
-              </div>
-
-              <div class="ab-drawer">
-                <div class="block-label" style="margin-bottom:4px;"><span>${dict.abTitle}</span></div>
-                <div class="ab-grid">
-                  <button class="mini-ctrl-btn" id="setPointABtn">${dict.setA}</button>
-                  <input type="text" id="abInputA" class="compact-input" style="width:58px;" placeholder="00:00" value="${pointASec !== null ? formatTime(pointASec) : ""}" />
-                  <button class="mini-ctrl-btn" id="setPointBBtn">${dict.setB}</button>
-                  <input type="text" id="abInputB" class="compact-input" style="width:58px;" placeholder="00:00" value="${pointBSec !== null ? formatTime(pointBSec) : ""}" />
-                  <button class="mini-ctrl-btn ${abLoopEnabled ? "active" : ""}" id="abLoopToggleBtn">${dict.abLoopBtn}</button>
-                  <button class="mini-ctrl-btn" id="abClearBtn">${dict.clearAbBtn}</button>
-                </div>
-                <p class="muted" id="abNoticeText" style="font-size:11px; margin-top:6px;">${abNotice || dict.abHint}</p>
-              </div>
-
-              ${expError ? `<p class="muted" style="font-size:12px; margin-top:8px;">${dict.expError}</p>` : ""}
-            `
-            : `<div class="empty-state-box">${dict.noExplanation}</div>`}
-        </div>
-
-        <div class="surface-card">
-          <div class="block-label"><span>${dict.noteTitle}</span></div>
-          <textarea class="personal-note-area" id="hadithPersonalNote" placeholder="${dict.notePlaceholder}">${escapeHtml(prog.note || "")}</textarea>
-        </div>
-
-        <div class="surface-card">
-          <div class="block-label"><span>${dict.bookTitle}</span></div>
-          <div class="media-frame">
-            ${hasPdf
-              ? `
-                <div class="pdf-bar">
-                  <div class="pdf-bar-group">
-                    <button class="mini-ctrl-btn" id="pdfPrevBtn">←</button>
-                    <input type="text" id="pdfPageInput" class="compact-input" value="${pdfCurrentPage}" />
-                    <span class="mono-time" id="pdfPageTotal">/ ${pdfTotalPages}</span>
-                    <button class="mini-ctrl-btn" id="pdfNextBtn">→</button>
-                  </div>
-                  <div class="pdf-bar-group">
-                    <button class="mini-ctrl-btn" id="pdfZoomOutBtn">−</button>
-                    <span class="mono-time" id="pdfZoomLabel">${Math.round(pdfScale * 100)}%</span>
-                    <button class="mini-ctrl-btn" id="pdfZoomInBtn">+</button>
-                    <button class="mini-ctrl-btn" id="pdfOpenExtBtn">${SVG.external}</button>
-                  </div>
-                </div>
-                <div class="pdf-canvas-area" id="pdfCanvasWrap">
-                  <div class="empty-state-box" id="pdfStatusBox">${dict.pdfLoading}</div>
-                  <canvas id="pdfPageCanvas" style="display:none;"></canvas>
-                </div>
-              `
-              : `<div class="empty-state-box">${dict.noPdfYet}</div>`}
-          </div>
-        </div>
-
-        <div class="bottom-nav-split">
-          <button class="secondary-pill-btn" id="prevHadithBtn">← ${dict.prevHadith}</button>
-          <button class="secondary-pill-btn" id="nextHadithBtn">${dict.nextHadith} →</button>
+        <div class="nav-row">
+          <button class="secondary-btn" id="prevHadithBtn">${dict.prevHadith}</button>
+          <button class="secondary-btn" id="nextHadithBtn">${dict.nextHadith}</button>
         </div>
       `;
 
-      box.querySelectorAll("[data-set-status]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("selection");
-          updateHadithProgress(selectedBookId, item.number, { status: btn.getAttribute("data-set-status") });
-          renderHadithDetail();
-        };
-      });
-
-      const toggleBlind = document.getElementById("toggleBlindBtn");
-      if (toggleBlind) {
-        toggleBlind.onclick = () => {
-          haptic("selection");
-          hideMatnForRecall = !hideMatnForRecall;
-          renderHadithDetail();
-        };
-      }
-      const revealNow = document.getElementById("revealBlindNowBtn");
-      if (revealNow) {
-        revealNow.onclick = () => {
-          haptic("light");
-          hideMatnForRecall = false;
-          renderHadithDetail();
-        };
-      }
-
-      document.getElementById("incRepsBtn").onclick = () => {
-        haptic("selection");
-        const nextReps = (prog.reps || 0) + 1;
-        const nextStatus = prog.status === "new" ? "learning" : prog.status;
-        updateHadithProgress(selectedBookId, item.number, { reps: nextReps, status: nextStatus });
-        renderHadithDetail();
-      };
-
-      const noteArea = document.getElementById("hadithPersonalNote");
-      if (noteArea) {
-        noteArea.addEventListener("input", () => {
-          updateHadithProgress(selectedBookId, item.number, { note: noteArea.value });
-        });
-      }
+      document.getElementById("toNumbersBtn").onclick = renderHadithNumbers;
 
       if (hasPdf) {
         loadAndShowPdf(item.pdfUrl);
+
         document.getElementById("pdfPrevBtn").onclick = () => {
-          if (pdfCurrentPage > 1) { pdfCurrentPage -= 1; renderPdfPage(); }
+          if (pdfCurrentPage > 1) {
+            pdfCurrentPage -= 1;
+            renderPdfPage();
+          }
         };
+
         document.getElementById("pdfNextBtn").onclick = () => {
-          if (pdfCurrentPage < pdfTotalPages) { pdfCurrentPage += 1; renderPdfPage(); }
+          if (pdfCurrentPage < pdfTotalPages) {
+            pdfCurrentPage += 1;
+            renderPdfPage();
+          }
         };
+
         const pageInput = document.getElementById("pdfPageInput");
         if (pageInput) {
           pageInput.addEventListener("change", () => {
@@ -2908,25 +2557,41 @@ html_code = r'''<!DOCTYPE html>
             if (!isNaN(target) && target >= 1 && target <= pdfTotalPages) {
               pdfCurrentPage = target;
               renderPdfPage();
-            } else pageInput.value = String(pdfCurrentPage);
+            } else {
+              pageInput.value = String(pdfCurrentPage);
+            }
           });
         }
+
         document.getElementById("pdfZoomOutBtn").onclick = () => {
           pdfScale = Math.max(0.75, Number((pdfScale - 0.25).toFixed(2)));
           renderPdfPage();
         };
+
         document.getElementById("pdfZoomInBtn").onclick = () => {
           pdfScale = Math.min(2.5, Number((pdfScale + 0.25).toFixed(2)));
           renderPdfPage();
         };
-        document.getElementById("pdfOpenExtBtn").onclick = () => openExternalLink(item.pdfUrl);
+
+        document.getElementById("pdfZoomResetBtn").onclick = () => {
+          pdfScale = 1.0;
+          renderPdfPage();
+        };
+
+        document.getElementById("pdfOpenExtBtn").onclick = () => {
+          openExternalLink(item.pdfUrl);
+        };
       }
 
-      document.getElementById("recPlayBtn").onclick = () => toggleRecAudio(item.recitationUrl);
+      document.getElementById("recPlayBtn").onclick = () => {
+        toggleRecAudio(item.recitationUrl);
+      };
+
       document.getElementById("recLoopBtn").onclick = () => {
-        haptic("selection");
         loopRec = !loopRec;
-        if (!loopRec && isRecPlaying) stopRecAudio();
+        if (!loopRec && isRecPlaying) {
+          stopRecAudio();
+        }
         renderHadithDetail();
       };
 
@@ -2934,26 +2599,31 @@ html_code = r'''<!DOCTYPE html>
         updateExpProgressUI();
         updateExpButtonsUI();
 
-        document.getElementById("expPlayPauseBtn").onclick = () => toggleExpPlayPause(streamExplanationUrl);
-        document.getElementById("expRewindBtn").onclick = () => seekExpBy(-15, streamExplanationUrl);
-        document.getElementById("expForwardBtn").onclick = () => seekExpBy(15, streamExplanationUrl);
+        document.getElementById("expPlayPauseBtn").onclick = () => {
+          toggleExpPlayPause(streamExplanationUrl);
+        };
+
+        document.getElementById("expRewindBtn").onclick = () => {
+          seekExpBy(-15, streamExplanationUrl);
+        };
+
+        document.getElementById("expForwardBtn").onclick = () => {
+          seekExpBy(15, streamExplanationUrl);
+        };
 
         document.getElementById("expLoopBtn").onclick = () => {
-          haptic("selection");
           loopExp = !loopExp;
           if (expAudio) expAudio.loop = loopExp;
           updateExpButtonsUI();
         };
 
         document.getElementById("expSpeedBtn").onclick = () => {
-          haptic("selection");
           expSpeedIdx = (expSpeedIdx + 1) % speedOptions.length;
           if (expAudio) expAudio.playbackRate = speedOptions[expSpeedIdx];
           updateExpButtonsUI();
         };
 
         document.getElementById("expStopBtn").onclick = () => {
-          haptic("light");
           stopExpAudio();
           updateExpProgressUI();
           updateExpButtonsUI();
@@ -2963,16 +2633,15 @@ html_code = r'''<!DOCTYPE html>
         const inputB = document.getElementById("abInputB");
 
         document.getElementById("setPointABtn").onclick = () => {
-          haptic("selection");
           const player = ensureExpAudio(streamExplanationUrl);
-          pointASec = Math.floor((player && player.currentTime) || 0);
+          const nowSec = Math.floor((player && player.currentTime) || 0);
+          pointASec = nowSec;
           abNotice = "";
           syncAbInputsFromState();
           updateExpButtonsUI();
         };
 
         document.getElementById("setPointBBtn").onclick = () => {
-          haptic("selection");
           const player = ensureExpAudio(streamExplanationUrl);
           const nowSec = Math.floor((player && player.currentTime) || 0);
           if (pointASec !== null && nowSec <= pointASec) {
@@ -3007,7 +2676,6 @@ html_code = r'''<!DOCTYPE html>
         }
 
         document.getElementById("abLoopToggleBtn").onclick = () => {
-          haptic("selection");
           const parsedA = inputA ? parseTimeInput(inputA.value) : pointASec;
           const parsedB = inputB ? parseTimeInput(inputB.value) : pointBSec;
           if (parsedA !== null) pointASec = parsedA;
@@ -3036,7 +2704,6 @@ html_code = r'''<!DOCTYPE html>
         };
 
         document.getElementById("abClearBtn").onclick = () => {
-          haptic("light");
           resetAbPoints();
           syncAbInputsFromState();
           updateExpButtonsUI();
@@ -3061,7 +2728,6 @@ html_code = r'''<!DOCTYPE html>
       }
 
       document.getElementById("prevHadithBtn").onclick = () => {
-        haptic("light");
         stopAllAudio();
         resetAbPoints();
         resetPdfState();
@@ -3070,13 +2736,44 @@ html_code = r'''<!DOCTYPE html>
       };
 
       document.getElementById("nextHadithBtn").onclick = () => {
-        haptic("light");
         stopAllAudio();
         resetAbPoints();
         resetPdfState();
         selectedHadithNumber = selectedHadithNumber < 50 ? selectedHadithNumber + 1 : 1;
         renderHadithDetail();
       };
+    }
+
+    function refreshCurrentScreenText() {
+      const dict = i18n[currentLang];
+      if (!activeSectionId) return;
+
+      const menuItem = dict.items.find((it) => it.id === activeSectionId);
+      if (menuItem) {
+        document.getElementById("detailTitle").textContent = `${menuItem.icon} ${menuItem.title}`;
+      }
+
+      if (activeSectionId === "memorize") {
+        if (selectedHadithNumber !== null) {
+          renderHadithDetail();
+        } else if (selectedBookId !== null) {
+          renderHadithNumbers();
+        } else {
+          renderMemorizeBooks();
+        }
+      } else if (activeSectionId === "planner") {
+        if (selectedPlannerTemplate === "tracker_14") {
+          renderTracker14Template();
+        } else if (selectedPlannerTemplate === "weekly_prayers") {
+          renderWeeklyPrayersTemplate();
+        } else {
+          renderPlannerChoice();
+        }
+      } else {
+        document.getElementById("detailContent").innerHTML = `
+          <div class="section-box"><p class="muted-text">${dict.inDev}</p></div>
+        `;
+      }
     }
 
     function openSection(item) {
@@ -3090,50 +2787,39 @@ html_code = r'''<!DOCTYPE html>
       const dict = i18n[currentLang];
       document.getElementById("homeView").classList.remove("active");
       document.getElementById("detailView").classList.add("active");
-      document.getElementById("detailTitle").textContent = item.title;
+      document.getElementById("detailTitle").textContent = `${item.icon} ${item.title}`;
 
-      if (item.id === "memorize") { renderMemorizeBooks(); return; }
-      if (item.id === "planner") { renderPlannerView(); return; }
+      if (item.id === "memorize") {
+        renderMemorizeBooks();
+        return;
+      }
+
+      if (item.id === "planner") {
+        renderPlannerChoice();
+        return;
+      }
 
       document.getElementById("detailContent").innerHTML = `
-        <div class="surface-card"><div class="empty-state-box">${dict.inDev}</div></div>
+        <div class="section-box"><p class="muted-text">${dict.inDev}</p></div>
       `;
     }
 
-    function refreshCurrentScreenText() {
-      const dict = i18n[currentLang];
-      if (!activeSectionId) return;
-      const all = [...dict.featured, ...dict.library, ...dict.external];
-      const found = all.find((x) => x.id === activeSectionId);
-      if (found) document.getElementById("detailTitle").textContent = found.title;
-
-      if (activeSectionId === "memorize") {
-        if (selectedHadithNumber !== null) renderHadithDetail();
-        else if (selectedBookId !== null) renderHadithNumbers();
-        else renderMemorizeBooks();
-      } else if (activeSectionId === "planner") {
-        renderPlannerView();
-      } else {
-        document.getElementById("detailContent").innerHTML = `
-          <div class="surface-card"><div class="empty-state-box">${dict.inDev}</div></div>
-        `;
-      }
-    }
-
     document.getElementById("logoHomeBtn").onclick = goHomeScreen;
-    document.getElementById("backBtn").onclick = () => { stepBack(); };
+    document.getElementById("backBtn").onclick = () => {
+      stepBack();
+    };
 
     document.getElementById("langBtn").onclick = () => {
-      haptic("selection");
-      currentLang = langs[(langs.indexOf(currentLang) + 1) % langs.length];
+      const nextIdx = (langs.indexOf(currentLang) + 1) % langs.length;
+      currentLang = langs[nextIdx];
       localStorage.setItem("palm_lang", currentLang);
       renderHome();
       refreshCurrentScreenText();
     };
 
     document.getElementById("themeBtn").onclick = () => {
-      haptic("selection");
-      currentTheme = themeModes[(themeModes.indexOf(currentTheme) + 1) % themeModes.length];
+      const nextIdx = (themeModes.indexOf(currentTheme) + 1) % themeModes.length;
+      currentTheme = themeModes[nextIdx];
       localStorage.setItem("palm_theme", currentTheme);
       applyTheme();
     };
@@ -3146,10 +2832,3 @@ html_code = r'''<!DOCTYPE html>
   </script>
 </body>
 </html>
-'''
-
-with open("index_ideal_v3.html", "w", encoding="utf-8") as f:
-    f.write(html_code)
-
-print("Written index_ideal_v3.html, bytes:", len(html_code))
-
