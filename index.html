@@ -235,11 +235,30 @@
     }
 
     .hero-title {
+      flex: 1;
       font-size: 19px;
       font-weight: 600;
       letter-spacing: -0.3px;
       line-height: 1.2;
       min-width: 0;
+    }
+
+    .hero-chevron {
+      color: var(--text-secondary);
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1;
+      flex-shrink: 0;
+      padding-inline-start: 4px;
+    }
+
+    .section-chevron {
+      color: var(--text-secondary);
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
     }
 
     .hero-sub {
@@ -1516,6 +1535,10 @@
       return jsDay === 0 ? 6 : jsDay - 1;
     }
 
+    function getSectionArrow() {
+      return currentLang === "ar" ? "‹" : "›";
+    }
+
     const i18n = {
       ru: {
         dir: "ltr",
@@ -2205,6 +2228,7 @@
       const home = document.getElementById("homeView");
       home.innerHTML = `<div class="featured-grid" id="featuredGrid"></div>`;
 
+      const arrow = getSectionArrow();
       const featuredGrid = document.getElementById("featuredGrid");
       dict.featured.forEach((item) => {
         const card = document.createElement("button");
@@ -2213,6 +2237,7 @@
           <div class="hero-header-row">
             <div class="hero-badge-icon" style="background:${item.color};">${item.icon}</div>
             <div class="hero-title">${item.title}</div>
+            <span class="hero-chevron" aria-hidden="true">${arrow}</span>
           </div>
           ${item.sub ? `<div class="hero-sub">${item.sub}</div>` : ""}
         `;
@@ -2703,6 +2728,7 @@
 
       const dict = i18n[currentLang];
       const box = document.getElementById("detailContent");
+      const arrow = getSectionArrow();
 
       let rows = "";
       MEMORIZE_LIBRARY.forEach((book) => {
@@ -2714,7 +2740,7 @@
               <div class="tg-row-title">${getBookTitle(book)}</div>
               <div class="tg-row-sub">${dict.statMastered}: ${stats.mastered}/${book.items.length} · ${dict.statLearning}: ${stats.learning}</div>
             </div>
-            <span class="tg-row-trailing">${SVG.chevron}</span>
+            <span class="tg-row-trailing"><span class="section-chevron" aria-hidden="true">${arrow}</span></span>
           </button>
         `;
       });
