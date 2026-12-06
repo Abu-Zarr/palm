@@ -94,7 +94,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 0 12px;
+      padding: 6px 0 14px;
     }
 
     .brand-link-btn {
@@ -121,17 +121,17 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 12px;
     }
 
     .ghost-pill {
-      height: 30px;
-      padding: 0 11px;
+      height: 34px;
+      padding: 0 13px;
       border-radius: 999px;
       border: none;
       background: var(--fill-tertiary);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -141,8 +141,8 @@
     }
 
     .theme-icon-btn {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       padding: 0;
       border-radius: 50%;
       position: relative;
@@ -404,52 +404,52 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
     }
 
-    /* Tracker Period Chooser */
-    .tracker-mode-grid {
+    /* Tracker Period Switcher */
+    .tracker-period-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 12px;
     }
 
-    .tracker-mode-card {
+    .tracker-period-btn {
       background: var(--surface);
       border: none;
-      border-radius: var(--radius-card);
-      padding: 14px;
+      border-radius: 12px;
+      padding: 10px 12px;
       text-align: start;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 2px;
       box-shadow: 0 0 0 1.5px transparent inset;
       transition: background-color var(--theme-ease), color var(--theme-ease), box-shadow 0.16s ease, transform 0.14s ease;
     }
 
-    .tracker-mode-card:active {
+    .tracker-period-btn:active {
       transform: scale(0.97);
     }
 
-    .tracker-mode-card.active {
+    .tracker-period-btn.active {
       background: var(--accent-soft);
       box-shadow: 0 0 0 1.5px var(--accent) inset;
     }
 
-    .tracker-mode-title {
-      font-size: 15px;
+    .tracker-period-title {
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--text);
       line-height: 1.25;
     }
 
-    .tracker-mode-card.active .tracker-mode-title {
+    .tracker-period-btn.active .tracker-period-title {
       color: var(--accent);
     }
 
-    .tracker-mode-sub {
-      font-size: 12px;
+    .tracker-period-sub {
+      font-size: 11px;
       color: var(--text-secondary);
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
     /* ==================== MEMORIZATION ==================== */
@@ -1053,6 +1053,7 @@
       font-weight: 600;
       color: var(--text-secondary);
       background: var(--surface);
+      line-height: 1.2;
     }
 
     .tg-table th:first-child,
@@ -1158,11 +1159,6 @@
     const SVG = {
       brain: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>`,
       calendar: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`,
-      notes: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
-      folder: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`,
-      headphones: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>`,
-      adhkar: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
-      radio: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>`,
       book: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
       chevron: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
       chevronLeft: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
@@ -1177,13 +1173,10 @@
       eyeOff: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`,
       eye: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
       copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
-      sun: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>`,
-      moon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z"/></svg>`,
-      autoTheme: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>`
+      sun: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>`,
+      moon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z"/></svg>`,
+      autoTheme: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>`
     };
-
-    const NOTES_URL = "https://t.me/PalmaBot/notes";
-    const DROPBOX_URL = "https://www.dropbox.com/sh/u3cb88krc4j9168/AAC6X7Tko_ERpEeVj3aEhruva?dl=0";
 
     const FORTY_HADITH_ITEMS = Array.from({ length: 50 }, (_, idx) => {
       const num = idx + 1;
@@ -1316,45 +1309,104 @@
       };
     }
 
+    function getHijriParts(dateObj) {
+      try {
+        const locale = currentLang === "ar" ? "ar-SA-u-ca-islamic-umalqura" : "en-US-u-ca-islamic-umalqura";
+        const parts = new Intl.DateTimeFormat(locale, {
+          day: "numeric",
+          month: "short"
+        }).formatToParts(dateObj);
+        const dayPart = parts.find((p) => p.type === "day")?.value || "";
+        const monthPart = parts.find((p) => p.type === "month")?.value || "";
+        return { day: dayPart, month: monthPart };
+      } catch (_) {
+        const jd = Math.floor(dateObj.getTime() / 86400000) + 2440587.5;
+        const l = Math.floor(jd) - 1948440 + 10632;
+        const n = Math.floor((l - 1) / 10631);
+        const remL = l - 10631 * n + 354;
+        const j = Math.floor((10985 - remL) / 5316) * Math.floor((50 * remL) / 17719) +
+                  Math.floor(remL / 5670) * Math.floor((43 * remL) / 15238);
+        const remJ = remL - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+                     Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+        const hMonth = Math.min(12, Math.max(1, Math.floor((24 * remJ) / 709)));
+        const hDay = Math.min(30, Math.max(1, remJ - Math.floor((709 * hMonth) / 24)));
+        const hMonthsRu = ["Мух", "Саф", "Раб I", "Раб II", "Джум I", "Джум II", "Радж", "Шаъб", "Рам", "Шавв", "Зуль-К", "Зуль-Х"];
+        return { day: String(hDay), month: hMonthsRu[hMonth - 1] || "" };
+      }
+    }
+
+    function formatHijriRangeSummary(datesList) {
+      if (!Array.isArray(datesList) || datesList.length === 0) return "";
+      const firstH = getHijriParts(datesList[0]);
+      const lastH = getHijriParts(datesList[datesList.length - 1]);
+      if (!firstH.day || !lastH.day) return "";
+      if (firstH.month === lastH.month) {
+        return firstH.day === lastH.day
+          ? `${firstH.day} ${firstH.month}`
+          : `${firstH.day}–${lastH.day} ${firstH.month}`;
+      }
+      return `${firstH.day} ${firstH.month} – ${lastH.day} ${lastH.month}`;
+    }
+
     function getCalendarMonthContext(now = new Date()) {
       const year = now.getFullYear();
       const month = now.getMonth();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
-      const monthLabel = now.toLocaleDateString(
-        currentLang === "ar" ? "ar-SA" : (currentLang === "en" ? "en-US" : "ru-RU"),
-        { month: "long", year: "numeric" }
-      );
-      const formattedMonth = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
-      const dayColumns = Array.from({ length: daysInMonth }, (_, idx) => {
-        const dayNum = idx + 1;
-        const jsDay = new Date(year, month, dayNum).getDay();
+      const gregLocale = currentLang === "ar" ? "ar-SA" : (currentLang === "en" ? "en-US" : "ru-RU");
+      const rawGregMonth = now.toLocaleDateString(gregLocale, { month: "long", year: "numeric" });
+      const formattedGregMonth = rawGregMonth.charAt(0).toUpperCase() + rawGregMonth.slice(1);
+
+      const datesList = Array.from({ length: daysInMonth }, (_, idx) => new Date(year, month, idx + 1));
+      const hijriRange = formatHijriRangeSummary(datesList);
+
+      const dayColumns = datesList.map((dObj) => {
+        const jsDay = dObj.getDay();
         const monIdx = jsDay === 0 ? 6 : jsDay - 1;
+        const h = getHijriParts(dObj);
         return {
-          dayNum,
+          dayNum: dObj.getDate(),
+          hijriDay: h.day,
           weekdayShort: i18n[currentLang].weekDaysShort[monIdx]
         };
       });
-      return { year, month, daysInMonth, monthKey, formattedMonth, dayColumns };
+
+      return { year, month, daysInMonth, monthKey, formattedGregMonth, hijriRange, dayColumns };
     }
 
     function getWeekColumnsContext(now = new Date()) {
       const jsDay = now.getDay();
       const monIdx = jsDay === 0 ? 6 : jsDay - 1;
       const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - monIdx);
-      return Array.from({ length: 7 }, (_, idx) => {
-        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
+      const datesList = Array.from({ length: 7 }, (_, idx) =>
+        new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx)
+      );
+      const hijriRange = formatHijriRangeSummary(datesList);
+
+      const columns = datesList.map((dObj, idx) => {
+        const h = getHijriParts(dObj);
         return {
-          dayNum: d.getDate(),
+          dayNum: dObj.getDate(),
+          hijriDay: h.day,
           weekdayShort: i18n[currentLang].weekDaysShort[idx]
         };
       });
+
+      return { columns, hijriRange };
     }
 
+    const DEFAULT_GOAL_PRESETS = [
+      { id: "goal_quran_hifz", title: "Коран: наизусть" },
+      { id: "goal_quran_read", title: "Коран: чтение" },
+      { id: "goal_lessons", title: "Уроки" },
+      { id: "goal_business", title: "Бизнес" },
+      { id: "goal_sport", title: "Спорт" }
+    ];
+
     function createDefaultTrackerRows(dayCount) {
-      return i18n[currentLang].trackerDefaultGoals.map((title, idx) => ({
-        id: "g_" + idx + "_" + Date.now() + "_" + idx,
-        title,
+      return DEFAULT_GOAL_PRESETS.map((preset) => ({
+        id: preset.id,
+        title: preset.title,
         days: Array(dayCount).fill(false)
       }));
     }
@@ -1463,9 +1515,6 @@
         dir: "ltr",
         back: "Назад",
         secMain: "Основное",
-        secLibrary: "Материалы и аудио",
-        secCloud: "Внешние разделы",
-        inDev: "Раздел готовится к запуску.",
         chooseBook: "Книги для заучивания",
         continueStudy: "Продолжить заучивание",
         statMastered: "Выучено",
@@ -1508,9 +1557,8 @@
         nextHadith: "Следующий",
         segSchedule: "День по намазам",
         segTracker: "Трекер",
-        trackerChoosePeriod: "Выберите период трекера",
         trackerMode7dTitle: "На 7 дн.",
-        trackerMode7dSub: "Текущая неделя (7 дней)",
+        trackerMode7dSub: "Текущая неделя",
         trackerModeMonthTitle: "На календарный месяц",
         trackerMode7dUnit: "7 дн.",
         nowBadge: "Сейчас",
@@ -1528,13 +1576,6 @@
         trackerNewGoalPlaceholder: "Добавить новую цель...",
         trackerAddBtn: "Добавить",
         trackerResetBtn: "Сбросить",
-        trackerDefaultGoals: [
-          "Коран: наизусть",
-          "Коран: чтение",
-          "Уроки",
-          "Бизнес",
-          "Спорт"
-        ],
         weekDaysShort: ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"],
         weekDaysFull: ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"],
         prayerIntervals: [
@@ -1547,27 +1588,14 @@
           { id: "after_isha", name: "После Иша" }
         ],
         featured: [
-          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Заучивание", sub: "Хадисы, A–B и самопроверка" },
-          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "Расписание", sub: "День по намазам и трекер" }
-        ],
-        library: [
-          { id: "quran", icon: SVG.headphones, color: "#00a884", title: "Аудио Куран", sub: "Чтецы и суры" },
-          { id: "adhkar", icon: SVG.adhkar, color: "#7c69ef", title: "Зикры", sub: "Утренние и вечерние" },
-          { id: "transcripts", icon: SVG.book, color: "#e58e0d", title: "Конспекты", sub: "Тексты уроков" },
-          { id: "radio", icon: SVG.radio, color: "#e85d75", title: "Радио", sub: "Прямой эфир 24/7" }
-        ],
-        external: [
-          { id: "notes", icon: SVG.notes, color: "#f27405", title: "Заметки", sub: "Личные конспекты", directUrl: NOTES_URL },
-          { id: "lessons", icon: SVG.folder, color: "#2b90d9", title: "Сборник уроков", sub: "Архив в Dropbox", directUrl: DROPBOX_URL }
+          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "Расписание", sub: "День по намазам и трекер" },
+          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Заучивание", sub: "Хадисы, A–B и самопроверка" }
         ]
       },
       en: {
         dir: "ltr",
         back: "Back",
         secMain: "Core",
-        secLibrary: "Study & Audio",
-        secCloud: "External",
-        inDev: "This section is coming soon.",
         chooseBook: "Books",
         continueStudy: "Continue Memorizing",
         statMastered: "Mastered",
@@ -1610,9 +1638,8 @@
         nextHadith: "Next",
         segSchedule: "Prayer Schedule",
         segTracker: "Tracker",
-        trackerChoosePeriod: "Choose tracker period",
         trackerMode7dTitle: "7 Days",
-        trackerMode7dSub: "Current week (7 days)",
+        trackerMode7dSub: "Current week",
         trackerModeMonthTitle: "Calendar Month",
         trackerMode7dUnit: "7d",
         nowBadge: "Now",
@@ -1630,13 +1657,6 @@
         trackerNewGoalPlaceholder: "Add a new goal...",
         trackerAddBtn: "Add",
         trackerResetBtn: "Reset",
-        trackerDefaultGoals: [
-          "Quran: Memorization",
-          "Quran: Reading",
-          "Lessons",
-          "Business",
-          "Sport"
-        ],
         weekDaysShort: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
         weekDaysFull: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
         prayerIntervals: [
@@ -1649,27 +1669,14 @@
           { id: "after_isha", name: "After Isha" }
         ],
         featured: [
-          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Memorization", sub: "Hadiths, A–B & recall" },
-          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "Schedule", sub: "Prayer intervals & tracker" }
-        ],
-        library: [
-          { id: "quran", icon: SVG.headphones, color: "#00a884", title: "Audio Quran", sub: "Reciters & Surahs" },
-          { id: "adhkar", icon: SVG.adhkar, color: "#7c69ef", title: "Adhkar", sub: "Morning & Evening" },
-          { id: "transcripts", icon: SVG.book, color: "#e58e0d", title: "Transcripts", sub: "Written lectures" },
-          { id: "radio", icon: SVG.radio, color: "#e85d75", title: "Radio", sub: "24/7 Live streams" }
-        ],
-        external: [
-          { id: "notes", icon: SVG.notes, color: "#f27405", title: "Notes", sub: "Personal study notes", directUrl: NOTES_URL },
-          { id: "lessons", icon: SVG.folder, color: "#2b90d9", title: "Lessons Archive", sub: "Dropbox folders", directUrl: DROPBOX_URL }
+          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "Schedule", sub: "Prayer intervals & tracker" },
+          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Memorization", sub: "Hadiths, A–B & recall" }
         ]
       },
       ar: {
         dir: "rtl",
         back: "رجوع",
         secMain: "الأساسية",
-        secLibrary: "المكتبة والصوتيات",
-        secCloud: "روابط خارجية",
-        inDev: "هذا القسم قيد الإعداد.",
         chooseBook: "كتب الحفظ",
         continueStudy: "متابعة الحفظ",
         statMastered: "محفوظ",
@@ -1712,9 +1719,8 @@
         nextHadith: "التالي",
         segSchedule: "جدول الصلوات",
         segTracker: "المتابعة",
-        trackerChoosePeriod: "اختر مدة المتابعة",
         trackerMode7dTitle: "٧ أيام",
-        trackerMode7dSub: "الأسبوع الحالي (٧ أيام)",
+        trackerMode7dSub: "الأسبوع الحالي",
         trackerModeMonthTitle: "شهر ميلادي",
         trackerMode7dUnit: "٧ أ.",
         nowBadge: "الآن",
@@ -1732,13 +1738,6 @@
         trackerNewGoalPlaceholder: "إضافة هدف جديد...",
         trackerAddBtn: "إضافة",
         trackerResetBtn: "تصفير",
-        trackerDefaultGoals: [
-          "القرآن: حفظ",
-          "القرآن: تلاوة",
-          "الدروس",
-          "العمل",
-          "الرياضة"
-        ],
         weekDaysShort: ["إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت", "أحد"],
         weekDaysFull: ["الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"],
         prayerIntervals: [
@@ -1751,18 +1750,8 @@
           { id: "after_isha", name: "بعد العشاء" }
         ],
         featured: [
-          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "الحفظ والمراجعة", sub: "الأحاديث والتسميع" },
-          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "الجدول", sub: "الصلوات والمتابعة" }
-        ],
-        library: [
-          { id: "quran", icon: SVG.headphones, color: "#00a884", title: "القرآن الصوتي", sub: "تلاوات مختارة" },
-          { id: "adhkar", icon: SVG.adhkar, color: "#7c69ef", title: "الأذكار", sub: "أذكار الصباح والمساء" },
-          { id: "transcripts", icon: SVG.book, color: "#e58e0d", title: "التفريغات", sub: "نصوص الدروس" },
-          { id: "radio", icon: SVG.radio, color: "#e85d75", title: "الإذاعة", sub: "بث مباشر ٢٤/٧" }
-        ],
-        external: [
-          { id: "notes", icon: SVG.notes, color: "#f27405", title: "الملاحظات", sub: "تدوين الفوائد", directUrl: NOTES_URL },
-          { id: "lessons", icon: SVG.folder, color: "#2b90d9", title: "مكتبة الدروس", sub: "ملفات Dropbox", directUrl: DROPBOX_URL }
+          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "الجدول", sub: "الصلوات والمتابعة" },
+          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "الحفظ والمراجعة", sub: "الأحاديث والتسميع" }
         ]
       }
     };
@@ -1784,7 +1773,7 @@
 
     let selectedPlannerTab = "weekly_prayers";
     let selectedWeekDayIdx = getTodayWeekIdx();
-    let selectedTrackerPeriod = null;
+    let selectedTrackerPeriod = "7d";
 
     let isRecPlaying = false;
     let loopRec = false;
@@ -2129,7 +2118,7 @@
       activeSectionId = null;
       selectedBookId = null;
       selectedHadithNumber = null;
-      selectedTrackerPeriod = null;
+      selectedTrackerPeriod = "7d";
       hideMatnForRecall = false;
       document.getElementById("detailView").classList.remove("active");
       document.getElementById("homeView").classList.add("active");
@@ -2153,11 +2142,6 @@
           renderMemorizeBooks();
           return true;
         }
-      }
-      if (activeSectionId === "planner" && selectedPlannerTab === "tracker" && selectedTrackerPeriod !== null) {
-        selectedTrackerPeriod = null;
-        renderPlannerView();
-        return true;
       }
       goHomeScreen();
       return true;
@@ -2228,12 +2212,6 @@
       home.innerHTML = `
         <div class="section-caption">${dict.secMain}</div>
         <div class="featured-grid" id="featuredGrid"></div>
-
-        <div class="section-caption">${dict.secLibrary}</div>
-        <div class="tg-group" id="libraryGroup"></div>
-
-        <div class="section-caption">${dict.secCloud}</div>
-        <div class="tg-group" id="externalGroup"></div>
       `;
 
       const featuredGrid = document.getElementById("featuredGrid");
@@ -2257,30 +2235,6 @@
         card.onclick = () => { haptic("light"); openSection(item); };
         featuredGrid.appendChild(card);
       });
-
-      const buildGroup = (containerId, list, isExternal) => {
-        const group = document.getElementById(containerId);
-        list.forEach((item) => {
-          const row = document.createElement("button");
-          row.className = "tg-row";
-          row.innerHTML = `
-            <span class="tg-row-icon" style="background:${item.color};">${item.icon}</span>
-            <div class="tg-row-body">
-              <div class="tg-row-title">${item.title}</div>
-              <div class="tg-row-sub">${item.sub}</div>
-            </div>
-            <span class="tg-row-trailing">${isExternal ? SVG.external : SVG.chevron}</span>
-          `;
-          row.onclick = () => {
-            if (item.directUrl) openExternalLink(item.directUrl);
-            else { haptic("light"); openSection(item); }
-          };
-          group.appendChild(row);
-        });
-      };
-
-      buildGroup("libraryGroup", dict.library, false);
-      buildGroup("externalGroup", dict.external, true);
     }
 
     function renderPlannerView() {
@@ -2299,14 +2253,13 @@
       document.getElementById("segScheduleBtn").onclick = () => {
         haptic("selection");
         selectedPlannerTab = "weekly_prayers";
-        selectedTrackerPeriod = null;
         renderPlannerView();
       };
 
       document.getElementById("segTrackerBtn").onclick = () => {
         haptic("selection");
         selectedPlannerTab = "tracker";
-        selectedTrackerPeriod = null;
+        if (!selectedTrackerPeriod) selectedTrackerPeriod = "7d";
         renderPlannerView();
       };
 
@@ -2501,42 +2454,14 @@
       const dict = i18n[currentLang];
       const container = document.getElementById("plannerInner");
       const cal = getCalendarMonthContext();
-
-      if (!selectedTrackerPeriod) {
-        container.innerHTML = `
-          <div class="section-caption" style="margin-top:0; padding-left:4px;">${dict.trackerChoosePeriod}</div>
-          <div class="tracker-mode-grid">
-            <button type="button" class="tracker-mode-card" id="pickPeriod7dBtn">
-              <span class="tracker-mode-title">${dict.trackerMode7dTitle}</span>
-              <span class="tracker-mode-sub">${dict.trackerMode7dSub}</span>
-            </button>
-            <button type="button" class="tracker-mode-card" id="pickPeriodMonthBtn">
-              <span class="tracker-mode-title">${dict.trackerModeMonthTitle}</span>
-              <span class="tracker-mode-sub">${escapeHtml(cal.formattedMonth)} (${cal.daysInMonth})</span>
-            </button>
-          </div>
-        `;
-
-        document.getElementById("pickPeriod7dBtn").onclick = () => {
-          haptic("light");
-          selectedTrackerPeriod = "7d";
-          pushGuardHistory();
-          renderTrackerInner();
-        };
-
-        document.getElementById("pickPeriodMonthBtn").onclick = () => {
-          haptic("light");
-          selectedTrackerPeriod = "month";
-          pushGuardHistory();
-          renderTrackerInner();
-        };
-        return;
-      }
+      const weekCtx = getWeekColumnsContext();
 
       const isMonth = selectedTrackerPeriod === "month";
-      const columns = isMonth ? cal.dayColumns : getWeekColumnsContext();
+      const columns = isMonth ? cal.dayColumns : weekCtx.columns;
       const dayCount = columns.length;
-      const periodLabel = isMonth ? cal.formattedMonth : dict.trackerMode7dTitle;
+      const periodTitle = isMonth ? cal.formattedGregMonth : dict.trackerMode7dTitle;
+      const hijriSub = isMonth ? cal.hijriRange : weekCtx.hijriRange;
+
       const data = loadTrackerStore(selectedTrackerPeriod);
       const weight = Number(data.pointWeight) || 12.5;
 
@@ -2547,7 +2472,13 @@
       const pct = maxChecks > 0 ? Math.round((totalChecks / maxChecks) * 100) : 0;
 
       const daysHead = columns
-        .map((col) => `<th>${col.weekdayShort}<div style="font-weight:400; font-size:10px;">${col.dayNum}</div></th>`)
+        .map((col) => `
+          <th>
+            <div>${col.weekdayShort}</div>
+            <div style="font-weight:700; font-size:11px; color:var(--text);">${col.dayNum}</div>
+            <div style="font-weight:400; font-size:9.5px; color:var(--text-secondary);">${col.hijriDay}</div>
+          </th>
+        `)
         .join("");
 
       const rowsHtml = data.rows.map((row, rIdx) => {
@@ -2578,21 +2509,21 @@
       }).join("");
 
       container.innerHTML = `
-        <div class="tracker-mode-grid">
-          <button type="button" class="tracker-mode-card ${!isMonth ? "active" : ""}" id="switchTo7dBtn">
-            <span class="tracker-mode-title">${dict.trackerMode7dTitle}</span>
-            <span class="tracker-mode-sub">${dict.trackerMode7dSub}</span>
+        <div class="tracker-period-bar">
+          <button type="button" class="tracker-period-btn ${!isMonth ? "active" : ""}" id="switchTo7dBtn">
+            <span class="tracker-period-title">${dict.trackerMode7dTitle}</span>
+            <span class="tracker-period-sub">${dict.trackerMode7dSub}</span>
           </button>
-          <button type="button" class="tracker-mode-card ${isMonth ? "active" : ""}" id="switchToMonthBtn">
-            <span class="tracker-mode-title">${dict.trackerModeMonthTitle}</span>
-            <span class="tracker-mode-sub">${escapeHtml(cal.formattedMonth)} (${cal.daysInMonth})</span>
+          <button type="button" class="tracker-period-btn ${isMonth ? "active" : ""}" id="switchToMonthBtn">
+            <span class="tracker-period-title">${dict.trackerModeMonthTitle}</span>
+            <span class="tracker-period-sub">${escapeHtml(cal.formattedGregMonth)}</span>
           </button>
         </div>
 
         <div class="surface-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px;">
-            <strong>${escapeHtml(periodLabel)}</strong>
-            <span class="muted">${dayCount} ${isMonth ? "" : dict.trackerMode7dUnit}</span>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <strong>${escapeHtml(periodTitle)}</strong>
+            ${hijriSub ? `<span class="muted" style="font-size:12px;">${escapeHtml(hijriSub)}</span>` : ""}
           </div>
 
           <div class="kpi-strip">
@@ -3314,7 +3245,7 @@
       resetAbPoints();
       resetPdfState();
       activeSectionId = item.id;
-      selectedTrackerPeriod = null;
+      selectedTrackerPeriod = "7d";
       pushGuardHistory();
       syncBackButtonAndGuard();
 
@@ -3334,8 +3265,7 @@
     function refreshCurrentScreenText() {
       const dict = i18n[currentLang];
       if (!activeSectionId) return;
-      const all = [...dict.featured, ...dict.library, ...dict.external];
-      const found = all.find((x) => x.id === activeSectionId);
+      const found = dict.featured.find((x) => x.id === activeSectionId);
       if (found) document.getElementById("detailTitle").textContent = found.title;
 
       if (activeSectionId === "memorize") {
