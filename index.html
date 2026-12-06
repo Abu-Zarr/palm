@@ -404,6 +404,54 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
     }
 
+    /* Tracker Period Chooser */
+    .tracker-mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .tracker-mode-card {
+      background: var(--surface);
+      border: none;
+      border-radius: var(--radius-card);
+      padding: 14px;
+      text-align: start;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 0 0 1.5px transparent inset;
+      transition: background-color var(--theme-ease), color var(--theme-ease), box-shadow 0.16s ease, transform 0.14s ease;
+    }
+
+    .tracker-mode-card:active {
+      transform: scale(0.97);
+    }
+
+    .tracker-mode-card.active {
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1.5px var(--accent) inset;
+    }
+
+    .tracker-mode-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .tracker-mode-card.active .tracker-mode-title {
+      color: var(--accent);
+    }
+
+    .tracker-mode-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
     /* ==================== MEMORIZATION ==================== */
     .mem-summary-bar {
       display: grid;
@@ -1268,24 +1316,108 @@
       };
     }
 
-    function loadTrackerData() {
-      try {
-        const raw = localStorage.getItem("palm_tracker_v1");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.rows)) return parsed;
-        }
-      } catch (_) {}
-      const defaults = i18n[currentLang].trackerDefaultGoals.map((title, idx) => ({
-        id: "g_" + idx + "_" + Date.now(),
-        title,
-        days: Array(14).fill(false)
-      }));
-      return { pointWeight: 12.5, rows: defaults };
+    function getCalendarMonthContext(now = new Date()) {
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+      const monthLabel = now.toLocaleDateString(
+        currentLang === "ar" ? "ar-SA" : (currentLang === "en" ? "en-US" : "ru-RU"),
+        { month: "long", year: "numeric" }
+      );
+      const formattedMonth = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
+      const dayColumns = Array.from({ length: daysInMonth }, (_, idx) => {
+        const dayNum = idx + 1;
+        const jsDay = new Date(year, month, dayNum).getDay();
+        const monIdx = jsDay === 0 ? 6 : jsDay - 1;
+        return {
+          dayNum,
+          weekdayShort: i18n[currentLang].weekDaysShort[monIdx]
+        };
+      });
+      return { year, month, daysInMonth, monthKey, formattedMonth, dayColumns };
     }
 
-    function saveTrackerData(data) {
-      try { localStorage.setItem("palm_tracker_v1", JSON.stringify(data)); } catch (_) {}
+    function getWeekColumnsContext(now = new Date()) {
+      const jsDay = now.getDay();
+      const monIdx = jsDay === 0 ? 6 : jsDay - 1;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - monIdx);
+      return Array.from({ length: 7 }, (_, idx) => {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
+        return {
+          dayNum: d.getDate(),
+          weekdayShort: i18n[currentLang].weekDaysShort[idx]
+        };
+      });
+    }
+
+    function createDefaultTrackerRows(dayCount) {
+      return i18n[currentLang].trackerDefaultGoals.map((title, idx) => ({
+        id: "g_" + idx + "_" + Date.now() + "_" + idx,
+        title,
+        days: Array(dayCount).fill(false)
+      }));
+    }
+
+    function normalizeTrackerRows(rows, dayCount) {
+      return (Array.isArray(rows) ? rows : []).map((row, idx) => {
+        const prevDays = Array.isArray(row.days) ? row.days : [];
+        const nextDays = Array.from({ length: dayCount }, (_, dIdx) => Boolean(prevDays[dIdx]));
+        return {
+          id: row.id || ("g_" + idx + "_" + Date.now()),
+          title: String(row.title || ""),
+          days: nextDays
+        };
+      });
+    }
+
+    function loadTrackerStore(periodMode) {
+      const cal = getCalendarMonthContext();
+      const dayCount = periodMode === "month" ? cal.daysInMonth : 7;
+      const storageKey = periodMode === "month"
+        ? `palm_tracker_month_${cal.monthKey}_v1`
+        : "palm_tracker_7d_v1";
+
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.rows)) {
+            return {
+              pointWeight: Number(parsed.pointWeight) >= 0 ? Number(parsed.pointWeight) : 12.5,
+              rows: normalizeTrackerRows(parsed.rows, dayCount)
+            };
+          }
+        }
+      } catch (_) {}
+
+      if (periodMode === "month") {
+        try {
+          const legacyRaw = localStorage.getItem("palm_tracker_v1");
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            if (legacy && Array.isArray(legacy.rows) && legacy.rows.length > 0) {
+              return {
+                pointWeight: Number(legacy.pointWeight) >= 0 ? Number(legacy.pointWeight) : 12.5,
+                rows: normalizeTrackerRows(legacy.rows, dayCount)
+              };
+            }
+          }
+        } catch (_) {}
+      }
+
+      return {
+        pointWeight: 12.5,
+        rows: createDefaultTrackerRows(dayCount)
+      };
+    }
+
+    function saveTrackerStore(periodMode, data) {
+      const cal = getCalendarMonthContext();
+      const storageKey = periodMode === "month"
+        ? `palm_tracker_month_${cal.monthKey}_v1`
+        : "palm_tracker_7d_v1";
+      try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch (_) {}
     }
 
     function loadWeeklyScheduleData() {
@@ -1375,7 +1507,12 @@
         prevHadith: "Предыдущий",
         nextHadith: "Следующий",
         segSchedule: "День по намазам",
-        segTracker: "Трекер (14 дн.)",
+        segTracker: "Трекер",
+        trackerChoosePeriod: "Выберите период трекера",
+        trackerMode7dTitle: "На 7 дн.",
+        trackerMode7dSub: "Текущая неделя (7 дней)",
+        trackerModeMonthTitle: "На календарный месяц",
+        trackerMode7dUnit: "7 дн.",
         nowBadge: "Сейчас",
         copyFromMonBtn: "Из ПН",
         clearDayBtn: "Очистить",
@@ -1383,7 +1520,6 @@
         quickPresets: ["Коран: хифз", "Азкары", "Урок", "Повторение матна", "Спорт"],
         trackerGoalCol: "Цель / Дело",
         trackerDragHint: "Потяните за значок слева от дела, чтобы изменить порядок",
-        trackerDaysLabels: ["пт", "сб", "вс", "пн", "вт", "ср", "чт", "пт", "сб", "вс", "пн", "вт", "ср", "чт"],
         trackerDoneCount: "Выполнено",
         trackerPointsTotal: "Баллы",
         trackerProgress: "Прогресс",
@@ -1473,7 +1609,12 @@
         prevHadith: "Previous",
         nextHadith: "Next",
         segSchedule: "Prayer Schedule",
-        segTracker: "Tracker (14d)",
+        segTracker: "Tracker",
+        trackerChoosePeriod: "Choose tracker period",
+        trackerMode7dTitle: "7 Days",
+        trackerMode7dSub: "Current week (7 days)",
+        trackerModeMonthTitle: "Calendar Month",
+        trackerMode7dUnit: "7d",
         nowBadge: "Now",
         copyFromMonBtn: "From Mon",
         clearDayBtn: "Clear",
@@ -1481,7 +1622,6 @@
         quickPresets: ["Quran Hifz", "Adhkar", "Lesson", "Matn Review", "Sport"],
         trackerGoalCol: "Goal / Task",
         trackerDragHint: "Drag the handle on the left to reorder goals",
-        trackerDaysLabels: ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"],
         trackerDoneCount: "Done",
         trackerPointsTotal: "Points",
         trackerProgress: "Progress",
@@ -1571,7 +1711,12 @@
         prevHadith: "السابق",
         nextHadith: "التالي",
         segSchedule: "جدول الصلوات",
-        segTracker: "المتابعة (١٤ يومًا)",
+        segTracker: "المتابعة",
+        trackerChoosePeriod: "اختر مدة المتابعة",
+        trackerMode7dTitle: "٧ أيام",
+        trackerMode7dSub: "الأسبوع الحالي (٧ أيام)",
+        trackerModeMonthTitle: "شهر ميلادي",
+        trackerMode7dUnit: "٧ أ.",
         nowBadge: "الآن",
         copyFromMonBtn: "من الإثنين",
         clearDayBtn: "مسح",
@@ -1579,7 +1724,6 @@
         quickPresets: ["حفظ القرآن", "الأذكار", "درس", "مراجعة المتن", "رياضة"],
         trackerGoalCol: "الهدف / العمل",
         trackerDragHint: "اسحب المقبض بجانب الهدف لتغيير الترتيب",
-        trackerDaysLabels: ["جم", "سب", "أح", "إث", "ثل", "أر", "خم", "جم", "سب", "أح", "إث", "ثل", "أر", "خم"],
         trackerDoneCount: "المنجز",
         trackerPointsTotal: "النقاط",
         trackerProgress: "الإنجاز",
@@ -1640,6 +1784,7 @@
 
     let selectedPlannerTab = "weekly_prayers";
     let selectedWeekDayIdx = getTodayWeekIdx();
+    let selectedTrackerPeriod = null;
 
     let isRecPlaying = false;
     let loopRec = false;
@@ -1984,6 +2129,7 @@
       activeSectionId = null;
       selectedBookId = null;
       selectedHadithNumber = null;
+      selectedTrackerPeriod = null;
       hideMatnForRecall = false;
       document.getElementById("detailView").classList.remove("active");
       document.getElementById("homeView").classList.add("active");
@@ -2007,6 +2153,11 @@
           renderMemorizeBooks();
           return true;
         }
+      }
+      if (activeSectionId === "planner" && selectedPlannerTab === "tracker" && selectedTrackerPeriod !== null) {
+        selectedTrackerPeriod = null;
+        renderPlannerView();
+        return true;
       }
       goHomeScreen();
       return true;
@@ -2140,7 +2291,7 @@
       box.innerHTML = `
         <div class="segmented">
           <button class="seg-btn ${selectedPlannerTab === "weekly_prayers" ? "active" : ""}" id="segScheduleBtn">${dict.segSchedule}</button>
-          <button class="seg-btn ${selectedPlannerTab === "tracker_14" ? "active" : ""}" id="segTrackerBtn">${dict.segTracker}</button>
+          <button class="seg-btn ${selectedPlannerTab === "tracker" ? "active" : ""}" id="segTrackerBtn">${dict.segTracker}</button>
         </div>
         <div id="plannerInner"></div>
       `;
@@ -2148,17 +2299,19 @@
       document.getElementById("segScheduleBtn").onclick = () => {
         haptic("selection");
         selectedPlannerTab = "weekly_prayers";
+        selectedTrackerPeriod = null;
         renderPlannerView();
       };
 
       document.getElementById("segTrackerBtn").onclick = () => {
         haptic("selection");
-        selectedPlannerTab = "tracker_14";
+        selectedPlannerTab = "tracker";
+        selectedTrackerPeriod = null;
         renderPlannerView();
       };
 
       if (selectedPlannerTab === "weekly_prayers") renderWeeklyPrayersInner();
-      else renderTracker14Inner();
+      else renderTrackerInner();
     }
 
     function renderWeeklyPrayersInner() {
@@ -2344,20 +2497,57 @@
       };
     }
 
-    function renderTracker14Inner() {
+    function renderTrackerInner() {
       const dict = i18n[currentLang];
       const container = document.getElementById("plannerInner");
-      const data = loadTrackerData();
+      const cal = getCalendarMonthContext();
+
+      if (!selectedTrackerPeriod) {
+        container.innerHTML = `
+          <div class="section-caption" style="margin-top:0; padding-left:4px;">${dict.trackerChoosePeriod}</div>
+          <div class="tracker-mode-grid">
+            <button type="button" class="tracker-mode-card" id="pickPeriod7dBtn">
+              <span class="tracker-mode-title">${dict.trackerMode7dTitle}</span>
+              <span class="tracker-mode-sub">${dict.trackerMode7dSub}</span>
+            </button>
+            <button type="button" class="tracker-mode-card" id="pickPeriodMonthBtn">
+              <span class="tracker-mode-title">${dict.trackerModeMonthTitle}</span>
+              <span class="tracker-mode-sub">${escapeHtml(cal.formattedMonth)} (${cal.daysInMonth})</span>
+            </button>
+          </div>
+        `;
+
+        document.getElementById("pickPeriod7dBtn").onclick = () => {
+          haptic("light");
+          selectedTrackerPeriod = "7d";
+          pushGuardHistory();
+          renderTrackerInner();
+        };
+
+        document.getElementById("pickPeriodMonthBtn").onclick = () => {
+          haptic("light");
+          selectedTrackerPeriod = "month";
+          pushGuardHistory();
+          renderTrackerInner();
+        };
+        return;
+      }
+
+      const isMonth = selectedTrackerPeriod === "month";
+      const columns = isMonth ? cal.dayColumns : getWeekColumnsContext();
+      const dayCount = columns.length;
+      const periodLabel = isMonth ? cal.formattedMonth : dict.trackerMode7dTitle;
+      const data = loadTrackerStore(selectedTrackerPeriod);
       const weight = Number(data.pointWeight) || 12.5;
 
       let totalChecks = 0;
-      const maxChecks = data.rows.length * 14;
+      const maxChecks = data.rows.length * dayCount;
       data.rows.forEach((r) => r.days.forEach((d) => { if (d) totalChecks += 1; }));
       const totalPoints = Number((totalChecks * weight).toFixed(1));
       const pct = maxChecks > 0 ? Math.round((totalChecks / maxChecks) * 100) : 0;
 
-      const daysHead = dict.trackerDaysLabels
-        .map((lbl, idx) => `<th>${lbl}<div style="font-weight:400; font-size:10px;">${idx + 1}</div></th>`)
+      const daysHead = columns
+        .map((col) => `<th>${col.weekdayShort}<div style="font-weight:400; font-size:10px;">${col.dayNum}</div></th>`)
         .join("");
 
       const rowsHtml = data.rows.map((row, rIdx) => {
@@ -2382,13 +2572,29 @@
               </div>
             </td>
             ${cells}
-            <td style="font-weight:600; color:var(--accent);">${rowCount}/14</td>
+            <td style="font-weight:600; color:var(--accent);">${rowCount}/${dayCount}</td>
           </tr>
         `;
       }).join("");
 
       container.innerHTML = `
+        <div class="tracker-mode-grid">
+          <button type="button" class="tracker-mode-card ${!isMonth ? "active" : ""}" id="switchTo7dBtn">
+            <span class="tracker-mode-title">${dict.trackerMode7dTitle}</span>
+            <span class="tracker-mode-sub">${dict.trackerMode7dSub}</span>
+          </button>
+          <button type="button" class="tracker-mode-card ${isMonth ? "active" : ""}" id="switchToMonthBtn">
+            <span class="tracker-mode-title">${dict.trackerModeMonthTitle}</span>
+            <span class="tracker-mode-sub">${escapeHtml(cal.formattedMonth)} (${cal.daysInMonth})</span>
+          </button>
+        </div>
+
         <div class="surface-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px;">
+            <strong>${escapeHtml(periodLabel)}</strong>
+            <span class="muted">${dayCount} ${isMonth ? "" : dict.trackerMode7dUnit}</span>
+          </div>
+
           <div class="kpi-strip">
             <div class="kpi-item">
               <div class="kpi-num">${totalChecks}/${maxChecks}</div>
@@ -2441,6 +2647,20 @@
         </div>
       `;
 
+      document.getElementById("switchTo7dBtn").onclick = () => {
+        if (selectedTrackerPeriod === "7d") return;
+        haptic("selection");
+        selectedTrackerPeriod = "7d";
+        renderTrackerInner();
+      };
+
+      document.getElementById("switchToMonthBtn").onclick = () => {
+        if (selectedTrackerPeriod === "month") return;
+        haptic("selection");
+        selectedTrackerPeriod = "month";
+        renderTrackerInner();
+      };
+
       const tbody = document.getElementById("trackerTableBody");
       if (tbody) {
         let draggingIdx = null;
@@ -2451,7 +2671,7 @@
           tbody.querySelectorAll("tr[data-tracker-row]").forEach((tr) => tr.classList.remove("row-dragging"));
           draggingIdx = null;
           activeHandle = null;
-          renderTracker14Inner();
+          renderTrackerInner();
         };
 
         tbody.querySelectorAll("[data-drag-r]").forEach((handle) => {
@@ -2482,10 +2702,10 @@
               const midY = rect.top + rect.height / 2;
               if ((i < draggingIdx && clientY < midY) || (i > draggingIdx && clientY > midY)) {
                 haptic("selection");
-                const currentData = loadTrackerData();
+                const currentData = loadTrackerStore(selectedTrackerPeriod);
                 const [moved] = currentData.rows.splice(draggingIdx, 1);
                 currentData.rows.splice(i, 0, moved);
-                saveTrackerData(currentData);
+                saveTrackerStore(selectedTrackerPeriod, currentData);
 
                 if (i < draggingIdx) tbody.insertBefore(currentTr, allTrs[i]);
                 else tbody.insertBefore(currentTr, allTrs[i].nextSibling);
@@ -2509,11 +2729,11 @@
           haptic("selection");
           const r = Number(btn.getAttribute("data-r"));
           const d = Number(btn.getAttribute("data-d"));
-          const current = loadTrackerData();
+          const current = loadTrackerStore(selectedTrackerPeriod);
           if (current.rows[r]) {
             current.rows[r].days[d] = !current.rows[r].days[d];
-            saveTrackerData(current);
-            renderTracker14Inner();
+            saveTrackerStore(selectedTrackerPeriod, current);
+            renderTrackerInner();
           }
         };
       });
@@ -2522,10 +2742,10 @@
         btn.onclick = () => {
           haptic("light");
           const r = Number(btn.getAttribute("data-del-r"));
-          const current = loadTrackerData();
+          const current = loadTrackerStore(selectedTrackerPeriod);
           current.rows.splice(r, 1);
-          saveTrackerData(current);
-          renderTracker14Inner();
+          saveTrackerStore(selectedTrackerPeriod, current);
+          renderTrackerInner();
         };
       });
 
@@ -2534,26 +2754,26 @@
         const val = inp ? inp.value.trim() : "";
         if (!val) return;
         haptic("light");
-        const current = loadTrackerData();
-        current.rows.push({ id: "g_" + Date.now(), title: val, days: Array(14).fill(false) });
-        saveTrackerData(current);
-        renderTracker14Inner();
+        const current = loadTrackerStore(selectedTrackerPeriod);
+        current.rows.push({ id: "g_" + Date.now(), title: val, days: Array(dayCount).fill(false) });
+        saveTrackerStore(selectedTrackerPeriod, current);
+        renderTrackerInner();
       };
 
       document.getElementById("pointWeightInput").addEventListener("change", (e) => {
         const val = parseFloat(e.target.value);
-        const current = loadTrackerData();
+        const current = loadTrackerStore(selectedTrackerPeriod);
         current.pointWeight = isFinite(val) && val >= 0 ? val : 12.5;
-        saveTrackerData(current);
-        renderTracker14Inner();
+        saveTrackerStore(selectedTrackerPeriod, current);
+        renderTrackerInner();
       });
 
       document.getElementById("resetTrackerChecksBtn").onclick = () => {
         haptic("light");
-        const current = loadTrackerData();
-        current.rows.forEach((r) => { r.days = Array(14).fill(false); });
-        saveTrackerData(current);
-        renderTracker14Inner();
+        const current = loadTrackerStore(selectedTrackerPeriod);
+        current.rows.forEach((r) => { r.days = Array(dayCount).fill(false); });
+        saveTrackerStore(selectedTrackerPeriod, current);
+        renderTrackerInner();
       };
     }
 
@@ -3094,6 +3314,7 @@
       resetAbPoints();
       resetPdfState();
       activeSectionId = item.id;
+      selectedTrackerPeriod = null;
       pushGuardHistory();
       syncBackButtonAndGuard();
 
