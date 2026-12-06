@@ -182,6 +182,18 @@
       transition: color var(--theme-ease);
     }
 
+    /* Directional SVG Chevrons — cleanly mirrored in RTL without Unicode bidi flip bugs */
+    .dir-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    html[dir="rtl"] .dir-chevron {
+      transform: scaleX(-1);
+    }
+
     /* Home Stacked Cards — raised upper-middle placement, left-aligned subtitle */
     #homeView.active {
       flex: 1;
@@ -245,20 +257,11 @@
 
     .hero-chevron {
       color: var(--text-secondary);
-      font-size: 22px;
-      font-weight: 400;
-      line-height: 1;
-      flex-shrink: 0;
       padding-inline-start: 4px;
     }
 
     .section-chevron {
       color: var(--text-secondary);
-      font-size: 20px;
-      font-weight: 400;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
     }
 
     .hero-sub {
@@ -1184,8 +1187,8 @@
       brain: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>`,
       calendar: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`,
       book: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
-      chevron: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
-      chevronLeft: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+      chevron: `<span class="dir-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>`,
+      chevronLeft: `<span class="dir-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>`,
       external: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>`,
       play: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
       pause: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
@@ -1533,10 +1536,6 @@
     function getTodayWeekIdx() {
       const jsDay = new Date().getDay();
       return jsDay === 0 ? 6 : jsDay - 1;
-    }
-
-    function getSectionArrow() {
-      return currentLang === "ar" ? "‹" : "›";
     }
 
     const i18n = {
@@ -2228,7 +2227,6 @@
       const home = document.getElementById("homeView");
       home.innerHTML = `<div class="featured-grid" id="featuredGrid"></div>`;
 
-      const arrow = getSectionArrow();
       const featuredGrid = document.getElementById("featuredGrid");
       dict.featured.forEach((item) => {
         const card = document.createElement("button");
@@ -2237,7 +2235,7 @@
           <div class="hero-header-row">
             <div class="hero-badge-icon" style="background:${item.color};">${item.icon}</div>
             <div class="hero-title">${item.title}</div>
-            <span class="hero-chevron" aria-hidden="true">${arrow}</span>
+            <span class="hero-chevron">${SVG.chevron}</span>
           </div>
           ${item.sub ? `<div class="hero-sub">${item.sub}</div>` : ""}
         `;
@@ -2728,7 +2726,6 @@
 
       const dict = i18n[currentLang];
       const box = document.getElementById("detailContent");
-      const arrow = getSectionArrow();
 
       let rows = "";
       MEMORIZE_LIBRARY.forEach((book) => {
@@ -2740,7 +2737,7 @@
               <div class="tg-row-title">${getBookTitle(book)}</div>
               <div class="tg-row-sub">${dict.statMastered}: ${stats.mastered}/${book.items.length} · ${dict.statLearning}: ${stats.learning}</div>
             </div>
-            <span class="tg-row-trailing"><span class="section-chevron" aria-hidden="true">${arrow}</span></span>
+            <span class="tg-row-trailing"><span class="section-chevron">${SVG.chevron}</span></span>
           </button>
         `;
       });
@@ -2882,6 +2879,9 @@
       const hasExplanation = Boolean(streamExplanationUrl);
       if (hasExplanation) ensureExpAudio(streamExplanationUrl);
 
+      const prevArrow = currentLang === "ar" ? "→" : "←";
+      const nextArrow = currentLang === "ar" ? "←" : "→";
+
       const box = document.getElementById("detailContent");
       box.innerHTML = `
         <div class="status-bar">
@@ -2997,10 +2997,10 @@
               ? `
                 <div class="pdf-bar">
                   <div class="pdf-bar-group">
-                    <button class="mini-ctrl-btn" id="pdfPrevBtn">←</button>
+                    <button class="mini-ctrl-btn" id="pdfPrevBtn">${prevArrow}</button>
                     <input type="text" id="pdfPageInput" class="compact-input" value="${pdfCurrentPage}" />
                     <span class="mono-time" id="pdfPageTotal">/ ${pdfTotalPages}</span>
-                    <button class="mini-ctrl-btn" id="pdfNextBtn">→</button>
+                    <button class="mini-ctrl-btn" id="pdfNextBtn">${nextArrow}</button>
                   </div>
                   <div class="pdf-bar-group">
                     <button class="mini-ctrl-btn" id="pdfZoomOutBtn">−</button>
@@ -3019,8 +3019,8 @@
         </div>
 
         <div class="bottom-nav-split">
-          <button class="secondary-pill-btn" id="prevHadithBtn">← ${dict.prevHadith}</button>
-          <button class="secondary-pill-btn" id="nextHadithBtn">${dict.nextHadith} →</button>
+          <button class="secondary-pill-btn" id="prevHadithBtn">${prevArrow} ${dict.prevHadith}</button>
+          <button class="secondary-pill-btn" id="nextHadithBtn">${dict.nextHadith} ${nextArrow}</button>
         </div>
       `;
 
