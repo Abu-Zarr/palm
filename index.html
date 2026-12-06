@@ -25,7 +25,6 @@
       --warning-soft: rgba(229, 142, 13, 0.14);
       --separator: rgba(60, 60, 67, 0.14);
       --destructive: #e53935;
-      --auto-badge-bg: rgba(118, 118, 128, 0.14);
       --theme-ease: 0.38s cubic-bezier(0.22, 1, 0.36, 1);
       --radius-card: 14px;
     }
@@ -48,7 +47,6 @@
       --warning-soft: rgba(245, 166, 35, 0.16);
       --separator: rgba(255, 255, 255, 0.09);
       --destructive: #ef5350;
-      --auto-badge-bg: rgba(255, 255, 255, 0.14);
     }
 
     * {
@@ -163,17 +161,6 @@
     .theme-icon-glyph.is-swapping {
       transform: scale(0.55) rotate(-45deg);
       opacity: 0;
-    }
-
-    .auto-moon-badge {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--auto-badge-bg);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background-color var(--theme-ease);
     }
 
     .ghost-pill:active {
@@ -1144,7 +1131,7 @@
       copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
       sun: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>`,
       moon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z"/></svg>`,
-      autoTheme: `<span class="auto-moon-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z"/></svg></span>`
+      autoTheme: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>`
     };
 
     const NOTES_URL = "https://t.me/PalmaBot/notes";
@@ -1637,12 +1624,13 @@
     };
 
     const langs = ["ru", "en", "ar"];
-    const themeModes = ["auto", "light", "dark"];
+    const themeModes = ["light", "dark", "auto"];
     const speedOptions = [1, 1.25, 1.5];
 
     let currentLang = localStorage.getItem("palm_lang") || "ru";
     if (!i18n[currentLang]) currentLang = "ru";
     let currentTheme = localStorage.getItem("palm_theme") || "auto";
+    if (!themeModes.includes(currentTheme)) currentTheme = "auto";
 
     let activeSectionId = null;
     let selectedBookId = null;
