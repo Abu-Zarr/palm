@@ -27,6 +27,7 @@
       --destructive: #e53935;
       --theme-ease: 0.38s cubic-bezier(0.22, 1, 0.36, 1);
       --radius-card: 14px;
+      --radius-squircle: 10px;
     }
 
     html[data-theme="dark"] {
@@ -180,7 +181,7 @@
       transition: color var(--theme-ease);
     }
 
-    /* Home Featured Cards — lower thumb-friendly placement, title beside icon */
+    /* Home Featured Cards — lower thumb-friendly placement, title beside squircle icon */
     #homeView.active {
       flex: 1;
       display: flex;
@@ -219,13 +220,13 @@
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
     }
 
     .hero-badge-icon {
       width: 34px;
       height: 34px;
-      border-radius: 50%;
+      border-radius: var(--radius-squircle);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -245,6 +246,7 @@
       font-size: 12px;
       color: var(--text-secondary);
       line-height: 1.35;
+      min-height: 16px;
     }
 
     /* Telegram Inset Grouped List */
@@ -284,7 +286,7 @@
     .tg-row-icon {
       width: 32px;
       height: 32px;
-      border-radius: 50%;
+      border-radius: var(--radius-squircle);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1587,8 +1589,8 @@
           { id: "after_isha", name: "После Иша" }
         ],
         featured: [
-          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "Расписание", sub: "День по намазам и трекер" },
-          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Заучивание", sub: "Хадисы, A–B и самопроверка" }
+          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "Расписание", sub: "" },
+          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Заучивание", sub: "Куран, Хадисы и Мутун" }
         ]
       },
       en: {
@@ -1667,8 +1669,8 @@
           { id: "after_isha", name: "After Isha" }
         ],
         featured: [
-          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "Schedule", sub: "Prayer intervals & tracker" },
-          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Memorization", sub: "Hadiths, A–B & recall" }
+          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "Schedule", sub: "" },
+          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Memorization", sub: "Quran, Hadith & Mutun" }
         ]
       },
       ar: {
@@ -1747,8 +1749,8 @@
           { id: "after_isha", name: "بعد العشاء" }
         ],
         featured: [
-          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "الجدول", sub: "الصلوات والمتابعة" },
-          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "الحفظ والمراجعة", sub: "الأحاديث والتسميع" }
+          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "الجدول", sub: "" },
+          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "الحفظ والمراجعة", sub: "القرآن والحديث والمتون" }
         ]
       }
     };
@@ -2208,7 +2210,7 @@
             <div class="hero-badge-icon" style="background:${item.color};">${item.icon}</div>
             <div class="hero-title">${item.title}</div>
           </div>
-          <div class="hero-sub">${item.sub}</div>
+          ${item.sub ? `<div class="hero-sub">${item.sub}</div>` : ""}
         `;
         card.onclick = () => { haptic("light"); openSection(item); };
         featuredGrid.appendChild(card);
