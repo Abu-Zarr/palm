@@ -14,6 +14,7 @@
       --fill-tertiary: rgba(118, 118, 128, 0.12);
       --fill-quaternary: rgba(118, 118, 128, 0.08);
       --text: #000000;
+      --brand-title: #2481cc;
       --text-secondary: #707579;
       --accent: #3390ec;
       --accent-text: #ffffff;
@@ -24,6 +25,8 @@
       --warning-soft: rgba(229, 142, 13, 0.14);
       --separator: rgba(60, 60, 67, 0.14);
       --destructive: #e53935;
+      --auto-badge-bg: rgba(118, 118, 128, 0.14);
+      --theme-ease: 0.38s cubic-bezier(0.22, 1, 0.36, 1);
       --radius-card: 14px;
     }
 
@@ -34,6 +37,7 @@
       --fill-tertiary: rgba(255, 255, 255, 0.11);
       --fill-quaternary: rgba(255, 255, 255, 0.06);
       --text: #f5f9fc;
+      --brand-title: #ffffff;
       --text-secondary: #8a9ba8;
       --accent: #5288c1;
       --accent-text: #ffffff;
@@ -44,6 +48,7 @@
       --warning-soft: rgba(245, 166, 35, 0.16);
       --separator: rgba(255, 255, 255, 0.09);
       --destructive: #ef5350;
+      --auto-badge-bg: rgba(255, 255, 255, 0.14);
     }
 
     * {
@@ -59,7 +64,19 @@
       color: var(--text);
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background-color var(--theme-ease), color var(--theme-ease);
+    }
+
+    .surface-card,
+    .hero-card,
+    .tg-group,
+    .continue-banner,
+    .interval-card,
+    .table-container,
+    .secondary-pill-btn,
+    .ghost-pill,
+    .num-tile {
+      transition: background-color var(--theme-ease), color var(--theme-ease), box-shadow var(--theme-ease), transform 0.14s ease;
     }
 
     button, input, select, textarea {
@@ -82,34 +99,25 @@
       padding: 6px 0 12px;
     }
 
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .app-icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
+    .brand-link-btn {
+      background: transparent;
       border: none;
-      background: var(--accent);
-      color: var(--accent-text);
+      padding: 4px 2px;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.14s ease;
-    }
-
-    .app-icon-btn:active {
-      transform: scale(0.92);
-    }
-
-    .app-name {
-      font-size: 20px;
+      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 22px;
       font-weight: 700;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.35px;
+      line-height: 1.15;
+      color: var(--brand-title);
+      transition: color var(--theme-ease), opacity 0.15s ease, transform 0.14s ease;
+    }
+
+    .brand-link-btn:active {
+      opacity: 0.7;
+      transform: scale(0.97);
     }
 
     .topbar-actions {
@@ -134,8 +142,43 @@
       gap: 5px;
     }
 
+    .theme-icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .theme-icon-glyph {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      transition: transform var(--theme-ease), opacity var(--theme-ease);
+    }
+
+    .theme-icon-glyph.is-swapping {
+      transform: scale(0.55) rotate(-45deg);
+      opacity: 0;
+    }
+
+    .auto-moon-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--auto-badge-bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--theme-ease);
+    }
+
     .ghost-pill:active {
       opacity: 0.72;
+      transform: scale(0.94);
     }
 
     .section-caption {
@@ -144,6 +187,7 @@
       color: var(--accent);
       padding: 0 12px 6px;
       margin-top: 18px;
+      transition: color var(--theme-ease);
     }
 
     .section-caption:first-child {
@@ -169,7 +213,6 @@
       gap: 12px;
       text-align: start;
       cursor: pointer;
-      transition: transform 0.14s ease;
     }
 
     .hero-card:active {
@@ -439,7 +482,6 @@
       justify-content: center;
       gap: 4px;
       cursor: pointer;
-      transition: transform 0.12s ease;
     }
 
     .num-tile:active {
@@ -1036,21 +1078,13 @@
 <body>
   <div class="app">
     <header class="topbar">
-      <div class="topbar-left">
-        <button class="app-icon-btn" id="logoHomeBtn" aria-label="Home">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4"/>
-            <path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3"/>
-            <path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35"/>
-            <path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14"/>
-          </svg>
-        </button>
-        <span class="app-name">Palm</span>
-      </div>
+      <button type="button" class="brand-link-btn" id="logoHomeBtn" aria-label="Palm — Главная">Palm</button>
 
       <div class="topbar-actions">
-        <button class="ghost-pill" id="langBtn">RU</button>
-        <button class="ghost-pill" id="themeBtn" aria-label="Theme"></button>
+        <button type="button" class="ghost-pill" id="langBtn">RU</button>
+        <button type="button" class="ghost-pill theme-icon-btn" id="themeBtn" aria-label="Theme">
+          <span class="theme-icon-glyph" id="themeIconGlyph"></span>
+        </button>
       </div>
     </header>
 
@@ -1108,9 +1142,9 @@
       eyeOff: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`,
       eye: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
       copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
-      sun: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
-      moon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
-      autoTheme: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18Z" fill="currentColor"/></svg>`
+      sun: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>`,
+      moon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z"/></svg>`,
+      autoTheme: `<span class="auto-moon-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z"/></svg></span>`
     };
 
     const NOTES_URL = "https://t.me/PalmaBot/notes";
@@ -1645,6 +1679,7 @@
     let pdfHasError = false;
 
     let ignoreNextPopstate = false;
+    let themeSwapTimer = null;
 
     function resetPdfState() {
       pdfDocInstance = null;
@@ -1998,11 +2033,15 @@
       if (activeSectionId && stepBack()) pushGuardHistory();
     });
 
-    function applyTheme() {
-      const btn = document.getElementById("themeBtn");
-      if (currentTheme === "light") btn.innerHTML = SVG.sun;
-      else if (currentTheme === "dark") btn.innerHTML = SVG.moon;
-      else btn.innerHTML = SVG.autoTheme;
+    function getThemeIconMarkup(mode) {
+      if (mode === "light") return SVG.sun;
+      if (mode === "dark") return SVG.moon;
+      return SVG.autoTheme;
+    }
+
+    function applyTheme(animate = false) {
+      const glyph = document.getElementById("themeIconGlyph");
+      const nextMarkup = getThemeIconMarkup(currentTheme);
 
       let resolved = currentTheme;
       if (currentTheme === "auto") {
@@ -2010,6 +2049,22 @@
         else resolved = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       }
       document.documentElement.setAttribute("data-theme", resolved);
+
+      if (!glyph) return;
+      if (!animate) {
+        glyph.innerHTML = nextMarkup;
+        glyph.classList.remove("is-swapping");
+        return;
+      }
+
+      if (themeSwapTimer) clearTimeout(themeSwapTimer);
+      glyph.classList.add("is-swapping");
+      themeSwapTimer = setTimeout(() => {
+        glyph.innerHTML = nextMarkup;
+        requestAnimationFrame(() => {
+          glyph.classList.remove("is-swapping");
+        });
+      }, 130);
     }
 
     function renderHome() {
@@ -2018,7 +2073,7 @@
       document.documentElement.lang = currentLang;
       document.getElementById("langBtn").textContent = currentLang.toUpperCase();
       document.getElementById("backBtn").innerHTML = `${SVG.chevronLeft}<span>${dict.back}</span>`;
-      applyTheme();
+      applyTheme(false);
       syncBackButtonAndGuard();
 
       const memStats = getBookStats("forty_hadith", 50);
@@ -3102,11 +3157,11 @@
       haptic("selection");
       currentTheme = themeModes[(themeModes.indexOf(currentTheme) + 1) % themeModes.length];
       localStorage.setItem("palm_theme", currentTheme);
-      applyTheme();
+      applyTheme(true);
     };
 
     if (tg && typeof tg.onEvent === "function") {
-      tg.onEvent("themeChanged", applyTheme);
+      tg.onEvent("themeChanged", () => applyTheme(true));
     }
 
     renderHome();
