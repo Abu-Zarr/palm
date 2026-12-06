@@ -87,7 +87,7 @@
     .app {
       max-width: 520px;
       margin: 0 auto;
-      padding: 10px 16px 44px;
+      padding: 10px 14px 44px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -182,7 +182,7 @@
       transition: color var(--theme-ease);
     }
 
-    /* Directional SVG Chevrons — cleanly mirrored in RTL without Unicode bidi flip bugs */
+    /* Directional SVG Chevrons — cleanly mirrored in RTL */
     .dir-chevron {
       display: inline-flex;
       align-items: center;
@@ -194,7 +194,7 @@
       transform: scaleX(-1);
     }
 
-    /* Home Stacked Cards — raised upper-middle placement, left-aligned subtitle */
+    /* Home Stacked Cards */
     #homeView.active {
       flex: 1;
       display: flex;
@@ -213,8 +213,8 @@
       background: var(--surface);
       border: none;
       border-radius: 15px;
-      padding: 15px 16px;
-      min-height: 88px;
+      padding: 16px;
+      min-height: 72px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -429,12 +429,40 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
     }
 
+    /* Compact Week Start Toggle */
+    .week-start-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--fill-tertiary);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .week-start-opt {
+      border: none;
+      background: transparent;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .week-start-opt.active {
+      background: var(--surface-elevated);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
     /* Tracker Period Switcher */
     .tracker-period-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .tracker-period-btn {
@@ -1055,6 +1083,45 @@
       margin-bottom: 12px;
     }
 
+    .month-pager-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 0.5px solid var(--separator);
+      background: var(--surface);
+    }
+
+    .month-pager-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: var(--fill-tertiary);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .month-pager-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .month-pager-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tg-table.is-paged th:not(:first-child):not(:last-child),
+    .tg-table.is-paged td:not(:first-child):not(:last-child) {
+      min-width: 34px;
+    }
+
     .tg-table {
       width: 100%;
       border-collapse: collapse;
@@ -1063,7 +1130,7 @@
 
     .tg-table th,
     .tg-table td {
-      padding: 8px 6px;
+      padding: 7px 3px;
       text-align: center;
       border-bottom: 0.5px solid var(--separator);
       white-space: nowrap;
@@ -1074,25 +1141,40 @@
     }
 
     .tg-table th {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       color: var(--text-secondary);
       background: var(--surface);
       line-height: 1.2;
     }
 
+    .tg-table .check-circle {
+      width: 20px;
+      height: 20px;
+    }
+
     .tg-table th:first-child,
     .tg-table td:first-child {
       position: sticky;
-      left: 0;
+      inset-inline-start: 0;
       background: var(--surface);
       z-index: 2;
       text-align: start;
-      min-width: 155px;
-      max-width: 190px;
+      width: 112px;
+      min-width: 112px;
+      max-width: 118px;
       white-space: normal;
-      padding-left: 10px;
-      border-right: 0.5px solid var(--separator);
+      padding-inline-start: 6px;
+      padding-inline-end: 4px;
+      border-inline-end: 0.5px solid var(--separator);
+    }
+
+    .tracker-goal-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.22;
+      color: var(--text);
+      word-break: break-word;
     }
 
     .row-dragging td {
@@ -1104,8 +1186,8 @@
     }
 
     .grip-btn {
-      width: 22px;
-      height: 24px;
+      width: 18px;
+      height: 22px;
       border: none;
       background: transparent;
       color: var(--text-secondary);
@@ -1194,9 +1276,9 @@
       pause: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
       stop: `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
       repeat: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
-      grip: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg>`,
-      check: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
-      close: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+      grip: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg>`,
+      check: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      close: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
       eyeOff: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`,
       eye: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
       copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
@@ -1337,43 +1419,84 @@
       };
     }
 
-    function getHijriParts(dateObj) {
+    /* ==================== CALENDAR & HIJRI HELPERS ==================== */
+    const HIJRI_MONTHS_I18N = {
+      ru: [
+        "Мухаррам", "Сафар", "Раби аль-авваль", "Раби ас-сани",
+        "Джумада аль-уля", "Джумада ас-сания", "Раджаб", "Шаъбан",
+        "Рамадан", "Шавваль", "Зуль-каъда", "Зуль-хиджа"
+      ],
+      en: [
+        "Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani",
+        "Jumada al-Ula", "Jumada al-Thani", "Rajab", "Sha'ban",
+        "Ramadan", "Shawwal", "Dhu al-Qa'dah", "Dhu al-Hijjah"
+      ],
+      ar: [
+        "محرم", "صفر", "ربيع الأول", "ربيع الآخر",
+        "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان",
+        "رمضان", "شوال", "ذو القعدة", "ذو الحجة"
+      ]
+    };
+
+    function getHijriNumericParts(dateObj) {
       try {
-        const locale = currentLang === "ar" ? "ar-SA-u-ca-islamic-umalqura" : "en-US-u-ca-islamic-umalqura";
-        const parts = new Intl.DateTimeFormat(locale, {
+        const parts = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", {
           day: "numeric",
-          month: "short"
+          month: "numeric",
+          year: "numeric"
         }).formatToParts(dateObj);
-        const dayPart = parts.find((p) => p.type === "day")?.value || "";
-        const monthPart = parts.find((p) => p.type === "month")?.value || "";
-        return { day: dayPart, month: monthPart };
-      } catch (_) {
-        const jd = Math.floor(dateObj.getTime() / 86400000) + 2440587.5;
-        const l = Math.floor(jd) - 1948440 + 10632;
-        const n = Math.floor((l - 1) / 10631);
-        const remL = l - 10631 * n + 354;
-        const j = Math.floor((10985 - remL) / 5316) * Math.floor((50 * remL) / 17719) +
-                  Math.floor(remL / 5670) * Math.floor((43 * remL) / 15238);
-        const remJ = remL - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
-                     Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
-        const hMonth = Math.min(12, Math.max(1, Math.floor((24 * remJ) / 709)));
-        const hDay = Math.min(30, Math.max(1, remJ - Math.floor((709 * hMonth) / 24)));
-        const hMonthsRu = ["Мух", "Саф", "Раб I", "Раб II", "Джум I", "Джум II", "Радж", "Шаъб", "Рам", "Шавв", "Зуль-К", "Зуль-Х"];
-        return { day: String(hDay), month: hMonthsRu[hMonth - 1] || "" };
-      }
+        const day = parseInt(parts.find((p) => p.type === "day")?.value || "1", 10);
+        const month = parseInt(parts.find((p) => p.type === "month")?.value || "1", 10);
+        const year = parseInt(parts.find((p) => p.type === "year")?.value || "1448", 10);
+        if (isFinite(day) && isFinite(month) && isFinite(year)) {
+          return { day, month, year };
+        }
+      } catch (_) {}
+
+      const jd = Math.floor(dateObj.getTime() / 86400000) + 2440587.5;
+      const l = Math.floor(jd) - 1948440 + 10632;
+      const n = Math.floor((l - 1) / 10631);
+      const remL = l - 10631 * n + 354;
+      const j = Math.floor((10985 - remL) / 5316) * Math.floor((50 * remL) / 17719) +
+                Math.floor(remL / 5670) * Math.floor((43 * remL) / 15238);
+      const remJ = remL - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+                   Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+      const month = Math.min(12, Math.max(1, Math.floor((24 * remJ) / 709)));
+      const day = Math.min(30, Math.max(1, remJ - Math.floor((709 * month) / 24)));
+      const year = 30 * n + j - 30;
+      return { day, month, year };
+    }
+
+    function getHijriMonthName(monthNum) {
+      const list = HIJRI_MONTHS_I18N[currentLang] || HIJRI_MONTHS_I18N.ru;
+      return list[Math.max(0, Math.min(11, (monthNum || 1) - 1))];
     }
 
     function formatHijriRangeSummary(datesList) {
       if (!Array.isArray(datesList) || datesList.length === 0) return "";
-      const firstH = getHijriParts(datesList[0]);
-      const lastH = getHijriParts(datesList[datesList.length - 1]);
-      if (!firstH.day || !lastH.day) return "";
+      const firstH = getHijriNumericParts(datesList[0]);
+      const lastH = getHijriNumericParts(datesList[datesList.length - 1]);
+      const m1 = getHijriMonthName(firstH.month);
+      const m2 = getHijriMonthName(lastH.month);
       if (firstH.month === lastH.month) {
         return firstH.day === lastH.day
-          ? `${firstH.day} ${firstH.month}`
-          : `${firstH.day}–${lastH.day} ${firstH.month}`;
+          ? `${firstH.day} ${m1}`
+          : `${firstH.day}–${lastH.day} ${m1}`;
       }
-      return `${firstH.day} ${firstH.month} – ${lastH.day} ${lastH.month}`;
+      return `${firstH.day} ${m1} – ${lastH.day} ${m2}`;
+    }
+
+    function formatGregRangeSummary(datesList) {
+      if (!Array.isArray(datesList) || datesList.length === 0) return "";
+      const locale = currentLang === "ar" ? "ar-SA" : (currentLang === "en" ? "en-US" : "ru-RU");
+      const first = datesList[0];
+      const last = datesList[datesList.length - 1];
+      const m1 = first.toLocaleDateString(locale, { month: "short" });
+      const m2 = last.toLocaleDateString(locale, { month: "short" });
+      if (first.getMonth() === last.getMonth()) {
+        return `${first.getDate()}–${last.getDate()} ${m1} ${last.getFullYear()}`;
+      }
+      return `${first.getDate()} ${m1} – ${last.getDate()} ${m2} ${last.getFullYear()}`;
     }
 
     function getCalendarMonthContext(now = new Date()) {
@@ -1391,10 +1514,10 @@
       const dayColumns = datesList.map((dObj) => {
         const jsDay = dObj.getDay();
         const monIdx = jsDay === 0 ? 6 : jsDay - 1;
-        const h = getHijriParts(dObj);
+        const h = getHijriNumericParts(dObj);
         return {
-          dayNum: dObj.getDate(),
-          hijriDay: h.day,
+          primaryNum: dObj.getDate(),
+          secondaryNum: h.day,
           weekdayShort: i18n[currentLang].weekDaysShort[monIdx]
         };
       });
@@ -1402,21 +1525,63 @@
       return { year, month, daysInMonth, monthKey, formattedGregMonth, hijriRange, dayColumns };
     }
 
+    function getHijriMonthContext(now = new Date()) {
+      const todayH = getHijriNumericParts(now);
+      const datesList = [];
+
+      for (let offset = -32; offset <= 32; offset++) {
+        const dObj = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+        const h = getHijriNumericParts(dObj);
+        if (h.year === todayH.year && h.month === todayH.month) {
+          datesList.push({ date: dObj, hijri: h });
+        }
+      }
+
+      if (datesList.length === 0) {
+        datesList.push({ date: now, hijri: todayH });
+      }
+
+      const monthName = getHijriMonthName(todayH.month);
+      const formattedHijriMonth = `${monthName} ${todayH.year}`;
+      const gregRange = formatGregRangeSummary(datesList.map((x) => x.date));
+      const monthKey = `hijri_${todayH.year}_${String(todayH.month).padStart(2, "0")}`;
+
+      const dayColumns = datesList.map((entry) => {
+        const jsDay = entry.date.getDay();
+        const monIdx = jsDay === 0 ? 6 : jsDay - 1;
+        return {
+          primaryNum: entry.hijri.day,
+          secondaryNum: entry.date.getDate(),
+          weekdayShort: i18n[currentLang].weekDaysShort[monIdx]
+        };
+      });
+
+      return {
+        daysInMonth: datesList.length,
+        monthKey,
+        formattedHijriMonth,
+        gregRange,
+        dayColumns
+      };
+    }
+
     function getWeekColumnsContext(now = new Date()) {
-      const jsDay = now.getDay();
-      const monIdx = jsDay === 0 ? 6 : jsDay - 1;
-      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - monIdx);
+      const jsDay = now.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+      const offset = weekStartDay === "sun" ? jsDay : (jsDay === 0 ? 6 : jsDay - 1);
+      const startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
       const datesList = Array.from({ length: 7 }, (_, idx) =>
-        new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx)
+        new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + idx)
       );
       const hijriRange = formatHijriRangeSummary(datesList);
 
-      const columns = datesList.map((dObj, idx) => {
-        const h = getHijriParts(dObj);
+      const columns = datesList.map((dObj) => {
+        const dJs = dObj.getDay();
+        const monIdx = dJs === 0 ? 6 : dJs - 1;
+        const h = getHijriNumericParts(dObj);
         return {
-          dayNum: dObj.getDate(),
-          hijriDay: h.day,
-          weekdayShort: i18n[currentLang].weekDaysShort[idx]
+          primaryNum: dObj.getDate(),
+          secondaryNum: h.day,
+          weekdayShort: i18n[currentLang].weekDaysShort[monIdx]
         };
       });
 
@@ -1451,12 +1616,29 @@
       });
     }
 
-    function loadTrackerStore(periodMode) {
-      const cal = getCalendarMonthContext();
-      const dayCount = periodMode === "month" ? cal.daysInMonth : 7;
-      const storageKey = periodMode === "month"
-        ? `palm_tracker_month_${cal.monthKey}_v1`
-        : "palm_tracker_7d_v1";
+    function getTrackerStorageInfo(periodMode, calendarSystem) {
+      if (periodMode === "month") {
+        if (calendarSystem === "hijri") {
+          const hCtx = getHijriMonthContext();
+          return {
+            storageKey: `palm_tracker_${hCtx.monthKey}_v1`,
+            dayCount: hCtx.daysInMonth
+          };
+        }
+        const gCtx = getCalendarMonthContext();
+        return {
+          storageKey: `palm_tracker_month_${gCtx.monthKey}_v1`,
+          dayCount: gCtx.daysInMonth
+        };
+      }
+      return {
+        storageKey: weekStartDay === "sun" ? "palm_tracker_7d_sun_v1" : "palm_tracker_7d_v1",
+        dayCount: 7
+      };
+    }
+
+    function loadTrackerStore(periodMode, calendarSystem = "gregorian") {
+      const { storageKey, dayCount } = getTrackerStorageInfo(periodMode, calendarSystem);
 
       try {
         const raw = localStorage.getItem(storageKey);
@@ -1471,7 +1653,7 @@
         }
       } catch (_) {}
 
-      if (periodMode === "month") {
+      if (periodMode === "month" && calendarSystem === "gregorian") {
         try {
           const legacyRaw = localStorage.getItem("palm_tracker_v1");
           if (legacyRaw) {
@@ -1492,11 +1674,8 @@
       };
     }
 
-    function saveTrackerStore(periodMode, data) {
-      const cal = getCalendarMonthContext();
-      const storageKey = periodMode === "month"
-        ? `palm_tracker_month_${cal.monthKey}_v1`
-        : "palm_tracker_7d_v1";
+    function saveTrackerStore(periodMode, calendarSystem, data) {
+      const { storageKey } = getTrackerStorageInfo(periodMode, calendarSystem);
       try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch (_) {}
     }
 
@@ -1536,6 +1715,10 @@
     function getTodayWeekIdx() {
       const jsDay = new Date().getDay();
       return jsDay === 0 ? 6 : jsDay - 1;
+    }
+
+    function getOrderedWeekDayIndices() {
+      return weekStartDay === "sun" ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
     }
 
     const i18n = {
@@ -1583,24 +1766,29 @@
         prevHadith: "Предыдущий",
         nextHadith: "Следующий",
         segSchedule: "День по намазам",
-        segTracker: "Трекер",
-        trackerMode7dTitle: "На 7 дн.",
+        segTracker: "План на день",
+        trackerMode7dTitle: "На 7 дней",
         trackerMode7dSub: "Текущая неделя",
-        trackerModeMonthTitle: "На календарный месяц",
-        trackerMode7dUnit: "7 дн.",
+        trackerModeMonthTitle: "На Месяц",
+        trackerModeMonthSub: "Григорианский / Хиджра",
+        calGregBtn: "Григорианский",
+        calHijriBtn: "По Хиджре",
+        weekStartLabel: "Неделя с:",
+        weekStartMon: "ПН",
+        weekStartSun: "ВС",
         nowBadge: "Сейчас",
-        copyFromMonBtn: "Из ПН",
+        copyFromFirstDayBtn: "Из 1-го дня",
         clearDayBtn: "Очистить",
         slotPlaceholder: "Добавить дело в интервал...",
         quickPresets: ["Коран: хифз", "Азкары", "Урок", "Повторение матна", "Спорт"],
-        trackerGoalCol: "Цель / Дело",
+        trackerGoalCol: "Дела",
         trackerDragHint: "Потяните за значок слева от дела, чтобы изменить порядок",
         trackerDoneCount: "Выполнено",
         trackerPointsTotal: "Баллы",
         trackerProgress: "Прогресс",
         trackerStepWeight: "Вес отметки:",
         trackerPointUnit: "балл.",
-        trackerNewGoalPlaceholder: "Добавить новую цель...",
+        trackerNewGoalPlaceholder: "Добавить новое дело...",
         trackerAddBtn: "Добавить",
         trackerResetBtn: "Сбросить",
         weekDaysShort: ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"],
@@ -1616,7 +1804,7 @@
         ],
         featured: [
           { id: "planner", icon: SVG.calendar, color: "#31b545", title: "Расписание", sub: "" },
-          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Заучивание", sub: "Куран, Хадисы и Мутун" }
+          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Заучивание", sub: "" }
         ]
       },
       en: {
@@ -1663,24 +1851,29 @@
         prevHadith: "Previous",
         nextHadith: "Next",
         segSchedule: "Prayer Schedule",
-        segTracker: "Tracker",
+        segTracker: "Daily Plan",
         trackerMode7dTitle: "7 Days",
         trackerMode7dSub: "Current week",
-        trackerModeMonthTitle: "Calendar Month",
-        trackerMode7dUnit: "7d",
+        trackerModeMonthTitle: "Month",
+        trackerModeMonthSub: "Gregorian / Hijri",
+        calGregBtn: "Gregorian",
+        calHijriBtn: "Hijri",
+        weekStartLabel: "Week starts:",
+        weekStartMon: "MON",
+        weekStartSun: "SUN",
         nowBadge: "Now",
-        copyFromMonBtn: "From Mon",
+        copyFromFirstDayBtn: "From 1st day",
         clearDayBtn: "Clear",
         slotPlaceholder: "Add task to interval...",
         quickPresets: ["Quran Hifz", "Adhkar", "Lesson", "Matn Review", "Sport"],
-        trackerGoalCol: "Goal / Task",
-        trackerDragHint: "Drag the handle on the left to reorder goals",
+        trackerGoalCol: "Tasks",
+        trackerDragHint: "Drag the handle on the left to reorder tasks",
         trackerDoneCount: "Done",
         trackerPointsTotal: "Points",
         trackerProgress: "Progress",
         trackerStepWeight: "Point weight:",
         trackerPointUnit: "pts",
-        trackerNewGoalPlaceholder: "Add a new goal...",
+        trackerNewGoalPlaceholder: "Add a new task...",
         trackerAddBtn: "Add",
         trackerResetBtn: "Reset",
         weekDaysShort: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
@@ -1696,7 +1889,7 @@
         ],
         featured: [
           { id: "planner", icon: SVG.calendar, color: "#31b545", title: "Schedule", sub: "" },
-          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Memorization", sub: "Quran, Hadith & Mutun" }
+          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Memorization", sub: "" }
         ]
       },
       ar: {
@@ -1743,24 +1936,29 @@
         prevHadith: "السابق",
         nextHadith: "التالي",
         segSchedule: "جدول الصلوات",
-        segTracker: "المتابعة",
+        segTracker: "خطة اليوم",
         trackerMode7dTitle: "٧ أيام",
         trackerMode7dSub: "الأسبوع الحالي",
-        trackerModeMonthTitle: "شهر ميلادي",
-        trackerMode7dUnit: "٧ أ.",
+        trackerModeMonthTitle: "شهر",
+        trackerModeMonthSub: "ميلادي / هجري",
+        calGregBtn: "ميلادي",
+        calHijriBtn: "هجري",
+        weekStartLabel: "بداية الأسبوع:",
+        weekStartMon: "إثنين",
+        weekStartSun: "أحد",
         nowBadge: "الآن",
-        copyFromMonBtn: "من الإثنين",
+        copyFromFirstDayBtn: "من اليوم الأول",
         clearDayBtn: "مسح",
         slotPlaceholder: "إضافة مهمة...",
         quickPresets: ["حفظ القرآن", "الأذكار", "درس", "مراجعة المتن", "رياضة"],
-        trackerGoalCol: "الهدف / العمل",
-        trackerDragHint: "اسحب المقبض بجانب الهدف لتغيير الترتيب",
+        trackerGoalCol: "الأعمال",
+        trackerDragHint: "اسحب المقبض بجانب العمل لتغيير الترتيب",
         trackerDoneCount: "المنجز",
         trackerPointsTotal: "النقاط",
         trackerProgress: "الإنجاز",
         trackerStepWeight: "وزن العلامة:",
         trackerPointUnit: "نقطة",
-        trackerNewGoalPlaceholder: "إضافة هدف جديد...",
+        trackerNewGoalPlaceholder: "إضافة عمل جديد...",
         trackerAddBtn: "إضافة",
         trackerResetBtn: "تصفير",
         weekDaysShort: ["إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت", "أحد"],
@@ -1776,7 +1974,7 @@
         ],
         featured: [
           { id: "planner", icon: SVG.calendar, color: "#31b545", title: "الجدول", sub: "" },
-          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "الحفظ والمراجعة", sub: "القرآن والحديث والمتون" }
+          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "الحفظ والمراجعة", sub: "" }
         ]
       }
     };
@@ -1790,6 +1988,17 @@
     let currentTheme = localStorage.getItem("palm_theme") || "auto";
     if (!themeModes.includes(currentTheme)) currentTheme = "auto";
 
+    let weekStartDay = localStorage.getItem("palm_week_start");
+    if (weekStartDay !== "mon" && weekStartDay !== "sun") {
+      weekStartDay = currentLang === "ru" ? "mon" : "sun";
+    }
+
+    function setWeekStartDay(val) {
+      if (val !== "mon" && val !== "sun") return;
+      weekStartDay = val;
+      try { localStorage.setItem("palm_week_start", val); } catch (_) {}
+    }
+
     let activeSectionId = null;
     let selectedBookId = null;
     let selectedHadithNumber = null;
@@ -1799,6 +2008,8 @@
     let selectedPlannerTab = "weekly_prayers";
     let selectedWeekDayIdx = getTodayWeekIdx();
     let selectedTrackerPeriod = "7d";
+    let selectedMonthCalendar = "gregorian";
+    let selectedMonthWeekPage = 0;
 
     let isRecPlaying = false;
     let loopRec = false;
@@ -2144,6 +2355,8 @@
       selectedBookId = null;
       selectedHadithNumber = null;
       selectedTrackerPeriod = "7d";
+      selectedMonthCalendar = "gregorian";
+      selectedMonthWeekPage = 0;
       hideMatnForRecall = false;
       document.getElementById("detailView").classList.remove("active");
       document.getElementById("homeView").classList.add("active");
@@ -2244,6 +2457,31 @@
       });
     }
 
+    function renderWeekStartSwitchHtml() {
+      const dict = i18n[currentLang];
+      return `
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="muted" style="font-size:11.5px;">${dict.weekStartLabel}</span>
+          <div class="week-start-pill">
+            <button type="button" class="week-start-opt ${weekStartDay === "mon" ? "active" : ""}" data-set-week-start="mon">${dict.weekStartMon}</button>
+            <button type="button" class="week-start-opt ${weekStartDay === "sun" ? "active" : ""}" data-set-week-start="sun">${dict.weekStartSun}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindWeekStartSwitch(container, rerenderFn) {
+      container.querySelectorAll("[data-set-week-start]").forEach((btn) => {
+        btn.onclick = () => {
+          const nextStart = btn.getAttribute("data-set-week-start");
+          if (nextStart === weekStartDay) return;
+          haptic("selection");
+          setWeekStartDay(nextStart);
+          rerenderFn();
+        };
+      });
+    }
+
     function renderPlannerView() {
       syncBackButtonAndGuard();
       const dict = i18n[currentLang];
@@ -2295,11 +2533,15 @@
 
       const dayPct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
 
-      const dayPillsHtml = dict.weekDaysShort.map((lbl, idx) => {
-        const dObj = allData["day_" + idx] || {};
+      const orderedDayIndices = getOrderedWeekDayIndices();
+      const firstWeekDayIdx = orderedDayIndices[0];
+
+      const dayPillsHtml = orderedDayIndices.map((dayIdx) => {
+        const lbl = dict.weekDaysShort[dayIdx];
+        const dObj = allData["day_" + dayIdx] || {};
         const hasAny = dict.prayerIntervals.some((iv) => Array.isArray(dObj[iv.id]) && dObj[iv.id].length > 0);
         return `
-          <button class="day-pill ${idx === selectedWeekDayIdx ? "active" : ""} ${hasAny ? "has-tasks" : ""}" data-day-idx="${idx}">
+          <button class="day-pill ${dayIdx === selectedWeekDayIdx ? "active" : ""} ${hasAny ? "has-tasks" : ""}" data-day-idx="${dayIdx}">
             <span>${lbl}</span>
             <span class="day-pill-dot"></span>
           </button>
@@ -2353,17 +2595,22 @@
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:13px; gap:6px; flex-wrap:wrap;">
             <span><strong>${dict.weekDaysFull[selectedWeekDayIdx]}</strong> · <span class="muted">${doneTasks}/${totalTasks} (${dayPct}%)</span></span>
             <div style="display:flex; align-items:center; gap:5px;">
-              ${selectedWeekDayIdx !== 0 ? `<button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="copyFromMonBtn">${SVG.copy}<span>${dict.copyFromMonBtn}</span></button>` : ""}
+              ${selectedWeekDayIdx !== firstWeekDayIdx ? `<button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="copyFromFirstDayBtn">${SVG.copy}<span>${dict.copyFromFirstDayBtn}</span></button>` : ""}
               <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="clearCurrentDayBtn">${dict.clearDayBtn}</button>
             </div>
           </div>
-          <div class="slim-progress">
+          <div class="slim-progress" style="margin-bottom:10px;">
             <div class="slim-progress-bar" style="width:${dayPct}%;"></div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            ${renderWeekStartSwitchHtml()}
           </div>
         </div>
 
         ${blocksHtml}
       `;
+
+      bindWeekStartSwitch(container, renderWeeklyPrayersInner);
 
       container.querySelectorAll("[data-day-idx]").forEach((btn) => {
         btn.onclick = () => {
@@ -2428,15 +2675,15 @@
         };
       });
 
-      const copyMonBtn = document.getElementById("copyFromMonBtn");
-      if (copyMonBtn) {
-        copyMonBtn.onclick = () => {
+      const copyFirstBtn = document.getElementById("copyFromFirstDayBtn");
+      if (copyFirstBtn) {
+        copyFirstBtn.onclick = () => {
           haptic("light");
           const store = loadWeeklyScheduleData();
-          const mon = store["day_0"] || {};
+          const sourceDay = store["day_" + firstWeekDayIdx] || {};
           const cloned = {};
-          Object.keys(mon).forEach((ivId) => {
-            cloned[ivId] = (mon[ivId] || []).map((t, idx) => ({
+          Object.keys(sourceDay).forEach((ivId) => {
+            cloned[ivId] = (sourceDay[ivId] || []).map((t, idx) => ({
               id: "cp_" + Date.now() + "_" + idx,
               text: t.text,
               done: false
@@ -2460,60 +2707,110 @@
     function renderTrackerInner() {
       const dict = i18n[currentLang];
       const container = document.getElementById("plannerInner");
-      const cal = getCalendarMonthContext();
+      const gregCal = getCalendarMonthContext();
+      const hijriCal = getHijriMonthContext();
       const weekCtx = getWeekColumnsContext();
 
       const isMonth = selectedTrackerPeriod === "month";
-      const columns = isMonth ? cal.dayColumns : weekCtx.columns;
-      const dayCount = columns.length;
-      const periodTitle = isMonth ? cal.formattedGregMonth : dict.trackerMode7dTitle;
-      const hijriSub = isMonth ? cal.hijriRange : weekCtx.hijriRange;
+      const isHijriMonth = isMonth && selectedMonthCalendar === "hijri";
 
-      const data = loadTrackerStore(selectedTrackerPeriod);
+      let allColumns = weekCtx.columns;
+      let periodTitle = dict.trackerMode7dTitle;
+      let secondaryRangeSub = weekCtx.hijriRange;
+
+      if (isMonth) {
+        if (isHijriMonth) {
+          allColumns = hijriCal.dayColumns;
+          periodTitle = hijriCal.formattedHijriMonth;
+          secondaryRangeSub = hijriCal.gregRange;
+        } else {
+          allColumns = gregCal.dayColumns;
+          periodTitle = gregCal.formattedGregMonth;
+          secondaryRangeSub = gregCal.hijriRange;
+        }
+      }
+
+      const totalDayCount = allColumns.length;
+      const pageSize = 7;
+      const totalPages = isMonth ? Math.ceil(totalDayCount / pageSize) : 1;
+      if (selectedMonthWeekPage >= totalPages) selectedMonthWeekPage = Math.max(0, totalPages - 1);
+
+      const startIdx = isMonth ? selectedMonthWeekPage * pageSize : 0;
+      const endIdx = isMonth ? Math.min(startIdx + pageSize, totalDayCount) : totalDayCount;
+      const visibleColumns = allColumns.slice(startIdx, endIdx);
+
+      const data = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
       const weight = Number(data.pointWeight) || 12.5;
 
       let totalChecks = 0;
-      const maxChecks = data.rows.length * dayCount;
+      const maxChecks = data.rows.length * totalDayCount;
       data.rows.forEach((r) => r.days.forEach((d) => { if (d) totalChecks += 1; }));
       const totalPoints = Number((totalChecks * weight).toFixed(1));
       const pct = maxChecks > 0 ? Math.round((totalChecks / maxChecks) * 100) : 0;
 
-      const daysHead = columns
+      const daysHead = visibleColumns
         .map((col) => `
           <th>
             <div>${col.weekdayShort}</div>
-            <div style="font-weight:700; font-size:11px; color:var(--text);">${col.dayNum}</div>
-            <div style="font-weight:400; font-size:9.5px; color:var(--text-secondary);">${col.hijriDay}</div>
+            <div style="font-weight:700; font-size:10.5px; color:var(--text);">${col.primaryNum}</div>
+            <div style="font-weight:400; font-size:9px; color:var(--text-secondary);">${col.secondaryNum}</div>
           </th>
         `)
         .join("");
 
       const rowsHtml = data.rows.map((row, rIdx) => {
         const rowCount = row.days.filter(Boolean).length;
-        const cells = row.days.map((checked, dIdx) => `
-          <td>
-            <button class="check-circle ${checked ? "checked" : ""}" data-r="${rIdx}" data-d="${dIdx}">
-              ${SVG.check}
-            </button>
-          </td>
-        `).join("");
+        const cells = visibleColumns.map((_, offset) => {
+          const realDayIdx = startIdx + offset;
+          const checked = Boolean(row.days[realDayIdx]);
+          return `
+            <td>
+              <button class="check-circle ${checked ? "checked" : ""}" data-r="${rIdx}" data-d="${realDayIdx}">
+                ${SVG.check}
+              </button>
+            </td>
+          `;
+        }).join("");
 
         return `
           <tr data-tracker-row="${rIdx}">
             <td>
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:3px;">
+                <div style="display:flex; align-items:center; gap:4px; min-width:0;">
                   <span class="grip-btn" data-drag-r="${rIdx}">${SVG.grip}</span>
-                  <span style="font-weight:500; word-break:break-word;">${escapeHtml(row.title)}</span>
+                  <span class="tracker-goal-text">${escapeHtml(row.title)}</span>
                 </div>
-                <button class="icon-del-btn" data-del-r="${rIdx}">${SVG.close}</button>
+                <button class="icon-del-btn" style="padding:2px;" data-del-r="${rIdx}">${SVG.close}</button>
               </div>
             </td>
             ${cells}
-            <td style="font-weight:600; color:var(--accent);">${rowCount}/${dayCount}</td>
+            <td style="font-weight:600; font-size:11px; color:var(--accent);">${rowCount}/${totalDayCount}</td>
           </tr>
         `;
       }).join("");
+
+      const calendarSwitcherHtml = isMonth ? `
+        <div class="segmented" style="margin-bottom:12px;">
+          <button type="button" class="seg-btn ${selectedMonthCalendar === "gregorian" ? "active" : ""}" id="calGregBtn">${dict.calGregBtn}</button>
+          <button type="button" class="seg-btn ${selectedMonthCalendar === "hijri" ? "active" : ""}" id="calHijriBtn">${dict.calHijriBtn}</button>
+        </div>
+      ` : "";
+
+      const firstVisibleNum = visibleColumns[0]?.primaryNum ?? 1;
+      const lastVisibleNum = visibleColumns[visibleColumns.length - 1]?.primaryNum ?? totalDayCount;
+      const monthPagerHtml = isMonth ? `
+        <div class="month-pager-bar">
+          <button type="button" class="month-pager-btn" id="monthPrevPageBtn" ${selectedMonthWeekPage === 0 ? "disabled" : ""}>
+            ${SVG.chevronLeft}
+          </button>
+          <span class="month-pager-label">
+            ${firstVisibleNum}–${lastVisibleNum} (${selectedMonthWeekPage + 1}/${totalPages})
+          </span>
+          <button type="button" class="month-pager-btn" id="monthNextPageBtn" ${selectedMonthWeekPage >= totalPages - 1 ? "disabled" : ""}>
+            ${SVG.chevron}
+          </button>
+        </div>
+      ` : "";
 
       container.innerHTML = `
         <div class="tracker-period-bar">
@@ -2523,14 +2820,19 @@
           </button>
           <button type="button" class="tracker-period-btn ${isMonth ? "active" : ""}" id="switchToMonthBtn">
             <span class="tracker-period-title">${dict.trackerModeMonthTitle}</span>
-            <span class="tracker-period-sub">${escapeHtml(cal.formattedGregMonth)}</span>
+            <span class="tracker-period-sub">${dict.trackerModeMonthSub}</span>
           </button>
         </div>
 
+        ${calendarSwitcherHtml}
+
         <div class="surface-card">
-          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-            <strong>${escapeHtml(periodTitle)}</strong>
-            ${hijriSub ? `<span class="muted" style="font-size:12px;">${escapeHtml(hijriSub)}</span>` : ""}
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <div>
+              <strong>${escapeHtml(periodTitle)}</strong>
+              ${secondaryRangeSub ? `<div class="muted" style="font-size:12px;">${escapeHtml(secondaryRangeSub)}</div>` : ""}
+            </div>
+            ${!isMonth ? renderWeekStartSwitchHtml() : ""}
           </div>
 
           <div class="kpi-strip">
@@ -2564,8 +2866,9 @@
 
         <p class="muted" style="font-size:12px; padding:0 4px 8px;">${dict.trackerDragHint}</p>
 
-        <div class="table-container">
-          <table class="tg-table">
+        <div class="table-container" id="trackerTableSwipeArea">
+          ${monthPagerHtml}
+          <table class="tg-table ${isMonth ? "is-paged" : ""}">
             <thead>
               <tr>
                 <th>${dict.trackerGoalCol}</th>
@@ -2585,6 +2888,8 @@
         </div>
       `;
 
+      bindWeekStartSwitch(container, renderTrackerInner);
+
       document.getElementById("switchTo7dBtn").onclick = () => {
         if (selectedTrackerPeriod === "7d") return;
         haptic("selection");
@@ -2596,8 +2901,85 @@
         if (selectedTrackerPeriod === "month") return;
         haptic("selection");
         selectedTrackerPeriod = "month";
+        selectedMonthWeekPage = 0;
         renderTrackerInner();
       };
+
+      if (isMonth) {
+        const gregBtn = document.getElementById("calGregBtn");
+        const hijriBtn = document.getElementById("calHijriBtn");
+        if (gregBtn) {
+          gregBtn.onclick = () => {
+            if (selectedMonthCalendar === "gregorian") return;
+            haptic("selection");
+            selectedMonthCalendar = "gregorian";
+            selectedMonthWeekPage = 0;
+            renderTrackerInner();
+          };
+        }
+        if (hijriBtn) {
+          hijriBtn.onclick = () => {
+            if (selectedMonthCalendar === "hijri") return;
+            haptic("selection");
+            selectedMonthCalendar = "hijri";
+            selectedMonthWeekPage = 0;
+            renderTrackerInner();
+          };
+        }
+
+        const prevPageBtn = document.getElementById("monthPrevPageBtn");
+        const nextPageBtn = document.getElementById("monthNextPageBtn");
+        if (prevPageBtn) {
+          prevPageBtn.onclick = () => {
+            if (selectedMonthWeekPage > 0) {
+              haptic("selection");
+              selectedMonthWeekPage -= 1;
+              renderTrackerInner();
+            }
+          };
+        }
+        if (nextPageBtn) {
+          nextPageBtn.onclick = () => {
+            if (selectedMonthWeekPage < totalPages - 1) {
+              haptic("selection");
+              selectedMonthWeekPage += 1;
+              renderTrackerInner();
+            }
+          };
+        }
+
+        const swipeArea = document.getElementById("trackerTableSwipeArea");
+        if (swipeArea) {
+          let touchStartX = 0;
+          let touchStartY = 0;
+          swipeArea.addEventListener("touchstart", (e) => {
+            if (e.touches.length === 1) {
+              touchStartX = e.touches[0].clientX;
+              touchStartY = e.touches[0].clientY;
+            }
+          }, { passive: true });
+
+          swipeArea.addEventListener("touchend", (e) => {
+            if (!touchStartX || e.changedTouches.length !== 1) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            touchStartX = 0;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              const isRtl = document.documentElement.dir === "rtl";
+              const goNext = isRtl ? dx > 0 : dx < 0;
+              if (goNext && selectedMonthWeekPage < totalPages - 1) {
+                haptic("selection");
+                selectedMonthWeekPage += 1;
+                renderTrackerInner();
+              } else if (!goNext && selectedMonthWeekPage > 0) {
+                haptic("selection");
+                selectedMonthWeekPage -= 1;
+                renderTrackerInner();
+              }
+            }
+          }, { passive: true });
+        }
+      }
 
       const tbody = document.getElementById("trackerTableBody");
       if (tbody) {
@@ -2640,10 +3022,10 @@
               const midY = rect.top + rect.height / 2;
               if ((i < draggingIdx && clientY < midY) || (i > draggingIdx && clientY > midY)) {
                 haptic("selection");
-                const currentData = loadTrackerStore(selectedTrackerPeriod);
+                const currentData = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
                 const [moved] = currentData.rows.splice(draggingIdx, 1);
                 currentData.rows.splice(i, 0, moved);
-                saveTrackerStore(selectedTrackerPeriod, currentData);
+                saveTrackerStore(selectedTrackerPeriod, selectedMonthCalendar, currentData);
 
                 if (i < draggingIdx) tbody.insertBefore(currentTr, allTrs[i]);
                 else tbody.insertBefore(currentTr, allTrs[i].nextSibling);
@@ -2667,10 +3049,10 @@
           haptic("selection");
           const r = Number(btn.getAttribute("data-r"));
           const d = Number(btn.getAttribute("data-d"));
-          const current = loadTrackerStore(selectedTrackerPeriod);
+          const current = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
           if (current.rows[r]) {
             current.rows[r].days[d] = !current.rows[r].days[d];
-            saveTrackerStore(selectedTrackerPeriod, current);
+            saveTrackerStore(selectedTrackerPeriod, selectedMonthCalendar, current);
             renderTrackerInner();
           }
         };
@@ -2680,9 +3062,9 @@
         btn.onclick = () => {
           haptic("light");
           const r = Number(btn.getAttribute("data-del-r"));
-          const current = loadTrackerStore(selectedTrackerPeriod);
+          const current = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
           current.rows.splice(r, 1);
-          saveTrackerStore(selectedTrackerPeriod, current);
+          saveTrackerStore(selectedTrackerPeriod, selectedMonthCalendar, current);
           renderTrackerInner();
         };
       });
@@ -2692,25 +3074,25 @@
         const val = inp ? inp.value.trim() : "";
         if (!val) return;
         haptic("light");
-        const current = loadTrackerStore(selectedTrackerPeriod);
-        current.rows.push({ id: "g_" + Date.now(), title: val, days: Array(dayCount).fill(false) });
-        saveTrackerStore(selectedTrackerPeriod, current);
+        const current = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
+        current.rows.push({ id: "g_" + Date.now(), title: val, days: Array(totalDayCount).fill(false) });
+        saveTrackerStore(selectedTrackerPeriod, selectedMonthCalendar, current);
         renderTrackerInner();
       };
 
       document.getElementById("pointWeightInput").addEventListener("change", (e) => {
         const val = parseFloat(e.target.value);
-        const current = loadTrackerStore(selectedTrackerPeriod);
+        const current = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
         current.pointWeight = isFinite(val) && val >= 0 ? val : 12.5;
-        saveTrackerStore(selectedTrackerPeriod, current);
+        saveTrackerStore(selectedTrackerPeriod, selectedMonthCalendar, current);
         renderTrackerInner();
       });
 
       document.getElementById("resetTrackerChecksBtn").onclick = () => {
         haptic("light");
-        const current = loadTrackerStore(selectedTrackerPeriod);
-        current.rows.forEach((r) => { r.days = Array(dayCount).fill(false); });
-        saveTrackerStore(selectedTrackerPeriod, current);
+        const current = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
+        current.rows.forEach((r) => { r.days = Array(totalDayCount).fill(false); });
+        saveTrackerStore(selectedTrackerPeriod, selectedMonthCalendar, current);
         renderTrackerInner();
       };
     }
@@ -3256,6 +3638,8 @@
       resetPdfState();
       activeSectionId = item.id;
       selectedTrackerPeriod = "7d";
+      selectedMonthCalendar = "gregorian";
+      selectedMonthWeekPage = 0;
       pushGuardHistory();
       syncBackButtonAndGuard();
 
