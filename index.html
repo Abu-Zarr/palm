@@ -26,7 +26,7 @@
       --warning-soft: rgba(229, 142, 13, 0.14);
       --separator: rgba(60, 60, 67, 0.14);
       --destructive: #e53935;
-      --theme-ease: 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      --theme-ease: 0.34s cubic-bezier(0.22, 1, 0.36, 1);
       --radius-card: 14px;
       --radius-squircle: 10px;
     }
@@ -63,37 +63,34 @@
       background-color: var(--bg);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
-      min-height: 100vh;
+      min-height: 100dvh;
       transition: background-color var(--theme-ease), color var(--theme-ease);
     }
 
-    .surface-card,
-    .hero-card,
-    .tg-group,
-    .continue-banner,
-    .interval-card,
-    .table-container,
-    .secondary-pill-btn,
-    .ghost-pill,
-    .num-tile {
-      transition: background-color var(--theme-ease), color var(--theme-ease), box-shadow var(--theme-ease), transform 0.14s ease;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      color: inherit;
-    }
+    button, input, select { font-family: inherit; color: inherit; }
 
     .app {
       max-width: 520px;
       margin: 0 auto;
-      padding: 10px 14px 44px;
-      min-height: 100vh;
+      padding: 10px 14px 36px;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
     }
 
-    /* Top Telegram-style Header */
+    /* Когда открыт ридер книги — переходим в полноэкранный режим без лишних отступов */
+    body.reader-open .app {
+      max-width: 560px;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body.reader-open .topbar {
+      display: none;
+    }
+
+    /* Top Telegram Header */
     .topbar {
       direction: ltr;
       display: flex;
@@ -107,26 +104,16 @@
       border: none;
       padding: 4px 2px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 22px;
       font-weight: 700;
       letter-spacing: -0.35px;
-      line-height: 1.15;
       color: var(--brand-title);
-      transition: color var(--theme-ease), opacity 0.15s ease, transform 0.14s ease;
-    }
-
-    .brand-link-btn:active {
-      opacity: 0.7;
-      transform: scale(0.97);
     }
 
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .ghost-pill {
@@ -142,7 +129,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
     }
 
     .theme-icon-btn {
@@ -150,57 +136,24 @@
       height: 34px;
       padding: 0;
       border-radius: 50%;
-      position: relative;
-      overflow: hidden;
     }
 
-    .theme-icon-glyph {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-      transition: transform var(--theme-ease), opacity var(--theme-ease);
+    .ghost-pill:active { opacity: 0.72; transform: scale(0.95); }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeSlideIn 0.16s ease; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .theme-icon-glyph.is-swapping {
-      transform: scale(0.55) rotate(-45deg);
-      opacity: 0;
-    }
-
-    .ghost-pill:active {
-      opacity: 0.72;
-      transform: scale(0.94);
-    }
-
-    .section-caption {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-      padding: 0 12px 6px;
-      margin-top: 18px;
-      transition: color var(--theme-ease);
-    }
-
-    /* Directional SVG Chevrons — cleanly mirrored in RTL */
-    .dir-chevron {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    html[dir="rtl"] .dir-chevron {
-      transform: scaleX(-1);
-    }
-
-    /* Home Stacked Cards */
+    /* Home View */
     #homeView.active {
       flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
-      padding-top: 28px;
+      padding-top: 20px;
     }
 
     .featured-grid {
@@ -214,19 +167,15 @@
       border: none;
       border-radius: 15px;
       padding: 16px;
-      min-height: 72px;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
       gap: 8px;
       text-align: start;
       cursor: pointer;
+      transition: transform 0.14s ease, background-color var(--theme-ease);
     }
 
-    .hero-card:active {
-      transform: scale(0.98);
-    }
+    .hero-card:active { transform: scale(0.98); }
 
     .hero-header-row {
       width: 100%;
@@ -244,6 +193,7 @@
       justify-content: center;
       color: #ffffff;
       flex-shrink: 0;
+      font-size: 18px;
     }
 
     .hero-title {
@@ -251,121 +201,19 @@
       font-size: 19px;
       font-weight: 600;
       letter-spacing: -0.3px;
-      line-height: 1.2;
-      min-width: 0;
-    }
-
-    .hero-chevron {
-      color: var(--text-secondary);
-      padding-inline-start: 4px;
-    }
-
-    .section-chevron {
-      color: var(--text-secondary);
     }
 
     .hero-sub {
       font-size: 13px;
       color: var(--text-secondary);
       line-height: 1.35;
-      text-align: start;
-      width: 100%;
     }
 
-    /* Telegram Inset Grouped List */
-    .tg-group {
-      background: var(--surface);
-      border-radius: var(--radius-card);
-      overflow: hidden;
-    }
-
-    .tg-row {
-      width: 100%;
-      background: transparent;
-      border: none;
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-align: start;
-      cursor: pointer;
-      position: relative;
-    }
-
-    .tg-row:active {
-      background: var(--fill-quaternary);
-    }
-
-    .tg-row:not(:last-child)::after {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      inset-inline-start: 56px;
-      inset-inline-end: 0;
-      height: 0.5px;
-      background: var(--separator);
-    }
-
-    .tg-row-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: var(--radius-squircle);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      flex-shrink: 0;
-    }
-
-    .tg-row-body {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .tg-row-title {
-      font-size: 15.5px;
-      font-weight: 500;
-      line-height: 1.25;
-    }
-
-    .tg-row-sub {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .tg-row-trailing {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-secondary);
-      font-size: 13px;
-      flex-shrink: 0;
-    }
-
-    /* Views */
-    .view {
-      display: none;
-    }
-
-    .view.active {
-      display: block;
-      animation: fadeSlideIn 0.16s ease;
-    }
-
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
+    /* Sub-headers & Grouped Lists */
     .sub-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
       margin-bottom: 8px;
     }
 
@@ -389,400 +237,345 @@
       margin-bottom: 12px;
     }
 
-    .surface-card {
+    .tg-group {
       background: var(--surface);
       border-radius: var(--radius-card);
-      padding: 14px;
-      margin-bottom: 12px;
+      overflow: hidden;
     }
 
-    .muted {
-      color: var(--text-secondary);
-    }
-
-    /* Segmented Control */
-    .segmented {
+    .tg-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 13px 14px;
       display: flex;
-      background: var(--fill-tertiary);
-      border-radius: 10px;
-      padding: 2px;
-      margin-bottom: 12px;
-    }
-
-    .seg-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 7px 6px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-      transition: background-color 0.16s ease;
-      white-space: nowrap;
-    }
-
-    .seg-btn.active {
-      background: var(--surface-elevated);
-      color: var(--accent);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
-    }
-
-    /* Compact Week Start Toggle */
-    .week-start-pill {
-      display: inline-flex;
       align-items: center;
-      background: var(--fill-tertiary);
-      border-radius: 8px;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .week-start-opt {
-      border: none;
-      background: transparent;
-      padding: 3px 7px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .week-start-opt.active {
-      background: var(--surface-elevated);
-      color: var(--accent);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-    }
-
-    /* Tracker Period Switcher */
-    .tracker-period-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .tracker-period-btn {
-      background: var(--surface);
-      border: none;
-      border-radius: 12px;
-      padding: 10px 12px;
+      gap: 12px;
       text-align: start;
       cursor: pointer;
+      position: relative;
+    }
+
+    .tg-row:active { background: var(--fill-quaternary); }
+
+    .tg-row:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      inset-inline-start: 58px;
+      inset-inline-end: 0;
+      height: 0.5px;
+      background: var(--separator);
+    }
+
+    .tg-row-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-squircle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      font-size: 17px;
+    }
+
+    .tg-row-body { flex: 1; min-width: 0; }
+    .tg-row-title { font-size: 16px; font-weight: 600; }
+    .tg-row-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    .badge-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    /* ==================== ЭКРАН КНИГИ: PDF + ЗУМ + A-B АУДИО ==================== */
+    #bookReaderView.active {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      box-shadow: 0 0 0 1.5px transparent inset;
-      transition: background-color var(--theme-ease), color var(--theme-ease), box-shadow 0.16s ease, transform 0.14s ease;
-    }
-
-    .tracker-period-btn:active {
-      transform: scale(0.97);
-    }
-
-    .tracker-period-btn.active {
-      background: var(--accent-soft);
-      box-shadow: 0 0 0 1.5px var(--accent) inset;
-    }
-
-    .tracker-period-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.25;
-    }
-
-    .tracker-period-btn.active .tracker-period-title {
-      color: var(--accent);
-    }
-
-    .tracker-period-sub {
-      font-size: 11px;
-      color: var(--text-secondary);
-      line-height: 1.25;
-    }
-
-    /* ==================== MEMORIZATION ==================== */
-    .mem-summary-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .mem-stat-box {
-      background: var(--fill-quaternary);
-      border-radius: 11px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-
-    .mem-stat-val {
-      font-size: 16px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .mem-stat-lbl {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 1px;
-    }
-
-    .continue-banner {
+      height: 100dvh;
       width: 100%;
+      position: relative;
+    }
+
+    .reader-topbar {
+      height: 48px;
+      padding: 0 10px;
       background: var(--surface);
-      border: none;
-      border-radius: var(--radius-card);
-      padding: 12px 14px;
-      margin-bottom: 12px;
+      border-bottom: 0.5px solid var(--separator);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      text-align: start;
-      cursor: pointer;
+      gap: 6px;
+      flex-shrink: 0;
+      z-index: 20;
     }
 
-    .continue-banner:active {
-      opacity: 0.85;
-    }
-
-    .numbers-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
-
-    .num-tile {
-      aspect-ratio: 1 / 0.92;
-      background: var(--surface);
+    .reader-back-btn {
       border: none;
-      border-radius: 12px;
+      background: none;
+      color: var(--accent);
       font-size: 15px;
       font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-
-    .num-tile:active {
-      transform: scale(0.93);
-    }
-
-    .num-tile.status-learning {
-      background: var(--warning-soft);
-      color: var(--warning);
-    }
-
-    .num-tile.status-mastered {
-      background: var(--success-soft);
-      color: var(--success);
-    }
-
-    .num-tile-dots {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      height: 5px;
-    }
-
-    .dot-media {
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--accent);
-      opacity: 0.8;
-    }
-
-    .status-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .status-pill-btn {
-      border: none;
-      border-radius: 11px;
-      padding: 9px 6px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--surface);
-      color: var(--text-secondary);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-    }
-
-    .status-pill-btn.active-new {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 0 0 1.5px var(--separator) inset;
-    }
-
-    .status-pill-btn.active-learning {
-      background: var(--warning-soft);
-      color: var(--warning);
-    }
-
-    .status-pill-btn.active-mastered {
-      background: var(--success-soft);
-      color: var(--success);
-    }
-
-    .blind-cover {
-      padding: 28px 16px;
-      text-align: center;
-      background: var(--fill-quaternary);
-      border-radius: 11px;
-    }
-
-    .block-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .media-frame {
-      border-radius: 11px;
-      overflow: hidden;
-      background: var(--fill-quaternary);
-    }
-
-    .media-frame img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .empty-state-box {
-      padding: 20px 14px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-
-    .pdf-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-      padding: 8px 10px;
-      background: var(--fill-quaternary);
-      border-bottom: 0.5px solid var(--separator);
-    }
-
-    .pdf-bar-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .mini-ctrl-btn {
-      height: 28px;
-      min-width: 28px;
-      padding: 0 9px;
-      border-radius: 8px;
-      border: none;
-      background: var(--surface);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-
-    .mini-ctrl-btn:active {
-      opacity: 0.72;
-    }
-
-    .mini-ctrl-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .compact-input {
-      height: 28px;
-      width: 48px;
-      border-radius: 8px;
-      border: none;
-      background: var(--surface);
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .pdf-canvas-area {
-      max-height: 400px;
-      overflow: auto;
-      display: flex;
-      justify-content: center;
-      padding: 12px;
-    }
-
-    .pdf-canvas-area canvas {
-      display: block;
-      border-radius: 6px;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
-    }
-
-    /* Audio Player */
-    .player-transport {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      margin: 6px 0 12px;
-    }
-
-    .play-circle-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: var(--accent-text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      padding: 6px 4px;
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    .play-circle-btn:active {
-      transform: scale(0.93);
+    /* Удобная панель увеличения (A− / 100% / A+) для людей со слабым зрением */
+    .zoom-control-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--fill-tertiary);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
     }
 
-    .skip-circle-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
+    .zoom-step-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .zoom-step-btn:active {
+      background: var(--surface-elevated);
+    }
+
+    .zoom-readout-btn {
+      border: none;
+      background: var(--surface-elevated);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 7px;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .reader-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-tool-btn {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
       border: none;
       background: var(--fill-tertiary);
       color: var(--text);
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .mini-tool-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Плавающий индикатор страницы */
+    .page-float-pill {
+      position: fixed;
+      top: 56px;
+      right: max(14px, calc(50% - 264px));
+      background: rgba(23, 33, 43, 0.75);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 15;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Область прокрутки и масштабирования PDF */
+    .pdf-viewport {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      padding: 10px 8px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    /* При зуме > 100% выравниваем по левому краю, чтобы текст не обрезался при скролле */
+    .pdf-viewport.is-zoomed {
+      align-items: flex-start;
+    }
+
+    .pdf-zoom-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .pdf-page-card {
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.09);
+      overflow: hidden;
+      transition: filter var(--theme-ease);
+    }
+
+    .pdf-viewport[data-paper="dark"] .pdf-page-card {
+      filter: invert(0.91) hue-rotate(180deg) contrast(0.94);
+    }
+
+    .pdf-page-card canvas {
+      display: block;
+    }
+
+    /* Выдвижная сетка хадисов 1–40 */
+    .hadith-grid-drawer {
+      display: none;
+      position: fixed;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 560px;
+      max-height: 62dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-bottom: 1px solid var(--separator);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+      padding: 12px;
+      z-index: 25;
+    }
+
+    .hadith-grid-drawer.open { display: block; }
+
+    .numbers-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .num-tile {
+      height: 44px;
+      background: var(--fill-quaternary);
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .num-tile.status-learning { background: var(--warning-soft); color: var(--warning); }
+    .num-tile.status-mastered { background: var(--success-soft); color: var(--success); }
+
+    /* Выдвижная панель настройки ссылок/файлов */
+    .media-config-drawer {
+      display: none;
+      position: fixed;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--separator);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+      padding: 14px;
+      z-index: 26;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .media-config-drawer.open { display: flex; }
+
+    .cfg-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .cfg-input {
+      flex: 1;
+      border: none;
+      background: var(--fill-tertiary);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .cfg-file-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ==================== НИЖНИЙ ДОК-ПЛЕЕР С ТОЧКАМИ A И B ==================== */
+    .audio-dock {
+      background: var(--surface);
+      border-top: 0.5px solid var(--separator);
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .ab-fine-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--accent-soft);
+      border-radius: 9px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+    }
+
+    .ab-fine-bar.visible { display: flex; }
+
+    .nudge-group { display: flex; align-items: center; gap: 4px; }
+
+    .nudge-btn {
+      border: none;
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 6px;
       cursor: pointer;
     }
 
@@ -792,2912 +585,954 @@
       gap: 8px;
     }
 
-    .tg-slider {
-      flex: 1;
-      accent-color: var(--accent);
-      height: 4px;
-      cursor: pointer;
-    }
-
-    .mono-time {
+    .time-lbl {
       font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
-      color: var(--text-secondary);
-    }
-
-    .player-chips {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 0.5px solid var(--separator);
-      flex-wrap: wrap;
-    }
-
-    .ab-drawer {
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 11px;
-      background: var(--fill-quaternary);
-    }
-
-    .ab-grid {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-
-    .personal-note-area {
-      width: 100%;
-      min-height: 68px;
-      border-radius: 10px;
-      border: none;
-      background: var(--fill-quaternary);
-      padding: 10px 12px;
-      font-size: 13.5px;
-      line-height: 1.4;
-      resize: vertical;
-      outline: none;
-    }
-
-    .personal-note-area::placeholder {
-      color: var(--text-secondary);
-    }
-
-    /* ==================== SCHEDULE & PLANNER ==================== */
-    .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .kpi-item {
-      background: var(--fill-quaternary);
-      border-radius: 11px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-
-    .kpi-num {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .kpi-lbl {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 1px;
-    }
-
-    .slim-progress {
-      width: 100%;
-      height: 5px;
-      border-radius: 999px;
-      background: var(--fill-tertiary);
-      overflow: hidden;
-    }
-
-    .slim-progress-bar {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
-    .days-pill-bar {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      background: var(--fill-tertiary);
-      padding: 3px;
-      border-radius: 11px;
-      margin-bottom: 12px;
-    }
-
-    .day-pill {
-      border: none;
-      background: transparent;
-      padding: 6px 2px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .day-pill.active {
-      background: var(--surface-elevated);
-      color: var(--accent);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
-    }
-
-    .day-pill-dot {
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--accent);
-      opacity: 0;
-    }
-
-    .day-pill.has-tasks .day-pill-dot {
-      opacity: 1;
-    }
-
-    .interval-card {
-      background: var(--surface);
-      border-radius: var(--radius-card);
-      padding: 13px 14px;
-      margin-bottom: 10px;
-    }
-
-    .interval-card.is-now {
-      box-shadow: 0 0 0 1.5px var(--accent) inset;
-    }
-
-    .now-badge {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .task-line {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 0;
-      border-bottom: 0.5px solid var(--separator);
-    }
-
-    .task-line:last-child {
-      border-bottom: none;
-    }
-
-    .task-line-text {
-      flex: 1;
-      font-size: 14px;
-      line-height: 1.35;
-      word-break: break-word;
-    }
-
-    .task-line-text.done {
-      text-decoration: line-through;
-      color: var(--text-secondary);
-    }
-
-    .check-circle {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 1.5px solid var(--text-secondary);
-      background: transparent;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: transparent;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .check-circle.checked {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .icon-del-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 4px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .clean-input-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .clean-text-input {
-      flex: 1;
-      height: 35px;
-      border-radius: 10px;
-      border: none;
-      background: var(--fill-quaternary);
-      padding: 0 11px;
-      font-size: 13.5px;
-      outline: none;
-    }
-
-    .clean-text-input::placeholder {
-      color: var(--text-secondary);
-    }
-
-    .accent-action-btn {
-      height: 35px;
-      padding: 0 13px;
-      border-radius: 10px;
-      border: none;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .preset-chips-row {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 6px;
-    }
-
-    .preset-chips-row::-webkit-scrollbar {
-      display: none;
-    }
-
-    .preset-chip {
-      border: none;
-      background: var(--fill-quaternary);
-      color: var(--text-secondary);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .preset-chip:active {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .table-container {
-      background: var(--surface);
-      border-radius: var(--radius-card);
-      overflow-x: auto;
-      margin-bottom: 12px;
-    }
-
-    .month-pager-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-bottom: 0.5px solid var(--separator);
-      background: var(--surface);
-    }
-
-    .month-pager-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: none;
-      background: var(--fill-tertiary);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .month-pager-btn:disabled {
-      opacity: 0.35;
-      cursor: default;
-    }
-
-    .month-pager-label {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .tg-table.is-paged th:not(:first-child):not(:last-child),
-    .tg-table.is-paged td:not(:first-child):not(:last-child) {
       min-width: 34px;
     }
 
-    .tg-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
+    .time-lbl.end { text-align: end; }
 
-    .tg-table th,
-    .tg-table td {
-      padding: 7px 3px;
-      text-align: center;
-      border-bottom: 0.5px solid var(--separator);
-      white-space: nowrap;
-    }
-
-    .tg-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    .tg-table th {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--surface);
-      line-height: 1.2;
-    }
-
-    .tg-table .check-circle {
-      width: 20px;
-      height: 20px;
-    }
-
-    .tg-table th:first-child,
-    .tg-table td:first-child {
-      position: sticky;
-      inset-inline-start: 0;
-      background: var(--surface);
-      z-index: 2;
-      text-align: start;
-      width: 112px;
-      min-width: 112px;
-      max-width: 118px;
-      white-space: normal;
-      padding-inline-start: 6px;
-      padding-inline-end: 4px;
-      border-inline-end: 0.5px solid var(--separator);
-    }
-
-    .tracker-goal-text {
-      font-size: 13.5px;
-      font-weight: 600;
-      line-height: 1.22;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    .row-dragging td {
-      background: var(--accent-soft) !important;
-    }
-
-    .row-dragging td:first-child {
-      background: var(--surface) !important;
-    }
-
-    .grip-btn {
-      width: 18px;
+    .scrubber-track {
+      flex: 1;
       height: 22px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .scrubber-rail {
+      width: 100%;
+      height: 5px;
+      background: var(--fill-tertiary);
+      border-radius: 99px;
+      position: relative;
+    }
+
+    .ab-range-bar {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      background: var(--warning);
+      opacity: 0.55;
+      border-radius: 99px;
+      display: none;
+    }
+
+    .ab-marker {
+      position: absolute;
+      top: -5px;
+      width: 3px;
+      height: 15px;
+      background: var(--warning);
+      border-radius: 2px;
+      transform: translateX(-50%);
+      display: none;
+    }
+
+    .scrubber-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 99px;
+      position: relative;
+    }
+
+    .scrubber-thumb {
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 46px 46px 54px 46px 1fr;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      height: 38px;
       border: none;
-      background: transparent;
-      color: var(--text-secondary);
+      border-radius: 11px;
+      background: var(--fill-quaternary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: grab;
-      touch-action: none;
-      flex-shrink: 0;
     }
 
-    .bottom-nav-split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
+    .ctrl-btn:active { transform: scale(0.93); }
+    .ctrl-play { background: var(--accent); color: #ffffff; font-size: 16px; }
+
+    .ctrl-ab {
+      background: var(--fill-tertiary);
+      padding: 0 8px;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .secondary-pill-btn {
-      height: 38px;
-      border-radius: 11px;
-      border: none;
+    .ctrl-ab.waiting-b {
+      background: var(--warning-soft);
+      color: var(--warning);
+      box-shadow: 0 0 0 1.5px var(--warning) inset;
+    }
+
+    .ctrl-ab.active-loop {
+      background: var(--warning);
+      color: #ffffff;
+    }
+
+    /* Простой экран трекера (чтобы раздел на главной не пустовал) */
+    .tracker-card {
       background: var(--surface);
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--accent);
+      border-radius: var(--radius-card);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tracker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--fill-quaternary);
+      border-radius: 11px;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="app">
+    <!-- Верхняя панель главного экрана -->
     <header class="topbar">
-      <button type="button" class="brand-link-btn" id="logoHomeBtn" aria-label="Palm — Главная">Palm</button>
-
+      <button class="brand-link-btn" id="brandHomeBtn">Palm</button>
       <div class="topbar-actions">
-        <button type="button" class="ghost-pill" id="langBtn">RU</button>
-        <button type="button" class="ghost-pill theme-icon-btn" id="themeBtn" aria-label="Theme">
-          <span class="theme-icon-glyph" id="themeIconGlyph"></span>
-        </button>
+        <button class="ghost-pill" id="langBtn">RU</button>
+        <button class="ghost-pill theme-icon-btn" id="themeBtn" aria-label="Тема">🌗</button>
       </div>
     </header>
 
-    <main id="homeView" class="view active"></main>
+    <!-- 1. ГЛАВНЫЙ ЭКРАН -->
+    <section id="homeView" class="view active">
+      <div class="featured-grid">
+        <button class="hero-card" id="openMemMenuBtn">
+          <div class="hero-header-row">
+            <span class="hero-badge-icon" style="background:#3390ec;">📖</span>
+            <span class="hero-title" data-i18n="memTitle">Заучивание</span>
+            <span style="color:var(--text-secondary);">›</span>
+          </div>
+          <div class="hero-sub" data-i18n="memSub">Книги, хадисы с озвучкой и повтором отрезков A–B</div>
+        </button>
 
-    <section id="detailView" class="view">
-      <div class="sub-header">
-        <button class="nav-back-link" id="backBtn"></button>
+        <button class="hero-card" id="openTrackerBtn">
+          <div class="hero-header-row">
+            <span class="hero-badge-icon" style="background:#31b545;">✓</span>
+            <span class="hero-title" data-i18n="trackerTitle">Ежедневный трекер</span>
+            <span style="color:var(--text-secondary);">›</span>
+          </div>
+          <div class="hero-sub" data-i18n="trackerSub">План повторений и регулярность на 7 и 30 дней</div>
+        </button>
       </div>
-      <h1 class="sub-title" id="detailTitle"></h1>
-      <div id="detailContent"></div>
+    </section>
+
+    <!-- 2. РАЗДЕЛ ЗАУЧИВАНИЕ (СПИСОК КНИГ) -->
+    <section id="memBooksView" class="view">
+      <div class="sub-header">
+        <button class="nav-back-link" id="backToHomeFromMem">‹ <span data-i18n="back">Назад</span></button>
+      </div>
+      <h1 class="sub-title" data-i18n="memTitle">Заучивание</h1>
+
+      <div class="tg-group">
+        <button class="tg-row" id="open40HadithsBtn">
+          <span class="tg-row-icon" style="background:#e58e0d;">📚</span>
+          <div class="tg-row-body">
+            <div class="tg-row-title" data-i18n="hadith40Title">40 хадисов</div>
+            <div class="tg-row-sub" data-i18n="hadith40Sub">Имам ан-Навави • PDF-книга + озвучка</div>
+          </div>
+          <span class="badge-pill" id="hadithProgressBadge">0 / 40</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. КНИГА «40 ХАДИСОВ»: РИДЕР С ЗУМОМ + ОЗВУЧКА A–B -->
+    <section id="bookReaderView" class="view">
+      <header class="reader-topbar">
+        <button class="reader-back-btn" id="backToBooksBtn">‹ <span data-i18n="booksBack">Книги</span></button>
+
+        <!-- Удобное увеличение масштаба (A− / 100% / A+) -->
+        <div class="zoom-control-pill" title="Масштаб страниц">
+          <button class="zoom-step-btn" id="zoomOutBtn" aria-label="Уменьшить">−</button>
+          <button class="zoom-readout-btn" id="zoomResetBtn" title="Сбросить масштаб">100%</button>
+          <button class="zoom-step-btn" id="zoomInBtn" aria-label="Увеличить">+</button>
+        </div>
+
+        <div class="reader-actions-right">
+          <button class="mini-tool-btn active" id="cropMarginsBtn" title="Обрезать белые поля">✂️</button>
+          <button class="mini-tool-btn" id="hadithListToggleBtn">1–40</button>
+          <button class="mini-tool-btn" id="mediaConfigToggleBtn" title="Файлы книги и аудио">⚙️</button>
+        </div>
+      </header>
+
+      <!-- Выдвижная сетка 1–40 хадисов -->
+      <div class="hadith-grid-drawer" id="hadithDrawer">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:14px;">Отметка прогресса (1–40)</strong>
+          <span style="font-size:11.5px; color:var(--text-secondary);">Нажмите на номер, чтобы сменить статус</span>
+        </div>
+        <div class="numbers-grid" id="hadithNumbersGrid"></div>
+      </div>
+
+      <!-- Выдвижная панель выбора файлов/ссылок -->
+      <div class="media-config-drawer" id="mediaConfigDrawer">
+        <strong style="font-size:14px;">Источники для «40 хадисов»</strong>
+        <div class="cfg-row">
+          <input type="text" class="cfg-input" id="pdfUrlInput" placeholder="Ссылка на PDF (например ./books/40-hadiths.pdf)" />
+          <label class="cfg-file-btn">PDF<input type="file" id="localPdfInput" accept="application/pdf" hidden /></label>
+        </div>
+        <div class="cfg-row">
+          <input type="text" class="cfg-input" id="audioUrlInput" placeholder="Ссылка на аудио (например ./audio/40-hadiths.mp3)" />
+          <label class="cfg-file-btn">MP3<input type="file" id="localAudioInput" accept="audio/*" hidden /></label>
+        </div>
+        <button class="ctrl-btn ctrl-play" style="height:36px; font-size:13.5px;" id="applyMediaUrlsBtn">Применить</button>
+      </div>
+
+      <div class="page-float-pill" id="pageFloatPill">1 / 1</div>
+
+      <!-- Область PDF с поддержкой щипка (Pinch-to-Zoom) -->
+      <main class="pdf-viewport" id="pdfViewport" data-paper="light">
+        <div class="pdf-zoom-stage" id="pdfZoomStage"></div>
+      </main>
+
+      <!-- Нижний аудиоплеер озвучки -->
+      <footer class="audio-dock">
+        <div class="ab-fine-bar" id="abFineBar">
+          <div class="nudge-group">
+            <strong>A:</strong>
+            <button class="nudge-btn" data-pt="A" data-delta="-0.5">−0.5с</button>
+            <button class="nudge-btn" data-pt="A" data-delta="0.5">+0.5с</button>
+          </div>
+          <div class="nudge-group">
+            <strong>B:</strong>
+            <button class="nudge-btn" data-pt="B" data-delta="-0.5">−0.5с</button>
+            <button class="nudge-btn" data-pt="B" data-delta="0.5">+0.5с</button>
+          </div>
+        </div>
+
+        <div class="timeline-row">
+          <span class="time-lbl" id="curTimeLbl">0:00</span>
+          <div class="scrubber-track" id="scrubberTrack">
+            <div class="scrubber-rail">
+              <div class="ab-range-bar" id="abRangeBar"></div>
+              <div class="ab-marker" id="markerA"></div>
+              <div class="ab-marker" id="markerB"></div>
+              <div class="scrubber-fill" id="scrubberFill">
+                <div class="scrubber-thumb"></div>
+              </div>
+            </div>
+          </div>
+          <span class="time-lbl end" id="durTimeLbl">0:00</span>
+        </div>
+
+        <div class="controls-row">
+          <button class="ctrl-btn" id="speedBtn">1.0x</button>
+          <button class="ctrl-btn" id="rewBtn">−5с</button>
+          <button class="ctrl-btn ctrl-play" id="playBtn">▶</button>
+          <button class="ctrl-btn" id="fwdBtn">+5с</button>
+          <button class="ctrl-btn ctrl-ab" id="abBtn">🔁 A–B</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- 4. ТРЕКЕР -->
+    <section id="trackerView" class="view">
+      <div class="sub-header">
+        <button class="nav-back-link" id="backToHomeFromTracker">‹ <span data-i18n="back">Назад</span></button>
+      </div>
+      <h1 class="sub-title" data-i18n="trackerTitle">Ежедневный трекер</h1>
+      <div class="tracker-card" id="trackerList"></div>
     </section>
   </div>
 
+  <audio id="bookAudio" preload="metadata"></audio>
+
   <script>
-    const PALM_BASE_URL = "https://abu-zarr.github.io/palm";
+    /* ========================================================================
+       НАСТРОЙКА ПУТЕЙ К КНИГЕ «40 ХАДИСОВ» И ОЗВУЧКЕ
+       Положи свои файлы в репозиторий (например books/40-hadiths.pdf и audio/40-hadiths.mp3)
+       или укажи прямые ссылки ниже:
+    ======================================================================== */
+    const HADITH_40_CONFIG = {
+      defaultPdfUrl: "./books/40-hadiths.pdf",
+      defaultAudioUrl: "./audio/40-hadiths.mp3"
+    };
 
-    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    }
-
-    const tg = window.Telegram && window.Telegram.WebApp;
+    const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
-    }
-
-    function haptic(type = "light") {
-      try {
-        if (tg && tg.HapticFeedback) {
-          if (type === "selection") tg.HapticFeedback.selectionChanged();
-          else tg.HapticFeedback.impactOccurred(type);
-        }
-      } catch (_) {}
-    }
-
-    const SVG = {
-      brain: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>`,
-      calendar: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`,
-      book: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
-      chevron: `<span class="dir-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>`,
-      chevronLeft: `<span class="dir-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>`,
-      external: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>`,
-      play: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
-      pause: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
-      stop: `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
-      repeat: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
-      grip: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg>`,
-      check: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
-      close: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
-      eyeOff: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`,
-      eye: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
-      copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
-      sun: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>`,
-      moon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z"/></svg>`,
-      autoTheme: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>`
-    };
-
-    const FORTY_HADITH_ITEMS = Array.from({ length: 50 }, (_, idx) => {
-      const num = idx + 1;
-      if (num === 1) {
-        return {
-          number: num,
-          imageUrl: "./hadis-1-matn.jpg",
-          pdfUrl: "./arbaeen-matn.pdf",
-          recitationUrl: "./hadis-1-matn.mp3",
-          explanationUrl: "https://www.dropbox.com/scl/fi/e6eeeg71z1re8lxw7ebs9/1.mp3?rlkey=hy0iocg5rjjpmxjwv99xopxjj&st=45xgflts&dl=0"
-        };
-      }
-      return { number: num, imageUrl: "", pdfUrl: "", recitationUrl: "", explanationUrl: "" };
-    });
-
-    const MEMORIZE_LIBRARY = [
-      {
-        id: "forty_hadith",
-        title: {
-          ru: "Сорок хадисов Ан-Навави",
-          en: "Forty Hadith of An-Nawawi",
-          ar: "الأربعون النووية"
-        },
-        items: FORTY_HADITH_ITEMS
-      }
-    ];
-
-    function normalizeDropboxUrl(rawUrl) {
-      if (!rawUrl || !rawUrl.trim()) return "";
-      const trimmed = rawUrl.trim();
-      try {
-        const parsed = new URL(trimmed);
-        if (parsed.hostname.includes("dropbox.com")) {
-          parsed.searchParams.delete("dl");
-          parsed.searchParams.set("raw", "1");
-          return parsed.toString();
-        }
-      } catch (_) {}
-      return trimmed;
-    }
-
-    function formatTime(sec) {
-      if (!isFinite(sec) || sec < 0) return "00:00";
-      const total = Math.floor(sec);
-      const hrs = Math.floor(total / 3600);
-      const mins = Math.floor((total % 3600) / 60);
-      const rem = total % 60;
-      const mm = String(mins).padStart(2, "0");
-      const ss = String(rem).padStart(2, "0");
-      return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
-    }
-
-    function parseTimeInput(raw) {
-      if (raw === null || raw === undefined) return null;
-      const str = String(raw).trim();
-      if (!str) return null;
-      if (/^\d+(\.\d+)?$/.test(str)) {
-        const val = Number(str);
-        return isFinite(val) && val >= 0 ? val : null;
-      }
-      const parts = str.split(":").map((p) => p.trim());
-      if (parts.length === 2 || parts.length === 3) {
-        if (parts.some((p) => !/^\d+(\.\d+)?$/.test(p))) return null;
-        const nums = parts.map(Number);
-        return parts.length === 2 ? nums[0] * 60 + nums[1] : nums[0] * 3600 + nums[1] * 60 + nums[2];
-      }
-      return null;
-    }
-
-    function openExternalLink(url) {
-      haptic("light");
-      const resolvedUrl = new URL(url, PALM_BASE_URL + "/").toString();
-      if (tg && resolvedUrl.startsWith("https://t.me/") && typeof tg.openTelegramLink === "function") {
-        tg.openTelegramLink(resolvedUrl);
-      } else if (tg && typeof tg.openLink === "function") {
-        tg.openLink(resolvedUrl);
-      } else {
-        window.open(resolvedUrl, "_blank", "noopener,noreferrer");
+      if (tg.colorScheme === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
       }
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-    function loadMemProgress() {
-      try {
-        const raw = localStorage.getItem("palm_mem_progress_v1");
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      return {};
-    }
-
-    function saveMemProgress(data) {
-      try { localStorage.setItem("palm_mem_progress_v1", JSON.stringify(data)); } catch (_) {}
-    }
-
-    function getHadithProgress(bookId, num) {
-      const store = loadMemProgress();
-      const bookData = store[bookId] || { lastOpened: 1, items: {} };
-      return bookData.items[String(num)] || { status: "new", reps: 0, note: "" };
-    }
-
-    function updateHadithProgress(bookId, num, patch) {
-      const store = loadMemProgress();
-      if (!store[bookId]) store[bookId] = { lastOpened: num, items: {} };
-      store[bookId].lastOpened = num;
-      const prev = store[bookId].items[String(num)] || { status: "new", reps: 0, note: "" };
-      store[bookId].items[String(num)] = { ...prev, ...patch };
-      saveMemProgress(store);
-    }
-
-    function getBookStats(bookId, totalCount) {
-      const store = loadMemProgress();
-      const bookData = store[bookId] || { lastOpened: 1, items: {} };
-      let mastered = 0;
-      let learning = 0;
-      Object.values(bookData.items || {}).forEach((st) => {
-        if (st.status === "mastered") mastered += 1;
-        else if (st.status === "learning") learning += 1;
-      });
-      return {
-        mastered,
-        learning,
-        remaining: Math.max(0, totalCount - mastered - learning),
-        lastOpened: bookData.lastOpened || 1
-      };
-    }
-
-    /* ==================== CALENDAR & HIJRI HELPERS ==================== */
-    const HIJRI_MONTHS_I18N = {
-      ru: [
-        "Мухаррам", "Сафар", "Раби аль-авваль", "Раби ас-сани",
-        "Джумада аль-уля", "Джумада ас-сания", "Раджаб", "Шаъбан",
-        "Рамадан", "Шавваль", "Зуль-каъда", "Зуль-хиджа"
-      ],
-      en: [
-        "Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani",
-        "Jumada al-Ula", "Jumada al-Thani", "Rajab", "Sha'ban",
-        "Ramadan", "Shawwal", "Dhu al-Qa'dah", "Dhu al-Hijjah"
-      ],
-      ar: [
-        "محرم", "صفر", "ربيع الأول", "ربيع الآخر",
-        "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان",
-        "رمضان", "شوال", "ذو القعدة", "ذو الحجة"
-      ]
-    };
-
-    function getHijriNumericParts(dateObj) {
-      try {
-        const parts = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", {
-          day: "numeric",
-          month: "numeric",
-          year: "numeric"
-        }).formatToParts(dateObj);
-        const day = parseInt(parts.find((p) => p.type === "day")?.value || "1", 10);
-        const month = parseInt(parts.find((p) => p.type === "month")?.value || "1", 10);
-        const year = parseInt(parts.find((p) => p.type === "year")?.value || "1448", 10);
-        if (isFinite(day) && isFinite(month) && isFinite(year)) {
-          return { day, month, year };
-        }
-      } catch (_) {}
-
-      const jd = Math.floor(dateObj.getTime() / 86400000) + 2440587.5;
-      const l = Math.floor(jd) - 1948440 + 10632;
-      const n = Math.floor((l - 1) / 10631);
-      const remL = l - 10631 * n + 354;
-      const j = Math.floor((10985 - remL) / 5316) * Math.floor((50 * remL) / 17719) +
-                Math.floor(remL / 5670) * Math.floor((43 * remL) / 15238);
-      const remJ = remL - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
-                   Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
-      const month = Math.min(12, Math.max(1, Math.floor((24 * remJ) / 709)));
-      const day = Math.min(30, Math.max(1, remJ - Math.floor((709 * month) / 24)));
-      const year = 30 * n + j - 30;
-      return { day, month, year };
-    }
-
-    function getHijriMonthName(monthNum) {
-      const list = HIJRI_MONTHS_I18N[currentLang] || HIJRI_MONTHS_I18N.ru;
-      return list[Math.max(0, Math.min(11, (monthNum || 1) - 1))];
-    }
-
-    function formatHijriRangeSummary(datesList) {
-      if (!Array.isArray(datesList) || datesList.length === 0) return "";
-      const firstH = getHijriNumericParts(datesList[0]);
-      const lastH = getHijriNumericParts(datesList[datesList.length - 1]);
-      const m1 = getHijriMonthName(firstH.month);
-      const m2 = getHijriMonthName(lastH.month);
-      if (firstH.month === lastH.month) {
-        return firstH.day === lastH.day
-          ? `${firstH.day} ${m1}`
-          : `${firstH.day}–${lastH.day} ${m1}`;
-      }
-      return `${firstH.day} ${m1} – ${lastH.day} ${m2}`;
-    }
-
-    function formatGregRangeSummary(datesList) {
-      if (!Array.isArray(datesList) || datesList.length === 0) return "";
-      const locale = currentLang === "ar" ? "ar-SA" : (currentLang === "en" ? "en-US" : "ru-RU");
-      const first = datesList[0];
-      const last = datesList[datesList.length - 1];
-      const m1 = first.toLocaleDateString(locale, { month: "short" });
-      const m2 = last.toLocaleDateString(locale, { month: "short" });
-      if (first.getMonth() === last.getMonth()) {
-        return `${first.getDate()}–${last.getDate()} ${m1} ${last.getFullYear()}`;
-      }
-      return `${first.getDate()} ${m1} – ${last.getDate()} ${m2} ${last.getFullYear()}`;
-    }
-
-    function getCalendarMonthContext(now = new Date()) {
-      const year = now.getFullYear();
-      const month = now.getMonth();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
-      const gregLocale = currentLang === "ar" ? "ar-SA" : (currentLang === "en" ? "en-US" : "ru-RU");
-      const rawGregMonth = now.toLocaleDateString(gregLocale, { month: "long", year: "numeric" });
-      const formattedGregMonth = rawGregMonth.charAt(0).toUpperCase() + rawGregMonth.slice(1);
-
-      const datesList = Array.from({ length: daysInMonth }, (_, idx) => new Date(year, month, idx + 1));
-      const hijriRange = formatHijriRangeSummary(datesList);
-
-      const dayColumns = datesList.map((dObj) => {
-        const jsDay = dObj.getDay();
-        const monIdx = jsDay === 0 ? 6 : jsDay - 1;
-        const h = getHijriNumericParts(dObj);
-        return {
-          primaryNum: dObj.getDate(),
-          secondaryNum: h.day,
-          weekdayShort: i18n[currentLang].weekDaysShort[monIdx]
-        };
-      });
-
-      return { year, month, daysInMonth, monthKey, formattedGregMonth, hijriRange, dayColumns };
-    }
-
-    function getHijriMonthContext(now = new Date()) {
-      const todayH = getHijriNumericParts(now);
-      const datesList = [];
-
-      for (let offset = -32; offset <= 32; offset++) {
-        const dObj = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
-        const h = getHijriNumericParts(dObj);
-        if (h.year === todayH.year && h.month === todayH.month) {
-          datesList.push({ date: dObj, hijri: h });
-        }
-      }
-
-      if (datesList.length === 0) {
-        datesList.push({ date: now, hijri: todayH });
-      }
-
-      const monthName = getHijriMonthName(todayH.month);
-      const formattedHijriMonth = `${monthName} ${todayH.year}`;
-      const gregRange = formatGregRangeSummary(datesList.map((x) => x.date));
-      const monthKey = `hijri_${todayH.year}_${String(todayH.month).padStart(2, "0")}`;
-
-      const dayColumns = datesList.map((entry) => {
-        const jsDay = entry.date.getDay();
-        const monIdx = jsDay === 0 ? 6 : jsDay - 1;
-        return {
-          primaryNum: entry.hijri.day,
-          secondaryNum: entry.date.getDate(),
-          weekdayShort: i18n[currentLang].weekDaysShort[monIdx]
-        };
-      });
-
-      return {
-        daysInMonth: datesList.length,
-        monthKey,
-        formattedHijriMonth,
-        gregRange,
-        dayColumns
-      };
-    }
-
-    function getWeekColumnsContext(now = new Date()) {
-      const jsDay = now.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
-      const offset = weekStartDay === "sun" ? jsDay : (jsDay === 0 ? 6 : jsDay - 1);
-      const startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
-      const datesList = Array.from({ length: 7 }, (_, idx) =>
-        new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + idx)
-      );
-      const hijriRange = formatHijriRangeSummary(datesList);
-
-      const columns = datesList.map((dObj) => {
-        const dJs = dObj.getDay();
-        const monIdx = dJs === 0 ? 6 : dJs - 1;
-        const h = getHijriNumericParts(dObj);
-        return {
-          primaryNum: dObj.getDate(),
-          secondaryNum: h.day,
-          weekdayShort: i18n[currentLang].weekDaysShort[monIdx]
-        };
-      });
-
-      return { columns, hijriRange };
-    }
-
-    const DEFAULT_GOAL_PRESETS = [
-      { id: "goal_quran_hifz", title: "Коран: наизусть" },
-      { id: "goal_quran_read", title: "Коран: чтение" },
-      { id: "goal_lessons", title: "Уроки" },
-      { id: "goal_business", title: "Бизнес" },
-      { id: "goal_sport", title: "Спорт" }
-    ];
-
-    function createDefaultTrackerRows(dayCount) {
-      return DEFAULT_GOAL_PRESETS.map((preset) => ({
-        id: preset.id,
-        title: preset.title,
-        days: Array(dayCount).fill(false)
-      }));
-    }
-
-    function normalizeTrackerRows(rows, dayCount) {
-      return (Array.isArray(rows) ? rows : []).map((row, idx) => {
-        const prevDays = Array.isArray(row.days) ? row.days : [];
-        const nextDays = Array.from({ length: dayCount }, (_, dIdx) => Boolean(prevDays[dIdx]));
-        return {
-          id: row.id || ("g_" + idx + "_" + Date.now()),
-          title: String(row.title || ""),
-          days: nextDays
-        };
-      });
-    }
-
-    function getTrackerStorageInfo(periodMode, calendarSystem) {
-      if (periodMode === "month") {
-        if (calendarSystem === "hijri") {
-          const hCtx = getHijriMonthContext();
-          return {
-            storageKey: `palm_tracker_${hCtx.monthKey}_v1`,
-            dayCount: hCtx.daysInMonth
-          };
-        }
-        const gCtx = getCalendarMonthContext();
-        return {
-          storageKey: `palm_tracker_month_${gCtx.monthKey}_v1`,
-          dayCount: gCtx.daysInMonth
-        };
-      }
-      return {
-        storageKey: weekStartDay === "sun" ? "palm_tracker_7d_sun_v1" : "palm_tracker_7d_v1",
-        dayCount: 7
-      };
-    }
-
-    function loadTrackerStore(periodMode, calendarSystem = "gregorian") {
-      const { storageKey, dayCount } = getTrackerStorageInfo(periodMode, calendarSystem);
-
-      try {
-        const raw = localStorage.getItem(storageKey);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.rows)) {
-            return {
-              pointWeight: Number(parsed.pointWeight) >= 0 ? Number(parsed.pointWeight) : 12.5,
-              rows: normalizeTrackerRows(parsed.rows, dayCount)
-            };
-          }
-        }
-      } catch (_) {}
-
-      if (periodMode === "month" && calendarSystem === "gregorian") {
-        try {
-          const legacyRaw = localStorage.getItem("palm_tracker_v1");
-          if (legacyRaw) {
-            const legacy = JSON.parse(legacyRaw);
-            if (legacy && Array.isArray(legacy.rows) && legacy.rows.length > 0) {
-              return {
-                pointWeight: Number(legacy.pointWeight) >= 0 ? Number(legacy.pointWeight) : 12.5,
-                rows: normalizeTrackerRows(legacy.rows, dayCount)
-              };
-            }
-          }
-        } catch (_) {}
-      }
-
-      return {
-        pointWeight: 12.5,
-        rows: createDefaultTrackerRows(dayCount)
-      };
-    }
-
-    function saveTrackerStore(periodMode, calendarSystem, data) {
-      const { storageKey } = getTrackerStorageInfo(periodMode, calendarSystem);
-      try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch (_) {}
-    }
-
-    function loadWeeklyScheduleData() {
-      try {
-        const raw = localStorage.getItem("palm_weekly_schedule_v2");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") return parsed;
-        }
-      } catch (_) {}
-      return {
-        day_0: {
-          before_fajr: [{ id: "seed_1", text: "Тахаджуд и истигфар", done: false }],
-          fajr_sunrise: [{ id: "seed_2", text: "Утренние азкары + 2 стр. Корана", done: false }],
-          asr_maghrib: [{ id: "seed_3", text: "Повторение хадиса №1 (10 раз)", done: false }],
-          maghrib_isha: [{ id: "seed_4", text: "Вечерние азкары + чтение с ребёнком", done: false }]
-        }
-      };
-    }
-
-    function saveWeeklyScheduleData(data) {
-      try { localStorage.setItem("palm_weekly_schedule_v2", JSON.stringify(data)); } catch (_) {}
-    }
-
-    function getCurrentIntervalId() {
-      const h = new Date().getHours();
-      if (h < 5) return "before_fajr";
-      if (h < 7) return "fajr_sunrise";
-      if (h < 12) return "sunrise_dhuhr";
-      if (h < 15) return "dhuhr_asr";
-      if (h < 18) return "asr_maghrib";
-      if (h < 20) return "maghrib_isha";
-      return "after_isha";
-    }
-
-    function getTodayWeekIdx() {
-      const jsDay = new Date().getDay();
-      return jsDay === 0 ? 6 : jsDay - 1;
-    }
-
-    function getOrderedWeekDayIndices() {
-      return weekStartDay === "sun" ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
-    }
-
-    const i18n = {
+    const I18N = {
       ru: {
-        dir: "ltr",
+        memTitle: "Заучивание",
+        memSub: "Книги, хадисы с озвучкой и повтором отрезков A–B",
+        trackerTitle: "Ежедневный трекер",
+        trackerSub: "План повторений и регулярность на 7 и 30 дней",
         back: "Назад",
-        chooseBook: "Книги для заучивания",
-        continueStudy: "Продолжить заучивание",
-        statMastered: "Выучено",
-        statLearning: "В процессе",
-        statLeft: "Осталось",
-        filterAll: "Все (50)",
-        filterLearning: "Учу",
-        filterMastered: "Выучено",
-        hadithLabel: "Хадис №",
-        statusNew: "Не начат",
-        statusLearning: "Учу сейчас",
-        statusMastered: "Выучен",
-        imageTitle: "Текст / Карточка",
-        hideTextBtn: "Скрыть",
-        showTextBtn: "Показать",
-        blindHint: "Режим самопроверки: воспроизведите текст по памяти, затем откройте карточку.",
-        bookTitle: "Книга (PDF)",
-        noImageYet: "Карточка пока не добавлена",
-        noPdfYet: "PDF-файл пока не добавлен",
-        pdfLoading: "Загрузка документа...",
-        pdfError: "Не удалось отобразить PDF.",
-        pdfOpenExternal: "Открыть PDF",
-        recitationTitle: "Чтение матна",
-        repsLabel: "Повторов:",
-        explanationTitle: "Аудиоразъяснение",
-        noRecitation: "Аудиоозвучка пока не добавлена.",
-        noExplanation: "Ссылка на разъяснение не указана.",
-        expError: "Не удалось загрузить аудио из Dropbox.",
-        loopBtn: "Автоповтор",
-        abTitle: "Отрезок A–B",
-        setA: "Точка A",
-        setB: "Точка B",
-        abLoopBtn: "Цикл A–B",
-        clearAbBtn: "Сброс",
-        abHint: "Формат ММ:СС или фиксация во время воспроизведения.",
-        abInvalidRange: "Точка B должна быть позже точки A.",
-        noteTitle: "Личная заметка / Сложные слова",
-        notePlaceholder: "Запишите перевод трудного слова, корневые буквы или нюанс из разъяснения...",
-        prevHadith: "Предыдущий",
-        nextHadith: "Следующий",
-        segSchedule: "День по намазам",
-        segTracker: "План на день",
-        trackerMode7dTitle: "На 7 дней",
-        trackerMode7dSub: "Текущая неделя",
-        trackerModeMonthTitle: "На Месяц",
-        trackerModeMonthSub: "Григорианский / Хиджра",
-        calGregBtn: "Григорианский",
-        calHijriBtn: "По Хиджре",
-        weekStartLabel: "Неделя с:",
-        weekStartMon: "ПН",
-        weekStartSun: "ВС",
-        nowBadge: "Сейчас",
-        copyFromFirstDayBtn: "Из 1-го дня",
-        clearDayBtn: "Очистить",
-        slotPlaceholder: "Добавить дело в интервал...",
-        quickPresets: ["Коран: хифз", "Азкары", "Урок", "Повторение матна", "Спорт"],
-        trackerGoalCol: "Дела",
-        trackerDragHint: "Потяните за значок слева от дела, чтобы изменить порядок",
-        trackerDoneCount: "Выполнено",
-        trackerPointsTotal: "Баллы",
-        trackerProgress: "Прогресс",
-        trackerStepWeight: "Вес отметки:",
-        trackerPointUnit: "балл.",
-        trackerNewGoalPlaceholder: "Добавить новое дело...",
-        trackerAddBtn: "Добавить",
-        trackerResetBtn: "Сбросить",
-        weekDaysShort: ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"],
-        weekDaysFull: ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"],
-        prayerIntervals: [
-          { id: "before_fajr", name: "До Фаджра" },
-          { id: "fajr_sunrise", name: "Фаджр → Восход" },
-          { id: "sunrise_dhuhr", name: "Восход → Зухр" },
-          { id: "dhuhr_asr", name: "Зухр → Аср" },
-          { id: "asr_maghrib", name: "Аср → Магриб" },
-          { id: "maghrib_isha", name: "Магриб → Иша" },
-          { id: "after_isha", name: "После Иша" }
-        ],
-        featured: [
-          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "Расписание", sub: "" },
-          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Заучивание", sub: "" }
-        ]
+        booksBack: "Книги",
+        hadith40Title: "40 хадисов",
+        hadith40Sub: "Имам ан-Навави • PDF-книга + озвучка"
       },
       en: {
-        dir: "ltr",
+        memTitle: "Memorization",
+        memSub: "Books, hadiths with audio & A–B loop player",
+        trackerTitle: "Daily Tracker",
+        trackerSub: "7-day and 30-day revision consistency",
         back: "Back",
-        chooseBook: "Books",
-        continueStudy: "Continue Memorizing",
-        statMastered: "Mastered",
-        statLearning: "Learning",
-        statLeft: "Remaining",
-        filterAll: "All (50)",
-        filterLearning: "Learning",
-        filterMastered: "Mastered",
-        hadithLabel: "Hadith #",
-        statusNew: "Not started",
-        statusLearning: "Learning",
-        statusMastered: "Mastered",
-        imageTitle: "Matn / Card",
-        hideTextBtn: "Hide",
-        showTextBtn: "Reveal",
-        blindHint: "Self-test mode: recite from memory first, then reveal to verify.",
-        bookTitle: "Book (PDF)",
-        noImageYet: "No card image added yet",
-        noPdfYet: "No PDF added yet",
-        pdfLoading: "Loading PDF...",
-        pdfError: "Could not display PDF inline.",
-        pdfOpenExternal: "Open PDF",
-        recitationTitle: "Recitation",
-        repsLabel: "Repeats:",
-        explanationTitle: "Explanation",
-        noRecitation: "Recitation audio is not added yet.",
-        noExplanation: "Explanation link is not set.",
-        expError: "Failed to load audio stream.",
-        loopBtn: "Loop",
-        abTitle: "Segment A–B",
-        setA: "Set A",
-        setB: "Set B",
-        abLoopBtn: "Loop A–B",
-        clearAbBtn: "Clear",
-        abHint: "Use MM:SS format or tap buttons while playing.",
-        abInvalidRange: "Point B must be after Point A.",
-        noteTitle: "Personal Note / Vocabulary",
-        notePlaceholder: "Write word meanings, root letters, or key points from the explanation...",
-        prevHadith: "Previous",
-        nextHadith: "Next",
-        segSchedule: "Prayer Schedule",
-        segTracker: "Daily Plan",
-        trackerMode7dTitle: "7 Days",
-        trackerMode7dSub: "Current week",
-        trackerModeMonthTitle: "Month",
-        trackerModeMonthSub: "Gregorian / Hijri",
-        calGregBtn: "Gregorian",
-        calHijriBtn: "Hijri",
-        weekStartLabel: "Week starts:",
-        weekStartMon: "MON",
-        weekStartSun: "SUN",
-        nowBadge: "Now",
-        copyFromFirstDayBtn: "From 1st day",
-        clearDayBtn: "Clear",
-        slotPlaceholder: "Add task to interval...",
-        quickPresets: ["Quran Hifz", "Adhkar", "Lesson", "Matn Review", "Sport"],
-        trackerGoalCol: "Tasks",
-        trackerDragHint: "Drag the handle on the left to reorder tasks",
-        trackerDoneCount: "Done",
-        trackerPointsTotal: "Points",
-        trackerProgress: "Progress",
-        trackerStepWeight: "Point weight:",
-        trackerPointUnit: "pts",
-        trackerNewGoalPlaceholder: "Add a new task...",
-        trackerAddBtn: "Add",
-        trackerResetBtn: "Reset",
-        weekDaysShort: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
-        weekDaysFull: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-        prayerIntervals: [
-          { id: "before_fajr", name: "Before Fajr" },
-          { id: "fajr_sunrise", name: "Fajr → Sunrise" },
-          { id: "sunrise_dhuhr", name: "Sunrise → Dhuhr" },
-          { id: "dhuhr_asr", name: "Dhuhr → Asr" },
-          { id: "asr_maghrib", name: "Asr → Maghrib" },
-          { id: "maghrib_isha", name: "Maghrib → Isha" },
-          { id: "after_isha", name: "After Isha" }
-        ],
-        featured: [
-          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "Schedule", sub: "" },
-          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "Memorization", sub: "" }
-        ]
+        booksBack: "Books",
+        hadith40Title: "40 Hadiths",
+        hadith40Sub: "Imam al-Nawawi • PDF Book + Audio"
       },
       ar: {
-        dir: "rtl",
+        memTitle: "الحفظ",
+        memSub: "الكتب والأحاديث مع الصوت وتكرار المقاطع A–B",
+        trackerTitle: "المتابعة اليومية",
+        trackerSub: "خطة المراجعة الأسبوعية والشهرية",
         back: "رجوع",
-        chooseBook: "كتب الحفظ",
-        continueStudy: "متابعة الحفظ",
-        statMastered: "محفوظ",
-        statLearning: "قيد الحفظ",
-        statLeft: "متبقي",
-        filterAll: "الكل (٥٠)",
-        filterLearning: "قيد الحفظ",
-        filterMastered: "محفوظ",
-        hadithLabel: "الحديث رقم",
-        statusNew: "لم يبدأ",
-        statusLearning: "أحفظه الآن",
-        statusMastered: "تم الحفظ",
-        imageTitle: "متن الحديث",
-        hideTextBtn: "إخفاء",
-        showTextBtn: "إظهار",
-        blindHint: "وضع التسميع: اقرأ من حفظك أولاً ثم أظهر النص للتحقق.",
-        bookTitle: "الكتاب (PDF)",
-        noImageYet: "لم تُضف صورة بعد",
-        noPdfYet: "لم يُضف ملف PDF بعد",
-        pdfLoading: "جارٍ التحميل...",
-        pdfError: "تعذر عرض ملف PDF.",
-        pdfOpenExternal: "فتح PDF",
-        recitationTitle: "قراءة المتن",
-        repsLabel: "التكرار:",
-        explanationTitle: "الشرح الصوتي",
-        noRecitation: "لم تُضف القراءة الصوتية بعد.",
-        noExplanation: "رابط الشرح غير مضاف.",
-        expError: "تعذر تحميل الصوت.",
-        loopBtn: "تكرار",
-        abTitle: "مقطع A–B",
-        setA: "نقطة A",
-        setB: "نقطة B",
-        abLoopBtn: "تكرار A–B",
-        clearAbBtn: "مسح",
-        abHint: "صيغة دقائق:ثوانٍ أو التحديد أثناء الاستماع.",
-        abInvalidRange: "يجب أن تكون B أكبر من A.",
-        noteTitle: "ملاحظة شخصية / معاني الكلمات",
-        notePlaceholder: "اكتب معاني الكلمات الغريبة أو الفوائد المستنبطة من الشرح...",
-        prevHadith: "السابق",
-        nextHadith: "التالي",
-        segSchedule: "جدول الصلوات",
-        segTracker: "خطة اليوم",
-        trackerMode7dTitle: "٧ أيام",
-        trackerMode7dSub: "الأسبوع الحالي",
-        trackerModeMonthTitle: "شهر",
-        trackerModeMonthSub: "ميلادي / هجري",
-        calGregBtn: "ميلادي",
-        calHijriBtn: "هجري",
-        weekStartLabel: "بداية الأسبوع:",
-        weekStartMon: "إثنين",
-        weekStartSun: "أحد",
-        nowBadge: "الآن",
-        copyFromFirstDayBtn: "من اليوم الأول",
-        clearDayBtn: "مسح",
-        slotPlaceholder: "إضافة مهمة...",
-        quickPresets: ["حفظ القرآن", "الأذكار", "درس", "مراجعة المتن", "رياضة"],
-        trackerGoalCol: "الأعمال",
-        trackerDragHint: "اسحب المقبض بجانب العمل لتغيير الترتيب",
-        trackerDoneCount: "المنجز",
-        trackerPointsTotal: "النقاط",
-        trackerProgress: "الإنجاز",
-        trackerStepWeight: "وزن العلامة:",
-        trackerPointUnit: "نقطة",
-        trackerNewGoalPlaceholder: "إضافة عمل جديد...",
-        trackerAddBtn: "إضافة",
-        trackerResetBtn: "تصفير",
-        weekDaysShort: ["إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت", "أحد"],
-        weekDaysFull: ["الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"],
-        prayerIntervals: [
-          { id: "before_fajr", name: "قبل الفجر" },
-          { id: "fajr_sunrise", name: "الفجر ← الشروق" },
-          { id: "sunrise_dhuhr", name: "الشروق ← الظهر" },
-          { id: "dhuhr_asr", name: "الظهر ← العصر" },
-          { id: "asr_maghrib", name: "العصر ← المغرب" },
-          { id: "maghrib_isha", name: "المغرب ← العشاء" },
-          { id: "after_isha", name: "بعد العشاء" }
-        ],
-        featured: [
-          { id: "planner", icon: SVG.calendar, color: "#31b545", title: "الجدول", sub: "" },
-          { id: "memorize", icon: SVG.brain, color: "#3390ec", title: "الحفظ والمراجعة", sub: "" }
-        ]
+        booksBack: "الكتب",
+        hadith40Title: "الأربعون النووية",
+        hadith40Sub: "كتاب PDF + تلاوة صوتية"
       }
     };
 
-    const langs = ["ru", "en", "ar"];
-    const themeModes = ["light", "dark", "auto"];
-    const speedOptions = [1, 1.25, 1.5];
+    const state = {
+      lang: localStorage.getItem("palm_lang") || "ru",
+      pdf: null,
+      smartCrop: true,
+      zoom: 1.0,
+      minZoom: 1.0,
+      maxZoom: 3.0,
+      cropCache: {},
+      hadithStatus: JSON.parse(localStorage.getItem("palm_hadith40_status") || "{}"),
+      speedIdx: 0,
+      speeds: [1.0, 0.75, 0.85, 1.25],
+      abMode: "off", // off | waitingB | active
+      pointA: null,
+      pointB: null
+    };
 
-    let currentLang = localStorage.getItem("palm_lang") || "ru";
-    if (!i18n[currentLang]) currentLang = "ru";
-    let currentTheme = localStorage.getItem("palm_theme") || "auto";
-    if (!themeModes.includes(currentTheme)) currentTheme = "auto";
-
-    let weekStartDay = localStorage.getItem("palm_week_start");
-    if (weekStartDay !== "mon" && weekStartDay !== "sun") {
-      weekStartDay = currentLang === "ru" ? "mon" : "sun";
+    function haptic(type = "light") {
+      try { tg?.HapticFeedback?.impactOccurred(type); } catch (_) {}
     }
 
-    function setWeekStartDay(val) {
-      if (val !== "mon" && val !== "sun") return;
-      weekStartDay = val;
-      try { localStorage.setItem("palm_week_start", val); } catch (_) {}
+    function applyLang(lang) {
+      state.lang = lang;
+      localStorage.setItem("palm_lang", lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = lang.toUpperCase();
+      const dict = I18N[lang] || I18N.ru;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
     }
 
-    let activeSectionId = null;
-    let selectedBookId = null;
-    let selectedHadithNumber = null;
-    let hadithFilter = "all";
-    let hideMatnForRecall = false;
-
-    let selectedPlannerTab = "weekly_prayers";
-    let selectedWeekDayIdx = getTodayWeekIdx();
-    let selectedTrackerPeriod = "7d";
-    let selectedMonthCalendar = "gregorian";
-    let selectedMonthWeekPage = 0;
-
-    let isRecPlaying = false;
-    let loopRec = false;
-    let recError = false;
-    let recAudio = null;
-
-    let expAudio = null;
-    let expSourceUrl = "";
-    let isExpPlaying = false;
-    let loopExp = false;
-    let expSpeedIdx = 0;
-    let expError = false;
-    let isSeekingExp = false;
-
-    let pointASec = null;
-    let pointBSec = null;
-    let abLoopEnabled = false;
-    let abNotice = "";
-
-    let pdfDocInstance = null;
-    let pdfLoadedUrl = "";
-    let pdfCurrentPage = 1;
-    let pdfTotalPages = 1;
-    let pdfScale = 1.0;
-    let pdfHasError = false;
-
-    let ignoreNextPopstate = false;
-    let themeSwapTimer = null;
-
-    function resetPdfState() {
-      pdfDocInstance = null;
-      pdfLoadedUrl = "";
-      pdfCurrentPage = 1;
-      pdfTotalPages = 1;
-      pdfScale = 1.0;
-      pdfHasError = false;
+    function showView(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      document.body.classList.toggle("reader-open", viewId === "bookReaderView");
     }
 
-    async function renderPdfPage() {
-      const dict = i18n[currentLang];
-      const canvas = document.getElementById("pdfPageCanvas");
-      const pageTotalEl = document.getElementById("pdfPageTotal");
-      const pageInput = document.getElementById("pdfPageInput");
-      const zoomLabel = document.getElementById("pdfZoomLabel");
-      const statusBox = document.getElementById("pdfStatusBox");
+    /* ==================== НАВИГАЦИЯ ==================== */
+    document.getElementById("brandHomeBtn").addEventListener("click", () => showView("homeView"));
+    document.getElementById("openMemMenuBtn").addEventListener("click", () => {
+      updateHadithBadge();
+      showView("memBooksView");
+    });
+    document.getElementById("backToHomeFromMem").addEventListener("click", () => showView("homeView"));
+    document.getElementById("openTrackerBtn").addEventListener("click", () => showView("trackerView"));
+    document.getElementById("backToHomeFromTracker").addEventListener("click", () => showView("homeView"));
 
-      if (pageTotalEl) pageTotalEl.textContent = `/ ${pdfTotalPages}`;
-      if (pageInput) pageInput.value = String(pdfCurrentPage);
-      if (zoomLabel) zoomLabel.textContent = `${Math.round(pdfScale * 100)}%`;
-
-      if (!pdfDocInstance || !canvas) return;
-      try {
-        const page = await pdfDocInstance.getPage(pdfCurrentPage);
-        const container = document.getElementById("pdfCanvasWrap");
-        const baseWidth = container ? Math.max(240, container.clientWidth - 24) : 320;
-        const unscaled = page.getViewport({ scale: 1 });
-        const viewport = page.getViewport({ scale: (baseWidth / unscaled.width) * pdfScale });
-
-        const ctx = canvas.getContext("2d");
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-
-        if (statusBox) statusBox.style.display = "none";
-        canvas.style.display = "block";
-        await page.render({ canvasContext: ctx, viewport }).promise;
-      } catch (_) {
-        pdfHasError = true;
-        if (canvas) canvas.style.display = "none";
-        if (statusBox) {
-          statusBox.style.display = "block";
-          statusBox.textContent = dict.pdfError;
-        }
-      }
-    }
-
-    async function loadAndShowPdf(rawPdfUrl) {
-      const dict = i18n[currentLang];
-      const streamPdfUrl = normalizeDropboxUrl(rawPdfUrl);
-      const statusBox = document.getElementById("pdfStatusBox");
-      const canvas = document.getElementById("pdfPageCanvas");
-
-      if (!streamPdfUrl || !window.pdfjsLib) {
-        pdfHasError = true;
-        if (canvas) canvas.style.display = "none";
-        if (statusBox) {
-          statusBox.style.display = "block";
-          statusBox.textContent = dict.pdfError;
-        }
-        return;
-      }
-
-      if (pdfDocInstance && pdfLoadedUrl === streamPdfUrl && !pdfHasError) {
-        await renderPdfPage();
-        return;
-      }
-
-      pdfHasError = false;
-      if (canvas) canvas.style.display = "none";
-      if (statusBox) {
-        statusBox.style.display = "block";
-        statusBox.textContent = dict.pdfLoading;
-      }
-
-      try {
-        const doc = await window.pdfjsLib.getDocument({ url: streamPdfUrl, withCredentials: false }).promise;
-        pdfDocInstance = doc;
-        pdfLoadedUrl = streamPdfUrl;
-        pdfTotalPages = doc.numPages || 1;
-        pdfCurrentPage = 1;
-        await renderPdfPage();
-      } catch (_) {
-        pdfHasError = true;
-        if (canvas) canvas.style.display = "none";
-        if (statusBox) {
-          statusBox.style.display = "block";
-          statusBox.textContent = dict.pdfError;
-        }
-      }
-    }
-
-    function getBookTitle(book) {
-      if (!book) return "";
-      return typeof book.title === "string" ? book.title : (book.title[currentLang] || book.title.ru || "");
-    }
-
-    function pushGuardHistory() {
-      if (!window.history || typeof window.history.pushState !== "function") return;
-      ignoreNextPopstate = true;
-      window.history.pushState({ palmGuard: Date.now() }, "");
-      window.history.pushState({ palmGuard: Date.now() + 1 }, "");
-      setTimeout(() => { ignoreNextPopstate = false; }, 60);
-    }
-
-    function syncBackButtonAndGuard() {
-      const isInside = Boolean(activeSectionId);
-      if (tg) {
-        if (tg.BackButton) {
-          if (isInside) tg.BackButton.show();
-          else tg.BackButton.hide();
-        }
-        if (typeof tg.enableClosingConfirmation === "function" && typeof tg.disableClosingConfirmation === "function") {
-          try {
-            if (isInside) tg.enableClosingConfirmation();
-            else tg.disableClosingConfirmation();
-          } catch (_) {}
-        }
-      }
-    }
-
-    function stopRecAudio() {
-      isRecPlaying = false;
-      recError = false;
-      if (recAudio) {
-        recAudio.pause();
-        recAudio.currentTime = 0;
-      }
-    }
-
-    function stopExpAudio() {
-      isExpPlaying = false;
-      expError = false;
-      if (expAudio) {
-        expAudio.pause();
-        expAudio.currentTime = 0;
-      }
-    }
-
-    function stopAllAudio() {
-      stopRecAudio();
-      stopExpAudio();
-    }
-
-    function resetAbPoints() {
-      pointASec = null;
-      pointBSec = null;
-      abLoopEnabled = false;
-      abNotice = "";
-    }
-
-    function syncAbInputsFromState() {
-      const inputA = document.getElementById("abInputA");
-      const inputB = document.getElementById("abInputB");
-      if (inputA) inputA.value = pointASec !== null ? formatTime(pointASec) : "";
-      if (inputB) inputB.value = pointBSec !== null ? formatTime(pointBSec) : "";
-    }
-
-    function handleExpTimeTick() {
-      updateExpProgressUI();
-      if (!expAudio || !abLoopEnabled) return;
-      if (pointASec !== null && pointBSec !== null && pointBSec > pointASec) {
-        if (expAudio.currentTime >= pointBSec - 0.05) {
-          expAudio.currentTime = pointASec;
-          if (expAudio.paused) expAudio.play().catch(() => {});
-        }
-      }
-    }
-
-    function ensureExpAudio(streamUrl) {
-      if (!streamUrl) return null;
-      if (!expAudio || expSourceUrl !== streamUrl) {
-        if (expAudio) expAudio.pause();
-        expSourceUrl = streamUrl;
-        expAudio = new Audio(streamUrl);
-        expAudio.preload = "metadata";
-        expAudio.playbackRate = speedOptions[expSpeedIdx];
-        expAudio.loop = loopExp;
-
-        expAudio.addEventListener("loadedmetadata", updateExpProgressUI);
-        expAudio.addEventListener("timeupdate", handleExpTimeTick);
-        expAudio.addEventListener("play", () => { isExpPlaying = true; updateExpButtonsUI(); });
-        expAudio.addEventListener("pause", () => { isExpPlaying = false; updateExpButtonsUI(); });
-        expAudio.addEventListener("ended", () => {
-          if (abLoopEnabled && pointASec !== null) {
-            expAudio.currentTime = pointASec;
-            expAudio.play().catch(() => {});
-          } else if (loopExp) {
-            expAudio.currentTime = 0;
-            expAudio.play().catch(() => {});
-          } else {
-            isExpPlaying = false;
-            expAudio.currentTime = 0;
-            updateExpProgressUI();
-            updateExpButtonsUI();
-          }
-        });
-        expAudio.addEventListener("error", () => {
-          isExpPlaying = false;
-          expError = true;
-          renderHadithDetail();
-        });
-      } else {
-        expAudio.playbackRate = speedOptions[expSpeedIdx];
-        expAudio.loop = loopExp;
-      }
-      return expAudio;
-    }
-
-    function updateExpButtonsUI() {
-      const dict = i18n[currentLang];
-      const playBtn = document.getElementById("expPlayPauseBtn");
-      const loopBtn = document.getElementById("expLoopBtn");
-      const speedBtn = document.getElementById("expSpeedBtn");
-      const abBtn = document.getElementById("abLoopToggleBtn");
-      const noticeEl = document.getElementById("abNoticeText");
-
-      if (playBtn) playBtn.innerHTML = isExpPlaying ? SVG.pause : SVG.play;
-      if (loopBtn) loopBtn.classList.toggle("active", loopExp);
-      if (speedBtn) speedBtn.textContent = `${speedOptions[expSpeedIdx]}x`;
-      if (abBtn) abBtn.classList.toggle("active", abLoopEnabled);
-      if (noticeEl) noticeEl.textContent = abNotice || dict.abHint;
-    }
-
-    function updateExpProgressUI() {
-      if (!expAudio) return;
-      const curEl = document.getElementById("expCurTime");
-      const durEl = document.getElementById("expDurTime");
-      const slider = document.getElementById("expSeekSlider");
-      const cur = expAudio.currentTime || 0;
-      const dur = isFinite(expAudio.duration) ? expAudio.duration : 0;
-
-      if (curEl) curEl.textContent = formatTime(cur);
-      if (durEl) durEl.textContent = dur > 0 ? formatTime(dur) : "--:--";
-      if (slider && !isSeekingExp) {
-        slider.max = dur > 0 ? dur : 100;
-        slider.value = dur > 0 ? Math.min(cur, dur) : 0;
-      }
-    }
-
-    function toggleExpPlayPause(streamUrl) {
-      haptic("light");
-      const player = ensureExpAudio(streamUrl);
-      if (!player) return;
-      expError = false;
-      if (player.paused) {
-        stopRecAudio();
-        const recBtn = document.getElementById("recPlayBtn");
-        if (recBtn) recBtn.innerHTML = SVG.play;
-
-        if (abLoopEnabled && pointASec !== null && pointBSec !== null && pointBSec > pointASec) {
-          if (player.currentTime < pointASec || player.currentTime >= pointBSec) {
-            player.currentTime = pointASec;
-          }
-        }
-        player.play().catch(() => { expError = true; renderHadithDetail(); });
-      } else {
-        player.pause();
-      }
-      updateExpButtonsUI();
-    }
-
-    function seekExpBy(seconds, streamUrl) {
-      haptic("selection");
-      const player = ensureExpAudio(streamUrl);
-      if (!player) return;
-      const dur = isFinite(player.duration) && player.duration > 0 ? player.duration : Infinity;
-      player.currentTime = Math.max(0, Math.min(dur, (player.currentTime || 0) + seconds));
-      updateExpProgressUI();
-    }
-
-    function toggleRecAudio(url) {
-      haptic("light");
-      if (isRecPlaying) {
-        stopRecAudio();
-        renderHadithDetail();
-        return;
-      }
-      stopExpAudio();
-      recError = false;
-      if (!url) {
-        recError = true;
-        renderHadithDetail();
-        return;
-      }
-      isRecPlaying = true;
-      recAudio = new Audio(url);
-      recAudio.onended = () => {
-        if (selectedBookId && selectedHadithNumber !== null) {
-          const curProg = getHadithProgress(selectedBookId, selectedHadithNumber);
-          const nextReps = (curProg.reps || 0) + 1;
-          const nextStatus = curProg.status === "new" ? "learning" : curProg.status;
-          updateHadithProgress(selectedBookId, selectedHadithNumber, { reps: nextReps, status: nextStatus });
-        }
-
-        if (loopRec && isRecPlaying) {
-          renderHadithDetail();
-          setTimeout(() => { if (loopRec && isRecPlaying) toggleRecAudio(url); }, 450);
-        } else {
-          isRecPlaying = false;
-          renderHadithDetail();
-        }
-      };
-      recAudio.onerror = () => { isRecPlaying = false; recError = true; renderHadithDetail(); };
-      recAudio.play().catch(() => { isRecPlaying = false; recError = true; renderHadithDetail(); });
-      renderHadithDetail();
-    }
-
-    function goHomeScreen() {
-      haptic("light");
-      stopAllAudio();
-      resetAbPoints();
-      resetPdfState();
-      activeSectionId = null;
-      selectedBookId = null;
-      selectedHadithNumber = null;
-      selectedTrackerPeriod = "7d";
-      selectedMonthCalendar = "gregorian";
-      selectedMonthWeekPage = 0;
-      hideMatnForRecall = false;
-      document.getElementById("detailView").classList.remove("active");
-      document.getElementById("homeView").classList.add("active");
-      document.getElementById("detailContent").innerHTML = "";
-      renderHome();
-    }
-
-    function stepBack() {
-      if (!activeSectionId) return false;
-      haptic("light");
-      if (activeSectionId === "memorize") {
-        if (selectedHadithNumber !== null) {
-          stopAllAudio();
-          resetAbPoints();
-          resetPdfState();
-          hideMatnForRecall = false;
-          renderHadithNumbers();
-          return true;
-        }
-        if (selectedBookId !== null) {
-          renderMemorizeBooks();
-          return true;
-        }
-      }
-      goHomeScreen();
-      return true;
-    }
-
-    if (tg && tg.BackButton && typeof tg.BackButton.onClick === "function") {
-      tg.BackButton.onClick(() => { if (stepBack()) pushGuardHistory(); });
-    }
-
-    window.addEventListener("popstate", () => {
-      if (ignoreNextPopstate) return;
-      if (activeSectionId && stepBack()) pushGuardHistory();
+    document.getElementById("langBtn").addEventListener("click", () => {
+      const order = ["ru", "en", "ar"];
+      applyLang(order[(order.indexOf(state.lang) + 1) % order.length]);
     });
 
-    function getThemeIconMarkup(mode) {
-      if (mode === "light") return SVG.sun;
-      if (mode === "dark") return SVG.moon;
-      return SVG.autoTheme;
-    }
-
-    function applyTheme(animate = false) {
-      const glyph = document.getElementById("themeIconGlyph");
-      const nextMarkup = getThemeIconMarkup(currentTheme);
-
-      let resolved = currentTheme;
-      if (currentTheme === "auto") {
-        if (tg && tg.colorScheme) resolved = tg.colorScheme;
-        else resolved = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      }
-      document.documentElement.setAttribute("data-theme", resolved);
-
-      if (!glyph) return;
-      if (!animate) {
-        glyph.innerHTML = nextMarkup;
-        glyph.classList.remove("is-swapping");
-        return;
-      }
-
-      if (themeSwapTimer) clearTimeout(themeSwapTimer);
-      glyph.classList.add("is-swapping");
-      themeSwapTimer = setTimeout(() => {
-        glyph.innerHTML = nextMarkup;
-        requestAnimationFrame(() => {
-          glyph.classList.remove("is-swapping");
-        });
-      }, 130);
-    }
-
-    function renderHome() {
-      const dict = i18n[currentLang];
-      document.documentElement.dir = dict.dir;
-      document.documentElement.lang = currentLang;
-      document.getElementById("langBtn").textContent = currentLang.toUpperCase();
-      document.getElementById("backBtn").innerHTML = `${SVG.chevronLeft}<span>${dict.back}</span>`;
-      applyTheme(false);
-      syncBackButtonAndGuard();
-
-      const home = document.getElementById("homeView");
-      home.innerHTML = `<div class="featured-grid" id="featuredGrid"></div>`;
-
-      const featuredGrid = document.getElementById("featuredGrid");
-      dict.featured.forEach((item) => {
-        const card = document.createElement("button");
-        card.className = "hero-card";
-        card.innerHTML = `
-          <div class="hero-header-row">
-            <div class="hero-badge-icon" style="background:${item.color};">${item.icon}</div>
-            <div class="hero-title">${item.title}</div>
-            <span class="hero-chevron">${SVG.chevron}</span>
-          </div>
-          ${item.sub ? `<div class="hero-sub">${item.sub}</div>` : ""}
-        `;
-        card.onclick = () => { haptic("light"); openSection(item); };
-        featuredGrid.appendChild(card);
-      });
-    }
-
-    function renderWeekStartSwitchHtml() {
-      const dict = i18n[currentLang];
-      return `
-        <div style="display:flex; align-items:center; gap:6px;">
-          <span class="muted" style="font-size:11.5px;">${dict.weekStartLabel}</span>
-          <div class="week-start-pill">
-            <button type="button" class="week-start-opt ${weekStartDay === "mon" ? "active" : ""}" data-set-week-start="mon">${dict.weekStartMon}</button>
-            <button type="button" class="week-start-opt ${weekStartDay === "sun" ? "active" : ""}" data-set-week-start="sun">${dict.weekStartSun}</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function bindWeekStartSwitch(container, rerenderFn) {
-      container.querySelectorAll("[data-set-week-start]").forEach((btn) => {
-        btn.onclick = () => {
-          const nextStart = btn.getAttribute("data-set-week-start");
-          if (nextStart === weekStartDay) return;
-          haptic("selection");
-          setWeekStartDay(nextStart);
-          rerenderFn();
-        };
-      });
-    }
-
-    function renderPlannerView() {
-      syncBackButtonAndGuard();
-      const dict = i18n[currentLang];
-      const box = document.getElementById("detailContent");
-
-      box.innerHTML = `
-        <div class="segmented">
-          <button class="seg-btn ${selectedPlannerTab === "weekly_prayers" ? "active" : ""}" id="segScheduleBtn">${dict.segSchedule}</button>
-          <button class="seg-btn ${selectedPlannerTab === "tracker" ? "active" : ""}" id="segTrackerBtn">${dict.segTracker}</button>
-        </div>
-        <div id="plannerInner"></div>
-      `;
-
-      document.getElementById("segScheduleBtn").onclick = () => {
-        haptic("selection");
-        selectedPlannerTab = "weekly_prayers";
-        renderPlannerView();
-      };
-
-      document.getElementById("segTrackerBtn").onclick = () => {
-        haptic("selection");
-        selectedPlannerTab = "tracker";
-        if (!selectedTrackerPeriod) selectedTrackerPeriod = "7d";
-        renderPlannerView();
-      };
-
-      if (selectedPlannerTab === "weekly_prayers") renderWeeklyPrayersInner();
-      else renderTrackerInner();
-    }
-
-    function renderWeeklyPrayersInner() {
-      const dict = i18n[currentLang];
-      const container = document.getElementById("plannerInner");
-      const allData = loadWeeklyScheduleData();
-      const dayKey = "day_" + selectedWeekDayIdx;
-      const dayData = allData[dayKey] || {};
-      const isTodaySelected = selectedWeekDayIdx === getTodayWeekIdx();
-      const nowIntervalId = isTodaySelected ? getCurrentIntervalId() : null;
-
-      let totalTasks = 0;
-      let doneTasks = 0;
-      dict.prayerIntervals.forEach((interval) => {
-        const tasks = Array.isArray(dayData[interval.id]) ? dayData[interval.id] : [];
-        tasks.forEach((t) => {
-          totalTasks += 1;
-          if (t && t.done) doneTasks += 1;
-        });
-      });
-
-      const dayPct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
-
-      const orderedDayIndices = getOrderedWeekDayIndices();
-      const firstWeekDayIdx = orderedDayIndices[0];
-
-      const dayPillsHtml = orderedDayIndices.map((dayIdx) => {
-        const lbl = dict.weekDaysShort[dayIdx];
-        const dObj = allData["day_" + dayIdx] || {};
-        const hasAny = dict.prayerIntervals.some((iv) => Array.isArray(dObj[iv.id]) && dObj[iv.id].length > 0);
-        return `
-          <button class="day-pill ${dayIdx === selectedWeekDayIdx ? "active" : ""} ${hasAny ? "has-tasks" : ""}" data-day-idx="${dayIdx}">
-            <span>${lbl}</span>
-            <span class="day-pill-dot"></span>
-          </button>
-        `;
-      }).join("");
-
-      const blocksHtml = dict.prayerIntervals.map((interval) => {
-        const tasks = Array.isArray(dayData[interval.id]) ? dayData[interval.id] : [];
-        const isNow = interval.id === nowIntervalId;
-
-        const listHtml = tasks.map((task, tIdx) => `
-          <div class="task-line">
-            <button class="check-circle ${task.done ? "checked" : ""}" data-toggle-int="${interval.id}" data-toggle-idx="${tIdx}">
-              ${SVG.check}
-            </button>
-            <span class="task-line-text ${task.done ? "done" : ""}">${escapeHtml(task.text)}</span>
-            <button class="icon-del-btn" data-del-int="${interval.id}" data-del-idx="${tIdx}">${SVG.close}</button>
-          </div>
-        `).join("");
-
-        const presetsHtml = dict.quickPresets.map((preset) => `
-          <button class="preset-chip" data-preset-int="${interval.id}" data-preset-text="${escapeHtml(preset)}">+ ${escapeHtml(preset)}</button>
-        `).join("");
-
-        return `
-          <div class="interval-card ${isNow ? "is-now" : ""}">
-            <div class="block-label">
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span>${interval.name}</span>
-                ${isNow ? `<span class="now-badge">${dict.nowBadge}</span>` : ""}
-              </div>
-              <span>${tasks.filter((t) => t.done).length}/${tasks.length}</span>
-            </div>
-
-            ${listHtml ? `<div style="margin-bottom:8px;">${listHtml}</div>` : ""}
-
-            <div class="preset-chips-row">${presetsHtml}</div>
-
-            <div class="clean-input-row">
-              <input type="text" class="clean-text-input" id="input_${interval.id}" data-add-input="${interval.id}" placeholder="${dict.slotPlaceholder}" />
-              <button class="accent-action-btn" style="width:35px; padding:0;" data-add-btn="${interval.id}">+</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      container.innerHTML = `
-        <div class="days-pill-bar">${dayPillsHtml}</div>
-
-        <div class="surface-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:13px; gap:6px; flex-wrap:wrap;">
-            <span><strong>${dict.weekDaysFull[selectedWeekDayIdx]}</strong> · <span class="muted">${doneTasks}/${totalTasks} (${dayPct}%)</span></span>
-            <div style="display:flex; align-items:center; gap:5px;">
-              ${selectedWeekDayIdx !== firstWeekDayIdx ? `<button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="copyFromFirstDayBtn">${SVG.copy}<span>${dict.copyFromFirstDayBtn}</span></button>` : ""}
-              <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="clearCurrentDayBtn">${dict.clearDayBtn}</button>
-            </div>
-          </div>
-          <div class="slim-progress" style="margin-bottom:10px;">
-            <div class="slim-progress-bar" style="width:${dayPct}%;"></div>
-          </div>
-          <div style="display:flex; justify-content:flex-end;">
-            ${renderWeekStartSwitchHtml()}
-          </div>
-        </div>
-
-        ${blocksHtml}
-      `;
-
-      bindWeekStartSwitch(container, renderWeeklyPrayersInner);
-
-      container.querySelectorAll("[data-day-idx]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("selection");
-          selectedWeekDayIdx = Number(btn.getAttribute("data-day-idx"));
-          renderWeeklyPrayersInner();
-        };
-      });
-
-      const addTask = (intervalId, explicitText) => {
-        const inp = document.getElementById("input_" + intervalId);
-        const text = explicitText !== undefined ? explicitText : (inp ? inp.value.trim() : "");
-        if (!text) return;
-        haptic("light");
-        const store = loadWeeklyScheduleData();
-        if (!store[dayKey]) store[dayKey] = {};
-        if (!Array.isArray(store[dayKey][intervalId])) store[dayKey][intervalId] = [];
-        store[dayKey][intervalId].push({ id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), text, done: false });
-        saveWeeklyScheduleData(store);
-        renderWeeklyPrayersInner();
-      };
-
-      container.querySelectorAll("[data-preset-int]").forEach((chip) => {
-        chip.onclick = () => addTask(chip.getAttribute("data-preset-int"), chip.getAttribute("data-preset-text"));
-      });
-
-      container.querySelectorAll("[data-add-btn]").forEach((btn) => {
-        btn.onclick = () => addTask(btn.getAttribute("data-add-btn"));
-      });
-
-      container.querySelectorAll("[data-add-input]").forEach((inp) => {
-        inp.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") { e.preventDefault(); addTask(inp.getAttribute("data-add-input")); }
-        });
-      });
-
-      container.querySelectorAll("[data-toggle-int]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("selection");
-          const intervalId = btn.getAttribute("data-toggle-int");
-          const idx = Number(btn.getAttribute("data-toggle-idx"));
-          const store = loadWeeklyScheduleData();
-          if (store[dayKey] && store[dayKey][intervalId] && store[dayKey][intervalId][idx]) {
-            store[dayKey][intervalId][idx].done = !store[dayKey][intervalId][idx].done;
-            saveWeeklyScheduleData(store);
-            renderWeeklyPrayersInner();
-          }
-        };
-      });
-
-      container.querySelectorAll("[data-del-int]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("light");
-          const intervalId = btn.getAttribute("data-del-int");
-          const idx = Number(btn.getAttribute("data-del-idx"));
-          const store = loadWeeklyScheduleData();
-          if (store[dayKey] && store[dayKey][intervalId]) {
-            store[dayKey][intervalId].splice(idx, 1);
-            saveWeeklyScheduleData(store);
-            renderWeeklyPrayersInner();
-          }
-        };
-      });
-
-      const copyFirstBtn = document.getElementById("copyFromFirstDayBtn");
-      if (copyFirstBtn) {
-        copyFirstBtn.onclick = () => {
-          haptic("light");
-          const store = loadWeeklyScheduleData();
-          const sourceDay = store["day_" + firstWeekDayIdx] || {};
-          const cloned = {};
-          Object.keys(sourceDay).forEach((ivId) => {
-            cloned[ivId] = (sourceDay[ivId] || []).map((t, idx) => ({
-              id: "cp_" + Date.now() + "_" + idx,
-              text: t.text,
-              done: false
-            }));
-          });
-          store[dayKey] = cloned;
-          saveWeeklyScheduleData(store);
-          renderWeeklyPrayersInner();
-        };
-      }
-
-      document.getElementById("clearCurrentDayBtn").onclick = () => {
-        haptic("light");
-        const store = loadWeeklyScheduleData();
-        delete store[dayKey];
-        saveWeeklyScheduleData(store);
-        renderWeeklyPrayersInner();
-      };
-    }
-
-    function renderTrackerInner() {
-      const dict = i18n[currentLang];
-      const container = document.getElementById("plannerInner");
-      const gregCal = getCalendarMonthContext();
-      const hijriCal = getHijriMonthContext();
-      const weekCtx = getWeekColumnsContext();
-
-      const isMonth = selectedTrackerPeriod === "month";
-      const isHijriMonth = isMonth && selectedMonthCalendar === "hijri";
-
-      let allColumns = weekCtx.columns;
-      let periodTitle = dict.trackerMode7dTitle;
-      let secondaryRangeSub = weekCtx.hijriRange;
-
-      if (isMonth) {
-        if (isHijriMonth) {
-          allColumns = hijriCal.dayColumns;
-          periodTitle = hijriCal.formattedHijriMonth;
-          secondaryRangeSub = hijriCal.gregRange;
-        } else {
-          allColumns = gregCal.dayColumns;
-          periodTitle = gregCal.formattedGregMonth;
-          secondaryRangeSub = gregCal.hijriRange;
-        }
-      }
-
-      const totalDayCount = allColumns.length;
-      const pageSize = 7;
-      const totalPages = isMonth ? Math.ceil(totalDayCount / pageSize) : 1;
-      if (selectedMonthWeekPage >= totalPages) selectedMonthWeekPage = Math.max(0, totalPages - 1);
-
-      const startIdx = isMonth ? selectedMonthWeekPage * pageSize : 0;
-      const endIdx = isMonth ? Math.min(startIdx + pageSize, totalDayCount) : totalDayCount;
-      const visibleColumns = allColumns.slice(startIdx, endIdx);
-
-      const data = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
-      const weight = Number(data.pointWeight) || 12.5;
-
-      let totalChecks = 0;
-      const maxChecks = data.rows.length * totalDayCount;
-      data.rows.forEach((r) => r.days.forEach((d) => { if (d) totalChecks += 1; }));
-      const totalPoints = Number((totalChecks * weight).toFixed(1));
-      const pct = maxChecks > 0 ? Math.round((totalChecks / maxChecks) * 100) : 0;
-
-      const daysHead = visibleColumns
-        .map((col) => `
-          <th>
-            <div>${col.weekdayShort}</div>
-            <div style="font-weight:700; font-size:10.5px; color:var(--text);">${col.primaryNum}</div>
-            <div style="font-weight:400; font-size:9px; color:var(--text-secondary);">${col.secondaryNum}</div>
-          </th>
-        `)
-        .join("");
-
-      const rowsHtml = data.rows.map((row, rIdx) => {
-        const rowCount = row.days.filter(Boolean).length;
-        const cells = visibleColumns.map((_, offset) => {
-          const realDayIdx = startIdx + offset;
-          const checked = Boolean(row.days[realDayIdx]);
-          return `
-            <td>
-              <button class="check-circle ${checked ? "checked" : ""}" data-r="${rIdx}" data-d="${realDayIdx}">
-                ${SVG.check}
-              </button>
-            </td>
-          `;
-        }).join("");
-
-        return `
-          <tr data-tracker-row="${rIdx}">
-            <td>
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:3px;">
-                <div style="display:flex; align-items:center; gap:4px; min-width:0;">
-                  <span class="grip-btn" data-drag-r="${rIdx}">${SVG.grip}</span>
-                  <span class="tracker-goal-text">${escapeHtml(row.title)}</span>
-                </div>
-                <button class="icon-del-btn" style="padding:2px;" data-del-r="${rIdx}">${SVG.close}</button>
-              </div>
-            </td>
-            ${cells}
-            <td style="font-weight:600; font-size:11px; color:var(--accent);">${rowCount}/${totalDayCount}</td>
-          </tr>
-        `;
-      }).join("");
-
-      const calendarSwitcherHtml = isMonth ? `
-        <div class="segmented" style="margin-bottom:12px;">
-          <button type="button" class="seg-btn ${selectedMonthCalendar === "gregorian" ? "active" : ""}" id="calGregBtn">${dict.calGregBtn}</button>
-          <button type="button" class="seg-btn ${selectedMonthCalendar === "hijri" ? "active" : ""}" id="calHijriBtn">${dict.calHijriBtn}</button>
-        </div>
-      ` : "";
-
-      const firstVisibleNum = visibleColumns[0]?.primaryNum ?? 1;
-      const lastVisibleNum = visibleColumns[visibleColumns.length - 1]?.primaryNum ?? totalDayCount;
-      const monthPagerHtml = isMonth ? `
-        <div class="month-pager-bar">
-          <button type="button" class="month-pager-btn" id="monthPrevPageBtn" ${selectedMonthWeekPage === 0 ? "disabled" : ""}>
-            ${SVG.chevronLeft}
-          </button>
-          <span class="month-pager-label">
-            ${firstVisibleNum}–${lastVisibleNum} (${selectedMonthWeekPage + 1}/${totalPages})
-          </span>
-          <button type="button" class="month-pager-btn" id="monthNextPageBtn" ${selectedMonthWeekPage >= totalPages - 1 ? "disabled" : ""}>
-            ${SVG.chevron}
-          </button>
-        </div>
-      ` : "";
-
-      container.innerHTML = `
-        <div class="tracker-period-bar">
-          <button type="button" class="tracker-period-btn ${!isMonth ? "active" : ""}" id="switchTo7dBtn">
-            <span class="tracker-period-title">${dict.trackerMode7dTitle}</span>
-            <span class="tracker-period-sub">${dict.trackerMode7dSub}</span>
-          </button>
-          <button type="button" class="tracker-period-btn ${isMonth ? "active" : ""}" id="switchToMonthBtn">
-            <span class="tracker-period-title">${dict.trackerModeMonthTitle}</span>
-            <span class="tracker-period-sub">${dict.trackerModeMonthSub}</span>
-          </button>
-        </div>
-
-        ${calendarSwitcherHtml}
-
-        <div class="surface-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-            <div>
-              <strong>${escapeHtml(periodTitle)}</strong>
-              ${secondaryRangeSub ? `<div class="muted" style="font-size:12px;">${escapeHtml(secondaryRangeSub)}</div>` : ""}
-            </div>
-            ${!isMonth ? renderWeekStartSwitchHtml() : ""}
-          </div>
-
-          <div class="kpi-strip">
-            <div class="kpi-item">
-              <div class="kpi-num">${totalChecks}/${maxChecks}</div>
-              <div class="kpi-lbl">${dict.trackerDoneCount}</div>
-            </div>
-            <div class="kpi-item">
-              <div class="kpi-num">${totalPoints}</div>
-              <div class="kpi-lbl">${dict.trackerPointsTotal}</div>
-            </div>
-            <div class="kpi-item">
-              <div class="kpi-num">${pct}%</div>
-              <div class="kpi-lbl">${dict.trackerProgress}</div>
-            </div>
-          </div>
-
-          <div class="slim-progress">
-            <div class="slim-progress-bar" style="width:${pct}%;"></div>
-          </div>
-
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; font-size:12px;">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <span class="muted">${dict.trackerStepWeight}</span>
-              <input type="number" step="0.5" id="pointWeightInput" class="compact-input" style="background:var(--fill-quaternary);" value="${weight}" />
-              <span class="muted">${dict.trackerPointUnit}</span>
-            </div>
-            <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="resetTrackerChecksBtn">${dict.trackerResetBtn}</button>
-          </div>
-        </div>
-
-        <p class="muted" style="font-size:12px; padding:0 4px 8px;">${dict.trackerDragHint}</p>
-
-        <div class="table-container" id="trackerTableSwipeArea">
-          ${monthPagerHtml}
-          <table class="tg-table ${isMonth ? "is-paged" : ""}">
-            <thead>
-              <tr>
-                <th>${dict.trackerGoalCol}</th>
-                ${daysHead}
-                <th>Σ</th>
-              </tr>
-            </thead>
-            <tbody id="trackerTableBody">${rowsHtml}</tbody>
-          </table>
-        </div>
-
-        <div class="surface-card" style="padding:10px;">
-          <div class="clean-input-row">
-            <input type="text" id="newGoalInput" class="clean-text-input" placeholder="${dict.trackerNewGoalPlaceholder}" />
-            <button class="accent-action-btn" id="addGoalBtn">${dict.trackerAddBtn}</button>
-          </div>
-        </div>
-      `;
-
-      bindWeekStartSwitch(container, renderTrackerInner);
-
-      document.getElementById("switchTo7dBtn").onclick = () => {
-        if (selectedTrackerPeriod === "7d") return;
-        haptic("selection");
-        selectedTrackerPeriod = "7d";
-        renderTrackerInner();
-      };
-
-      document.getElementById("switchToMonthBtn").onclick = () => {
-        if (selectedTrackerPeriod === "month") return;
-        haptic("selection");
-        selectedTrackerPeriod = "month";
-        selectedMonthWeekPage = 0;
-        renderTrackerInner();
-      };
-
-      if (isMonth) {
-        const gregBtn = document.getElementById("calGregBtn");
-        const hijriBtn = document.getElementById("calHijriBtn");
-        if (gregBtn) {
-          gregBtn.onclick = () => {
-            if (selectedMonthCalendar === "gregorian") return;
-            haptic("selection");
-            selectedMonthCalendar = "gregorian";
-            selectedMonthWeekPage = 0;
-            renderTrackerInner();
-          };
-        }
-        if (hijriBtn) {
-          hijriBtn.onclick = () => {
-            if (selectedMonthCalendar === "hijri") return;
-            haptic("selection");
-            selectedMonthCalendar = "hijri";
-            selectedMonthWeekPage = 0;
-            renderTrackerInner();
-          };
-        }
-
-        const prevPageBtn = document.getElementById("monthPrevPageBtn");
-        const nextPageBtn = document.getElementById("monthNextPageBtn");
-        if (prevPageBtn) {
-          prevPageBtn.onclick = () => {
-            if (selectedMonthWeekPage > 0) {
-              haptic("selection");
-              selectedMonthWeekPage -= 1;
-              renderTrackerInner();
-            }
-          };
-        }
-        if (nextPageBtn) {
-          nextPageBtn.onclick = () => {
-            if (selectedMonthWeekPage < totalPages - 1) {
-              haptic("selection");
-              selectedMonthWeekPage += 1;
-              renderTrackerInner();
-            }
-          };
-        }
-
-        const swipeArea = document.getElementById("trackerTableSwipeArea");
-        if (swipeArea) {
-          let touchStartX = 0;
-          let touchStartY = 0;
-          swipeArea.addEventListener("touchstart", (e) => {
-            if (e.touches.length === 1) {
-              touchStartX = e.touches[0].clientX;
-              touchStartY = e.touches[0].clientY;
-            }
-          }, { passive: true });
-
-          swipeArea.addEventListener("touchend", (e) => {
-            if (!touchStartX || e.changedTouches.length !== 1) return;
-            const dx = e.changedTouches[0].clientX - touchStartX;
-            const dy = e.changedTouches[0].clientY - touchStartY;
-            touchStartX = 0;
-            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-              const isRtl = document.documentElement.dir === "rtl";
-              const goNext = isRtl ? dx > 0 : dx < 0;
-              if (goNext && selectedMonthWeekPage < totalPages - 1) {
-                haptic("selection");
-                selectedMonthWeekPage += 1;
-                renderTrackerInner();
-              } else if (!goNext && selectedMonthWeekPage > 0) {
-                haptic("selection");
-                selectedMonthWeekPage -= 1;
-                renderTrackerInner();
-              }
-            }
-          }, { passive: true });
-        }
-      }
-
-      const tbody = document.getElementById("trackerTableBody");
-      if (tbody) {
-        let draggingIdx = null;
-        let activeHandle = null;
-
-        const finishDrag = () => {
-          if (draggingIdx === null) return;
-          tbody.querySelectorAll("tr[data-tracker-row]").forEach((tr) => tr.classList.remove("row-dragging"));
-          draggingIdx = null;
-          activeHandle = null;
-          renderTrackerInner();
-        };
-
-        tbody.querySelectorAll("[data-drag-r]").forEach((handle) => {
-          handle.addEventListener("pointerdown", (e) => {
-            e.preventDefault();
-            const tr = handle.closest("tr[data-tracker-row]");
-            if (!tr) return;
-            haptic("medium");
-            draggingIdx = Number(tr.getAttribute("data-tracker-row"));
-            activeHandle = handle;
-            tr.classList.add("row-dragging");
-            if (typeof handle.setPointerCapture === "function") {
-              try { handle.setPointerCapture(e.pointerId); } catch (_) {}
-            }
-          });
-
-          handle.addEventListener("pointermove", (e) => {
-            if (draggingIdx === null || activeHandle !== handle) return;
-            e.preventDefault();
-            const allTrs = Array.from(tbody.querySelectorAll("tr[data-tracker-row]"));
-            const currentTr = allTrs[draggingIdx];
-            if (!currentTr) return;
-
-            const clientY = e.clientY;
-            for (let i = 0; i < allTrs.length; i++) {
-              if (i === draggingIdx) continue;
-              const rect = allTrs[i].getBoundingClientRect();
-              const midY = rect.top + rect.height / 2;
-              if ((i < draggingIdx && clientY < midY) || (i > draggingIdx && clientY > midY)) {
-                haptic("selection");
-                const currentData = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
-                const [moved] = currentData.rows.splice(draggingIdx, 1);
-                currentData.rows.splice(i, 0, moved);
-                saveTrackerStore(selectedTrackerPeriod, selectedMonthCalendar, currentData);
-
-                if (i < draggingIdx) tbody.insertBefore(currentTr, allTrs[i]);
-                else tbody.insertBefore(currentTr, allTrs[i].nextSibling);
-
-                Array.from(tbody.querySelectorAll("tr[data-tracker-row]")).forEach((rowEl, idx) => {
-                  rowEl.setAttribute("data-tracker-row", String(idx));
-                });
-                draggingIdx = i;
-                break;
-              }
-            }
-          });
-
-          handle.addEventListener("pointerup", finishDrag);
-          handle.addEventListener("pointercancel", finishDrag);
-        });
-      }
-
-      container.querySelectorAll(".check-circle").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("selection");
-          const r = Number(btn.getAttribute("data-r"));
-          const d = Number(btn.getAttribute("data-d"));
-          const current = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
-          if (current.rows[r]) {
-            current.rows[r].days[d] = !current.rows[r].days[d];
-            saveTrackerStore(selectedTrackerPeriod, selectedMonthCalendar, current);
-            renderTrackerInner();
-          }
-        };
-      });
-
-      container.querySelectorAll("[data-del-r]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("light");
-          const r = Number(btn.getAttribute("data-del-r"));
-          const current = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
-          current.rows.splice(r, 1);
-          saveTrackerStore(selectedTrackerPeriod, selectedMonthCalendar, current);
-          renderTrackerInner();
-        };
-      });
-
-      document.getElementById("addGoalBtn").onclick = () => {
-        const inp = document.getElementById("newGoalInput");
-        const val = inp ? inp.value.trim() : "";
-        if (!val) return;
-        haptic("light");
-        const current = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
-        current.rows.push({ id: "g_" + Date.now(), title: val, days: Array(totalDayCount).fill(false) });
-        saveTrackerStore(selectedTrackerPeriod, selectedMonthCalendar, current);
-        renderTrackerInner();
-      };
-
-      document.getElementById("pointWeightInput").addEventListener("change", (e) => {
-        const val = parseFloat(e.target.value);
-        const current = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
-        current.pointWeight = isFinite(val) && val >= 0 ? val : 12.5;
-        saveTrackerStore(selectedTrackerPeriod, selectedMonthCalendar, current);
-        renderTrackerInner();
-      });
-
-      document.getElementById("resetTrackerChecksBtn").onclick = () => {
-        haptic("light");
-        const current = loadTrackerStore(selectedTrackerPeriod, selectedMonthCalendar);
-        current.rows.forEach((r) => { r.days = Array(totalDayCount).fill(false); });
-        saveTrackerStore(selectedTrackerPeriod, selectedMonthCalendar, current);
-        renderTrackerInner();
-      };
-    }
-
-    function renderMemorizeBooks() {
-      stopAllAudio();
-      resetAbPoints();
-      resetPdfState();
-      selectedBookId = null;
-      selectedHadithNumber = null;
-      hideMatnForRecall = false;
-      syncBackButtonAndGuard();
-
-      const dict = i18n[currentLang];
-      const box = document.getElementById("detailContent");
-
-      let rows = "";
-      MEMORIZE_LIBRARY.forEach((book) => {
-        const stats = getBookStats(book.id, book.items.length);
-        rows += `
-          <button class="tg-row" data-book-id="${book.id}">
-            <span class="tg-row-icon" style="background:var(--accent);">${SVG.book}</span>
-            <div class="tg-row-body">
-              <div class="tg-row-title">${getBookTitle(book)}</div>
-              <div class="tg-row-sub">${dict.statMastered}: ${stats.mastered}/${book.items.length} · ${dict.statLearning}: ${stats.learning}</div>
-            </div>
-            <span class="tg-row-trailing"><span class="section-chevron">${SVG.chevron}</span></span>
-          </button>
-        `;
-      });
-
-      box.innerHTML = `
-        <div class="section-caption" style="margin-top:0;">${dict.chooseBook}</div>
-        <div class="tg-group">${rows}</div>
-      `;
-
-      box.querySelectorAll("[data-book-id]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("light");
-          selectedBookId = btn.getAttribute("data-book-id");
-          hadithFilter = "all";
-          pushGuardHistory();
-          renderHadithNumbers();
-        };
-      });
-    }
-
-    function renderHadithNumbers() {
-      stopAllAudio();
-      resetAbPoints();
-      resetPdfState();
-      selectedHadithNumber = null;
-      hideMatnForRecall = false;
-      syncBackButtonAndGuard();
-
-      const dict = i18n[currentLang];
-      const book = MEMORIZE_LIBRARY.find((b) => b.id === selectedBookId);
-      const items = (book && book.items) || FORTY_HADITH_ITEMS;
-      document.getElementById("detailTitle").textContent = getBookTitle(book);
-
-      const stats = getBookStats(selectedBookId, items.length);
-      const pct = Math.round((stats.mastered / items.length) * 100);
-
-      const filteredItems = items.filter((item) => {
-        const prog = getHadithProgress(selectedBookId, item.number);
-        if (hadithFilter === "learning") return prog.status === "learning";
-        if (hadithFilter === "mastered") return prog.status === "mastered";
-        return true;
-      });
-
-      const box = document.getElementById("detailContent");
-      let tiles = "";
-      filteredItems.forEach((item) => {
-        const prog = getHadithProgress(selectedBookId, item.number);
-        const hasMedia = Boolean(item.imageUrl || item.pdfUrl || item.recitationUrl || item.explanationUrl);
-        const statusCls = prog.status === "mastered"
-          ? "status-mastered"
-          : (prog.status === "learning" ? "status-learning" : "");
-
-        tiles += `
-          <button class="num-tile ${statusCls}" data-hadith-num="${item.number}">
-            <span>${item.number}</span>
-            <span class="num-tile-dots">${hasMedia ? `<span class="dot-media"></span>` : ""}</span>
-          </button>
-        `;
-      });
-
-      box.innerHTML = `
-        <div class="surface-card">
-          <div class="mem-summary-bar">
-            <div class="mem-stat-box">
-              <div class="mem-stat-val" style="color:var(--success);">${stats.mastered}</div>
-              <div class="mem-stat-lbl">${dict.statMastered}</div>
-            </div>
-            <div class="mem-stat-box">
-              <div class="mem-stat-val" style="color:var(--warning);">${stats.learning}</div>
-              <div class="mem-stat-lbl">${dict.statLearning}</div>
-            </div>
-            <div class="mem-stat-box">
-              <div class="mem-stat-val">${stats.remaining}</div>
-              <div class="mem-stat-lbl">${dict.statLeft}</div>
-            </div>
-          </div>
-          <div class="slim-progress">
-            <div class="slim-progress-bar" style="width:${pct}%;"></div>
-          </div>
-        </div>
-
-        <button class="continue-banner" id="continueStudyBtn">
-          <div>
-            <div style="font-size:14px; font-weight:600; color:var(--accent);">${dict.continueStudy}</div>
-            <div style="font-size:12px;" class="muted">${dict.hadithLabel} ${stats.lastOpened}</div>
-          </div>
-          <span style="color:var(--accent);">${SVG.chevron}</span>
-        </button>
-
-        <div class="segmented">
-          <button class="seg-btn ${hadithFilter === "all" ? "active" : ""}" data-filter="all">${dict.filterAll}</button>
-          <button class="seg-btn ${hadithFilter === "learning" ? "active" : ""}" data-filter="learning">${dict.filterLearning} (${stats.learning})</button>
-          <button class="seg-btn ${hadithFilter === "mastered" ? "active" : ""}" data-filter="mastered">${dict.filterMastered} (${stats.mastered})</button>
-        </div>
-
-        <div class="numbers-grid">${tiles}</div>
-      `;
-
-      document.getElementById("continueStudyBtn").onclick = () => {
-        haptic("light");
-        selectedHadithNumber = stats.lastOpened || 1;
-        pushGuardHistory();
-        renderHadithDetail();
-      };
-
-      box.querySelectorAll("[data-filter]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("selection");
-          hadithFilter = btn.getAttribute("data-filter");
-          renderHadithNumbers();
-        };
-      });
-
-      box.querySelectorAll("[data-hadith-num]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("light");
-          selectedHadithNumber = Number(btn.getAttribute("data-hadith-num"));
-          pushGuardHistory();
-          renderHadithDetail();
-        };
-      });
-    }
-
-    function renderHadithDetail() {
-      syncBackButtonAndGuard();
-      const dict = i18n[currentLang];
-      const book = MEMORIZE_LIBRARY.find((b) => b.id === selectedBookId);
-      const items = (book && book.items) || FORTY_HADITH_ITEMS;
-      const item = items.find((h) => h.number === selectedHadithNumber) || items[0];
-
-      updateHadithProgress(selectedBookId, item.number, {});
-      const prog = getHadithProgress(selectedBookId, item.number);
-
-      document.getElementById("detailTitle").textContent = `${dict.hadithLabel} ${item.number}`;
-
-      const hasPdf = Boolean(item.pdfUrl && item.pdfUrl.trim());
-      const hasImage = Boolean(item.imageUrl && item.imageUrl.trim());
-      const streamExplanationUrl = normalizeDropboxUrl(item.explanationUrl);
-      const hasExplanation = Boolean(streamExplanationUrl);
-      if (hasExplanation) ensureExpAudio(streamExplanationUrl);
-
-      const prevArrow = currentLang === "ar" ? "→" : "←";
-      const nextArrow = currentLang === "ar" ? "←" : "→";
-
-      const box = document.getElementById("detailContent");
-      box.innerHTML = `
-        <div class="status-bar">
-          <button class="status-pill-btn ${prog.status === "new" ? "active-new" : ""}" data-set-status="new">
-            ${dict.statusNew}
-          </button>
-          <button class="status-pill-btn ${prog.status === "learning" ? "active-learning" : ""}" data-set-status="learning">
-            ${dict.statusLearning}
-          </button>
-          <button class="status-pill-btn ${prog.status === "mastered" ? "active-mastered" : ""}" data-set-status="mastered">
-            ${SVG.check}<span>${dict.statusMastered}</span>
-          </button>
-        </div>
-
-        <div class="surface-card">
-          <div class="block-label">
-            <span>${dict.imageTitle}</span>
-            ${hasImage ? `
-              <button class="mini-ctrl-btn ${hideMatnForRecall ? "active" : ""}" style="background:${hideMatnForRecall ? "var(--accent)" : "var(--fill-quaternary)"};" id="toggleBlindBtn">
-                ${hideMatnForRecall ? SVG.eye : SVG.eyeOff}
-                <span>${hideMatnForRecall ? dict.showTextBtn : dict.hideTextBtn}</span>
-              </button>
-            ` : ""}
-          </div>
-          <div class="media-frame">
-            ${hasImage
-              ? (hideMatnForRecall
-                ? `<div class="blind-cover"><p class="muted" style="font-size:13px; margin-bottom:10px;">${dict.blindHint}</p><button class="accent-action-btn" id="revealBlindNowBtn">${dict.showTextBtn}</button></div>`
-                : `<img src="${item.imageUrl}" alt="${dict.hadithLabel} ${item.number}" />`)
-              : `<div class="empty-state-box">${dict.noImageYet}</div>`}
-          </div>
-        </div>
-
-        <div class="surface-card">
-          <div class="block-label">
-            <span>${dict.recitationTitle}</span>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="incRepsBtn" title="+1">
-                ${dict.repsLabel} <strong>${prog.reps || 0}</strong> +
-              </button>
-              <button class="mini-ctrl-btn ${loopRec ? "active" : ""}" style="background:${loopRec ? "var(--accent)" : "var(--fill-quaternary)"};" id="recLoopBtn">
-                ${SVG.repeat} <span>${dict.loopBtn}</span>
-              </button>
-            </div>
-          </div>
-          <div style="display:flex; align-items:center; gap:12px;">
-            <button class="play-circle-btn" id="recPlayBtn">
-              ${isRecPlaying ? SVG.stop : SVG.play}
-            </button>
-            <div style="font-size:13px;" class="muted">
-              ${recError ? dict.noRecitation : `${dict.hadithLabel} ${item.number} · MP3`}
-            </div>
-          </div>
-        </div>
-
-        <div class="surface-card">
-          <div class="block-label"><span>${dict.explanationTitle}</span></div>
-          ${hasExplanation
-            ? `
-              <div class="player-transport">
-                <button class="skip-circle-btn" id="expRewindBtn">-15s</button>
-                <button class="play-circle-btn" id="expPlayPauseBtn">
-                  ${isExpPlaying ? SVG.pause : SVG.play}
-                </button>
-                <button class="skip-circle-btn" id="expForwardBtn">+15s</button>
-              </div>
-
-              <div class="timeline-row">
-                <span class="mono-time" id="expCurTime">00:00</span>
-                <input type="range" id="expSeekSlider" class="tg-slider" min="0" max="100" step="1" value="0" />
-                <span class="mono-time" id="expDurTime">--:--</span>
-              </div>
-
-              <div class="player-chips">
-                <button class="mini-ctrl-btn ${loopExp ? "active" : ""}" style="background:${loopExp ? "var(--accent)" : "var(--fill-quaternary)"};" id="expLoopBtn">
-                  ${SVG.repeat} <span>${dict.loopBtn}</span>
-                </button>
-                <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="expSpeedBtn">
-                  ${speedOptions[expSpeedIdx]}x
-                </button>
-                <button class="mini-ctrl-btn" style="background:var(--fill-quaternary);" id="expStopBtn">
-                  ${SVG.stop}
-                </button>
-              </div>
-
-              <div class="ab-drawer">
-                <div class="block-label" style="margin-bottom:4px;"><span>${dict.abTitle}</span></div>
-                <div class="ab-grid">
-                  <button class="mini-ctrl-btn" id="setPointABtn">${dict.setA}</button>
-                  <input type="text" id="abInputA" class="compact-input" style="width:58px;" placeholder="00:00" value="${pointASec !== null ? formatTime(pointASec) : ""}" />
-                  <button class="mini-ctrl-btn" id="setPointBBtn">${dict.setB}</button>
-                  <input type="text" id="abInputB" class="compact-input" style="width:58px;" placeholder="00:00" value="${pointBSec !== null ? formatTime(pointBSec) : ""}" />
-                  <button class="mini-ctrl-btn ${abLoopEnabled ? "active" : ""}" id="abLoopToggleBtn">${dict.abLoopBtn}</button>
-                  <button class="mini-ctrl-btn" id="abClearBtn">${dict.clearAbBtn}</button>
-                </div>
-                <p class="muted" id="abNoticeText" style="font-size:11px; margin-top:6px;">${abNotice || dict.abHint}</p>
-              </div>
-
-              ${expError ? `<p class="muted" style="font-size:12px; margin-top:8px;">${dict.expError}</p>` : ""}
-            `
-            : `<div class="empty-state-box">${dict.noExplanation}</div>`}
-        </div>
-
-        <div class="surface-card">
-          <div class="block-label"><span>${dict.noteTitle}</span></div>
-          <textarea class="personal-note-area" id="hadithPersonalNote" placeholder="${dict.notePlaceholder}">${escapeHtml(prog.note || "")}</textarea>
-        </div>
-
-        <div class="surface-card">
-          <div class="block-label"><span>${dict.bookTitle}</span></div>
-          <div class="media-frame">
-            ${hasPdf
-              ? `
-                <div class="pdf-bar">
-                  <div class="pdf-bar-group">
-                    <button class="mini-ctrl-btn" id="pdfPrevBtn">${prevArrow}</button>
-                    <input type="text" id="pdfPageInput" class="compact-input" value="${pdfCurrentPage}" />
-                    <span class="mono-time" id="pdfPageTotal">/ ${pdfTotalPages}</span>
-                    <button class="mini-ctrl-btn" id="pdfNextBtn">${nextArrow}</button>
-                  </div>
-                  <div class="pdf-bar-group">
-                    <button class="mini-ctrl-btn" id="pdfZoomOutBtn">−</button>
-                    <span class="mono-time" id="pdfZoomLabel">${Math.round(pdfScale * 100)}%</span>
-                    <button class="mini-ctrl-btn" id="pdfZoomInBtn">+</button>
-                    <button class="mini-ctrl-btn" id="pdfOpenExtBtn">${SVG.external}</button>
-                  </div>
-                </div>
-                <div class="pdf-canvas-area" id="pdfCanvasWrap">
-                  <div class="empty-state-box" id="pdfStatusBox">${dict.pdfLoading}</div>
-                  <canvas id="pdfPageCanvas" style="display:none;"></canvas>
-                </div>
-              `
-              : `<div class="empty-state-box">${dict.noPdfYet}</div>`}
-          </div>
-        </div>
-
-        <div class="bottom-nav-split">
-          <button class="secondary-pill-btn" id="prevHadithBtn">${prevArrow} ${dict.prevHadith}</button>
-          <button class="secondary-pill-btn" id="nextHadithBtn">${dict.nextHadith} ${nextArrow}</button>
-        </div>
-      `;
-
-      box.querySelectorAll("[data-set-status]").forEach((btn) => {
-        btn.onclick = () => {
-          haptic("selection");
-          updateHadithProgress(selectedBookId, item.number, { status: btn.getAttribute("data-set-status") });
-          renderHadithDetail();
-        };
-      });
-
-      const toggleBlind = document.getElementById("toggleBlindBtn");
-      if (toggleBlind) {
-        toggleBlind.onclick = () => {
-          haptic("selection");
-          hideMatnForRecall = !hideMatnForRecall;
-          renderHadithDetail();
-        };
-      }
-      const revealNow = document.getElementById("revealBlindNowBtn");
-      if (revealNow) {
-        revealNow.onclick = () => {
-          haptic("light");
-          hideMatnForRecall = false;
-          renderHadithDetail();
-        };
-      }
-
-      document.getElementById("incRepsBtn").onclick = () => {
-        haptic("selection");
-        const nextReps = (prog.reps || 0) + 1;
-        const nextStatus = prog.status === "new" ? "learning" : prog.status;
-        updateHadithProgress(selectedBookId, item.number, { reps: nextReps, status: nextStatus });
-        renderHadithDetail();
-      };
-
-      const noteArea = document.getElementById("hadithPersonalNote");
-      if (noteArea) {
-        noteArea.addEventListener("input", () => {
-          updateHadithProgress(selectedBookId, item.number, { note: noteArea.value });
-        });
-      }
-
-      if (hasPdf) {
-        loadAndShowPdf(item.pdfUrl);
-        document.getElementById("pdfPrevBtn").onclick = () => {
-          if (pdfCurrentPage > 1) { pdfCurrentPage -= 1; renderPdfPage(); }
-        };
-        document.getElementById("pdfNextBtn").onclick = () => {
-          if (pdfCurrentPage < pdfTotalPages) { pdfCurrentPage += 1; renderPdfPage(); }
-        };
-        const pageInput = document.getElementById("pdfPageInput");
-        if (pageInput) {
-          pageInput.addEventListener("change", () => {
-            const target = parseInt(pageInput.value, 10);
-            if (!isNaN(target) && target >= 1 && target <= pdfTotalPages) {
-              pdfCurrentPage = target;
-              renderPdfPage();
-            } else pageInput.value = String(pdfCurrentPage);
-          });
-        }
-        document.getElementById("pdfZoomOutBtn").onclick = () => {
-          pdfScale = Math.max(0.75, Number((pdfScale - 0.25).toFixed(2)));
-          renderPdfPage();
-        };
-        document.getElementById("pdfZoomInBtn").onclick = () => {
-          pdfScale = Math.min(2.5, Number((pdfScale + 0.25).toFixed(2)));
-          renderPdfPage();
-        };
-        document.getElementById("pdfOpenExtBtn").onclick = () => openExternalLink(item.pdfUrl);
-      }
-
-      document.getElementById("recPlayBtn").onclick = () => toggleRecAudio(item.recitationUrl);
-      document.getElementById("recLoopBtn").onclick = () => {
-        haptic("selection");
-        loopRec = !loopRec;
-        if (!loopRec && isRecPlaying) stopRecAudio();
-        renderHadithDetail();
-      };
-
-      if (hasExplanation) {
-        updateExpProgressUI();
-        updateExpButtonsUI();
-
-        document.getElementById("expPlayPauseBtn").onclick = () => toggleExpPlayPause(streamExplanationUrl);
-        document.getElementById("expRewindBtn").onclick = () => seekExpBy(-15, streamExplanationUrl);
-        document.getElementById("expForwardBtn").onclick = () => seekExpBy(15, streamExplanationUrl);
-
-        document.getElementById("expLoopBtn").onclick = () => {
-          haptic("selection");
-          loopExp = !loopExp;
-          if (expAudio) expAudio.loop = loopExp;
-          updateExpButtonsUI();
-        };
-
-        document.getElementById("expSpeedBtn").onclick = () => {
-          haptic("selection");
-          expSpeedIdx = (expSpeedIdx + 1) % speedOptions.length;
-          if (expAudio) expAudio.playbackRate = speedOptions[expSpeedIdx];
-          updateExpButtonsUI();
-        };
-
-        document.getElementById("expStopBtn").onclick = () => {
-          haptic("light");
-          stopExpAudio();
-          updateExpProgressUI();
-          updateExpButtonsUI();
-        };
-
-        const inputA = document.getElementById("abInputA");
-        const inputB = document.getElementById("abInputB");
-
-        document.getElementById("setPointABtn").onclick = () => {
-          haptic("selection");
-          const player = ensureExpAudio(streamExplanationUrl);
-          pointASec = Math.floor((player && player.currentTime) || 0);
-          abNotice = "";
-          syncAbInputsFromState();
-          updateExpButtonsUI();
-        };
-
-        document.getElementById("setPointBBtn").onclick = () => {
-          haptic("selection");
-          const player = ensureExpAudio(streamExplanationUrl);
-          const nowSec = Math.floor((player && player.currentTime) || 0);
-          if (pointASec !== null && nowSec <= pointASec) {
-            abNotice = dict.abInvalidRange;
-            updateExpButtonsUI();
-            return;
-          }
-          pointBSec = nowSec;
-          abNotice = "";
-          syncAbInputsFromState();
-          updateExpButtonsUI();
-        };
-
-        if (inputA) {
-          inputA.addEventListener("change", () => {
-            const parsed = parseTimeInput(inputA.value);
-            pointASec = parsed;
-            abNotice = "";
-            if (parsed !== null) inputA.value = formatTime(parsed);
-            updateExpButtonsUI();
-          });
-        }
-
-        if (inputB) {
-          inputB.addEventListener("change", () => {
-            const parsed = parseTimeInput(inputB.value);
-            pointBSec = parsed;
-            abNotice = "";
-            if (parsed !== null) inputB.value = formatTime(parsed);
-            updateExpButtonsUI();
-          });
-        }
-
-        document.getElementById("abLoopToggleBtn").onclick = () => {
-          haptic("selection");
-          const parsedA = inputA ? parseTimeInput(inputA.value) : pointASec;
-          const parsedB = inputB ? parseTimeInput(inputB.value) : pointBSec;
-          if (parsedA !== null) pointASec = parsedA;
-          if (parsedB !== null) pointBSec = parsedB;
-          syncAbInputsFromState();
-
-          if (!abLoopEnabled) {
-            if (pointASec === null || pointBSec === null || pointBSec <= pointASec) {
-              abNotice = dict.abInvalidRange;
-              updateExpButtonsUI();
-              return;
-            }
-            abLoopEnabled = true;
-            abNotice = "";
-            const player = ensureExpAudio(streamExplanationUrl);
-            if (player) {
-              player.currentTime = pointASec;
-              stopRecAudio();
-              player.play().catch(() => {});
-            }
-          } else {
-            abLoopEnabled = false;
-            abNotice = "";
-          }
-          updateExpButtonsUI();
-        };
-
-        document.getElementById("abClearBtn").onclick = () => {
-          haptic("light");
-          resetAbPoints();
-          syncAbInputsFromState();
-          updateExpButtonsUI();
-        };
-
-        const slider = document.getElementById("expSeekSlider");
-        if (slider) {
-          slider.addEventListener("input", () => {
-            isSeekingExp = true;
-            const curEl = document.getElementById("expCurTime");
-            if (curEl) curEl.textContent = formatTime(Number(slider.value));
-          });
-          slider.addEventListener("change", () => {
-            const player = ensureExpAudio(streamExplanationUrl);
-            if (player && isFinite(player.duration) && player.duration > 0) {
-              player.currentTime = Number(slider.value);
-            }
-            isSeekingExp = false;
-            updateExpProgressUI();
-          });
-        }
-      }
-
-      document.getElementById("prevHadithBtn").onclick = () => {
-        haptic("light");
-        stopAllAudio();
-        resetAbPoints();
-        resetPdfState();
-        selectedHadithNumber = selectedHadithNumber > 1 ? selectedHadithNumber - 1 : 50;
-        renderHadithDetail();
-      };
-
-      document.getElementById("nextHadithBtn").onclick = () => {
-        haptic("light");
-        stopAllAudio();
-        resetAbPoints();
-        resetPdfState();
-        selectedHadithNumber = selectedHadithNumber < 50 ? selectedHadithNumber + 1 : 1;
-        renderHadithDetail();
-      };
-    }
-
-    function openSection(item) {
-      stopAllAudio();
-      resetAbPoints();
-      resetPdfState();
-      activeSectionId = item.id;
-      selectedTrackerPeriod = "7d";
-      selectedMonthCalendar = "gregorian";
-      selectedMonthWeekPage = 0;
-      pushGuardHistory();
-      syncBackButtonAndGuard();
-
-      const dict = i18n[currentLang];
-      document.getElementById("homeView").classList.remove("active");
-      document.getElementById("detailView").classList.add("active");
-      document.getElementById("detailTitle").textContent = item.title;
-
-      if (item.id === "memorize") { renderMemorizeBooks(); return; }
-      if (item.id === "planner") { renderPlannerView(); return; }
-
-      document.getElementById("detailContent").innerHTML = `
-        <div class="surface-card"><div class="empty-state-box">${dict.inDev}</div></div>
-      `;
-    }
-
-    function refreshCurrentScreenText() {
-      const dict = i18n[currentLang];
-      if (!activeSectionId) return;
-      const found = dict.featured.find((x) => x.id === activeSectionId);
-      if (found) document.getElementById("detailTitle").textContent = found.title;
-
-      if (activeSectionId === "memorize") {
-        if (selectedHadithNumber !== null) renderHadithDetail();
-        else if (selectedBookId !== null) renderHadithNumbers();
-        else renderMemorizeBooks();
-      } else if (activeSectionId === "planner") {
-        renderPlannerView();
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        document.getElementById("pdfViewport").setAttribute("data-paper", "light");
       } else {
-        document.getElementById("detailContent").innerHTML = `
-          <div class="surface-card"><div class="empty-state-box">${dict.inDev}</div></div>
-        `;
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("pdfViewport").setAttribute("data-paper", "dark");
+      }
+    });
+
+    /* ==================== ОТКРЫТИЕ «40 ХАДИСОВ» (PDF + ОЗВУЧКА) ==================== */
+    const pdfViewport = document.getElementById("pdfViewport");
+    const pdfZoomStage = document.getElementById("pdfZoomStage");
+    const pageFloatPill = document.getElementById("pageFloatPill");
+    const audio = document.getElementById("bookAudio");
+
+    document.getElementById("open40HadithsBtn").addEventListener("click", async () => {
+      haptic("medium");
+      if (document.documentElement.getAttribute("data-theme") === "dark") {
+        pdfViewport.setAttribute("data-paper", "dark");
+      }
+      showView("bookReaderView");
+      await load40HadithsMedia();
+    });
+
+    document.getElementById("backToBooksBtn").addEventListener("click", () => {
+      audio.pause();
+      document.getElementById("playBtn").textContent = "▶";
+      document.getElementById("hadithDrawer").classList.remove("open");
+      document.getElementById("mediaConfigDrawer").classList.remove("open");
+      updateHadithBadge();
+      showView("memBooksView");
+    });
+
+    async function load40HadithsMedia(customPdfUrl, customAudioUrl) {
+      const savedPdf = customPdfUrl || localStorage.getItem("palm_h40_pdf") || HADITH_40_CONFIG.defaultPdfUrl;
+      const savedAudio = customAudioUrl || localStorage.getItem("palm_h40_audio") || HADITH_40_CONFIG.defaultAudioUrl;
+
+      document.getElementById("pdfUrlInput").value = savedPdf;
+      document.getElementById("audioUrlInput").value = savedAudio;
+
+      // 1. Загрузка PDF (с автоматическим фолбэком на демо-книгу, если файл ещё не залит в папку)
+      try {
+        const resp = await fetch(savedPdf);
+        if (!resp.ok) throw new Error("PDF not found");
+        const buf = await resp.arrayBuffer();
+        state.pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+      } catch (_) {
+        state.pdf = await pdfjsLib.getDocument({ data: buildFallback40HadithsPdf() }).promise;
+      }
+
+      state.cropCache = {};
+      await renderAllPages();
+
+      // 2. Загрузка озвучки (с фолбэком на демо-озвучку, если MP3 ещё не залит в папку)
+      audio.onerror = () => {
+        audio.onerror = null;
+        audio.src = buildFallbackDemoWav();
+      };
+      audio.src = savedAudio;
+    }
+
+    /* ==================== РЕНДЕР PDF В ВЫСОКОМ РАЗРЕШЕНИИ + SMART CROP ==================== */
+    async function detectPageCrop(page, pageNum) {
+      if (state.cropCache[pageNum]) return state.cropCache[pageNum];
+      const probeVp = page.getViewport({ scale: 0.6 });
+      const off = document.createElement("canvas");
+      off.width = Math.floor(probeVp.width);
+      off.height = Math.floor(probeVp.height);
+      const ctx = off.getContext("2d", { willReadFrequently: true });
+      await page.render({ canvasContext: ctx, viewport: probeVp }).promise;
+
+      const { data, width, height } = ctx.getImageData(0, 0, off.width, off.height);
+      let minX = width, minY = height, maxX = 0, maxY = 0;
+      for (let y = 0; y < height; y += 3) {
+        for (let x = 0; x < width; x += 3) {
+          const i = (y * width + x) * 4;
+          if (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX <= minX || maxY <= minY) return { x: 0, y: 0, w: 1, h: 1 };
+      const pad = 0.025;
+      const box = {
+        x: Math.max(0, minX / width - pad),
+        y: Math.max(0, minY / height - pad),
+        w: Math.min(1, (maxX - minX) / width + pad * 2),
+        h: Math.min(1, (maxY - minY) / height + pad * 2)
+      };
+      state.cropCache[pageNum] = box;
+      return box;
+    }
+
+    async function renderAllPages() {
+      if (!state.pdf) return;
+      const prevScrollRatio = pdfViewport.scrollHeight > 0
+        ? pdfViewport.scrollTop / pdfViewport.scrollHeight
+        : 0;
+
+      pdfZoomStage.innerHTML = "";
+      const total = state.pdf.numPages;
+      pageFloatPill.textContent = `1 / ${total}`;
+
+      const baseWidth = Math.min(pdfViewport.clientWidth - 16, 540);
+      const targetWidth = baseWidth * state.zoom;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+      pdfViewport.classList.toggle("is-zoomed", state.zoom > 1.02);
+      document.getElementById("zoomResetBtn").textContent = Math.round(state.zoom * 100) + "%";
+
+      for (let num = 1; num <= total; num++) {
+        const page = await state.pdf.getPage(num);
+        const baseVp = page.getViewport({ scale: 1 });
+        const crop = state.smartCrop ? await detectPageCrop(page, num) : { x: 0, y: 0, w: 1, h: 1 };
+        const scale = targetWidth / (baseVp.width * crop.w);
+        const vp = page.getViewport({ scale });
+
+        const card = document.createElement("div");
+        card.className = "pdf-page-card";
+        card.dataset.page = num;
+
+        const canvas = document.createElement("canvas");
+        const cssW = vp.width * crop.w;
+        const cssH = vp.height * crop.h;
+        canvas.width = Math.floor(cssW * dpr);
+        canvas.height = Math.floor(cssH * dpr);
+        canvas.style.width = cssW + "px";
+        canvas.style.height = cssH + "px";
+
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await page.render({
+          canvasContext: ctx,
+          viewport: vp,
+          transform: [dpr, 0, 0, dpr, -vp.width * crop.x * dpr, -vp.height * crop.y * dpr]
+        }).promise;
+
+        card.appendChild(canvas);
+        pdfZoomStage.appendChild(card);
+      }
+
+      if (prevScrollRatio > 0) {
+        pdfViewport.scrollTop = prevScrollRatio * pdfViewport.scrollHeight;
       }
     }
 
-    document.getElementById("logoHomeBtn").onclick = goHomeScreen;
-    document.getElementById("backBtn").onclick = () => { stepBack(); };
-
-    document.getElementById("langBtn").onclick = () => {
-      haptic("selection");
-      currentLang = langs[(langs.indexOf(currentLang) + 1) % langs.length];
-      localStorage.setItem("palm_lang", currentLang);
-      renderHome();
-      refreshCurrentScreenText();
-    };
-
-    document.getElementById("themeBtn").onclick = () => {
-      haptic("selection");
-      currentTheme = themeModes[(themeModes.indexOf(currentTheme) + 1) % themeModes.length];
-      localStorage.setItem("palm_theme", currentTheme);
-      applyTheme(true);
-    };
-
-    if (tg && typeof tg.onEvent === "function") {
-      tg.onEvent("themeChanged", () => applyTheme(true));
+    /* ==================== УВЕЛИЧЕНИЕ ЩИПКОМ (PINCH-TO-ZOOM) + ДВОЙНОЙ ТАП + КНОПКИ ==================== */
+    function setZoomLevel(newZoom) {
+      const clamped = Math.max(state.minZoom, Math.min(state.maxZoom, Number(newZoom.toFixed(2))));
+      if (clamped === state.zoom) return;
+      state.zoom = clamped;
+      haptic("light");
+      renderAllPages();
     }
 
-    renderHome();
+    document.getElementById("zoomInBtn").addEventListener("click", () => setZoomLevel(state.zoom + 0.25));
+    document.getElementById("zoomOutBtn").addEventListener("click", () => setZoomLevel(state.zoom - 0.25));
+    document.getElementById("zoomResetBtn").addEventListener("click", () => setZoomLevel(1.0));
+
+    document.getElementById("cropMarginsBtn").addEventListener("click", (e) => {
+      state.smartCrop = !state.smartCrop;
+      e.target.classList.toggle("active", state.smartCrop);
+      haptic("medium");
+      renderAllPages();
+    });
+
+    // Жест щипка двумя пальцами (Pinch-to-Zoom)
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1.0;
+    let pinchLiveZoom = 1.0;
+    let isPinching = false;
+
+    function getTouchDist(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    pdfViewport.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        isPinching = true;
+        pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+        pinchStartZoom = state.zoom;
+        pinchLiveZoom = state.zoom;
+      }
+    }, { passive: true });
+
+    pdfViewport.addEventListener("touchmove", (e) => {
+      if (!isPinching || e.touches.length !== 2) return;
+      e.preventDefault();
+      const curDist = getTouchDist(e.touches[0], e.touches[1]);
+      const ratio = curDist / pinchStartDist;
+      pinchLiveZoom = Math.max(state.minZoom, Math.min(state.maxZoom, pinchStartZoom * ratio));
+
+      // Мгновенный плавный предпросмотр масштаба прямо под пальцами
+      const visualScale = pinchLiveZoom / state.zoom;
+      pdfZoomStage.style.transform = `scale(${visualScale})`;
+      document.getElementById("zoomResetBtn").textContent = Math.round(pinchLiveZoom * 100) + "%";
+    }, { passive: false });
+
+    pdfViewport.addEventListener("touchend", () => {
+      if (!isPinching) return;
+      isPinching = false;
+      pdfZoomStage.style.transform = "none";
+      const committed = Number(pinchLiveZoom.toFixed(2));
+      if (Math.abs(committed - state.zoom) >= 0.05) {
+        state.zoom = committed;
+        renderAllPages();
+      } else {
+        document.getElementById("zoomResetBtn").textContent = Math.round(state.zoom * 100) + "%";
+      }
+    });
+
+    // Двойной тап по странице — быстрое приближение для чтения (100% <-> 175%)
+    let lastTapTime = 0;
+    pdfViewport.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      const now = Date.now();
+      if (now - lastTapTime < 280) {
+        setZoomLevel(state.zoom > 1.1 ? 1.0 : 1.75);
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now;
+      }
+    });
+
+    // Обновление номера страницы при прокрутке
+    pdfViewport.addEventListener("scroll", () => {
+      const cards = pdfZoomStage.querySelectorAll(".pdf-page-card");
+      if (!cards.length) return;
+      const mid = pdfViewport.scrollTop + pdfViewport.clientHeight * 0.4;
+      let current = 1;
+      cards.forEach(c => { if (c.offsetTop <= mid) current = Number(c.dataset.page); });
+      pageFloatPill.textContent = `${current} / ${cards.length}`;
+    }, { passive: true });
+
+    /* ==================== СЕТКА 1–40 ХАДИСОВ И НАСТРОЙКИ ФАЙЛОВ ==================== */
+    const hadithDrawer = document.getElementById("hadithDrawer");
+    const mediaConfigDrawer = document.getElementById("mediaConfigDrawer");
+
+    document.getElementById("hadithListToggleBtn").addEventListener("click", () => {
+      mediaConfigDrawer.classList.remove("open");
+      hadithDrawer.classList.toggle("open");
+      renderHadithGrid();
+    });
+
+    document.getElementById("mediaConfigToggleBtn").addEventListener("click", () => {
+      hadithDrawer.classList.remove("open");
+      mediaConfigDrawer.classList.toggle("open");
+    });
+
+    function renderHadithGrid() {
+      const grid = document.getElementById("hadithNumbersGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 40; i++) {
+        const st = state.hadithStatus[i] || "none";
+        const btn = document.createElement("button");
+        btn.className = "num-tile" + (st === "learning" ? " status-learning" : st === "mastered" ? " status-mastered" : "");
+        btn.textContent = i;
+        btn.addEventListener("click", () => {
+          const next = st === "none" ? "learning" : st === "learning" ? "mastered" : "none";
+          state.hadithStatus[i] = next;
+          localStorage.setItem("palm_hadith40_status", JSON.stringify(state.hadithStatus));
+          haptic("light");
+          renderHadithGrid();
+          updateHadithBadge();
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    function updateHadithBadge() {
+      const mastered = Object.values(state.hadithStatus).filter(v => v === "mastered").length;
+      document.getElementById("hadithProgressBadge").textContent = `${mastered} / 40`;
+    }
+    updateHadithBadge();
+
+    document.getElementById("applyMediaUrlsBtn").addEventListener("click", () => {
+      const pUrl = document.getElementById("pdfUrlInput").value.trim();
+      const aUrl = document.getElementById("audioUrlInput").value.trim();
+      if (pUrl) localStorage.setItem("palm_h40_pdf", pUrl);
+      if (aUrl) localStorage.setItem("palm_h40_audio", aUrl);
+      mediaConfigDrawer.classList.remove("open");
+      load40HadithsMedia(pUrl, aUrl);
+    });
+
+    document.getElementById("localPdfInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      mediaConfigDrawer.classList.remove("open");
+      const buf = await file.arrayBuffer();
+      state.pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+      state.cropCache = {};
+      renderAllPages();
+    });
+
+    document.getElementById("localAudioInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      mediaConfigDrawer.classList.remove("open");
+      audio.src = URL.createObjectURL(file);
+      audio.play();
+      document.getElementById("playBtn").textContent = "⏸";
+    });
+
+    /* ==================== АУДИОПЛЕЕР И ТОЧКИ A–B ==================== */
+    const playBtn = document.getElementById("playBtn");
+    const abBtn = document.getElementById("abBtn");
+    const abFineBar = document.getElementById("abFineBar");
+    const abRangeBar = document.getElementById("abRangeBar");
+    const markerA = document.getElementById("markerA");
+    const markerB = document.getElementById("markerB");
+    const scrubberFill = document.getElementById("scrubberFill");
+    const curTimeLbl = document.getElementById("curTimeLbl");
+    const durTimeLbl = document.getElementById("durTimeLbl");
+
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateAbUI() {
+      const dur = audio.duration || 30;
+      abBtn.classList.remove("waiting-b", "active-loop");
+      abFineBar.classList.remove("visible");
+      abRangeBar.style.display = "none";
+      markerA.style.display = "none";
+      markerB.style.display = "none";
+
+      if (state.abMode === "waitingB" && state.pointA !== null) {
+        abBtn.classList.add("waiting-b");
+        abBtn.textContent = `A ${fmtTime(state.pointA)} → B?`;
+        markerA.style.display = "block";
+        markerA.style.left = `${(state.pointA / dur) * 100}%`;
+      } else if (state.abMode === "active" && state.pointA !== null && state.pointB !== null) {
+        abBtn.classList.add("active-loop");
+        abBtn.textContent = `${fmtTime(state.pointA)}–${fmtTime(state.pointB)}`;
+        abFineBar.classList.add("visible");
+        const leftPct = (state.pointA / dur) * 100;
+        const widthPct = ((state.pointB - state.pointA) / dur) * 100;
+        markerA.style.display = "block";
+        markerA.style.left = `${leftPct}%`;
+        markerB.style.display = "block";
+        markerB.style.left = `${leftPct + widthPct}%`;
+        abRangeBar.style.display = "block";
+        abRangeBar.style.left = `${leftPct}%`;
+        abRangeBar.style.width = `${Math.max(1, widthPct)}%`;
+      } else {
+        abBtn.textContent = "🔁 A–B";
+      }
+    }
+
+    function audioTick() {
+      if (!audio.paused && state.abMode === "active" && state.pointB !== null) {
+        if (audio.currentTime >= state.pointB) {
+          audio.currentTime = state.pointA;
+        }
+      }
+      const dur = audio.duration || 30;
+      scrubberFill.style.width = `${Math.min(100, (audio.currentTime / dur) * 100)}%`;
+      curTimeLbl.textContent = fmtTime(audio.currentTime);
+      requestAnimationFrame(audioTick);
+    }
+    requestAnimationFrame(audioTick);
+
+    playBtn.addEventListener("click", () => {
+      haptic("light");
+      if (audio.paused) {
+        audio.play();
+        playBtn.textContent = "⏸";
+      } else {
+        audio.pause();
+        playBtn.textContent = "▶";
+      }
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      durTimeLbl.textContent = fmtTime(audio.duration);
+    });
+
+    audio.addEventListener("ended", () => {
+      audio.currentTime = state.abMode === "active" ? state.pointA : 0;
+      audio.play();
+    });
+
+    document.getElementById("rewBtn").addEventListener("click", () => {
+      const minT = state.abMode === "active" ? state.pointA : 0;
+      audio.currentTime = Math.max(minT, audio.currentTime - 5);
+    });
+
+    document.getElementById("fwdBtn").addEventListener("click", () => {
+      const maxT = state.abMode === "active" ? state.pointB : (audio.duration || 30);
+      audio.currentTime = Math.min(maxT - 0.2, audio.currentTime + 5);
+    });
+
+    document.getElementById("speedBtn").addEventListener("click", (e) => {
+      state.speedIdx = (state.speedIdx + 1) % state.speeds.length;
+      const rate = state.speeds[state.speedIdx];
+      audio.playbackRate = rate;
+      e.target.textContent = rate.toFixed(rate % 1 === 0 ? 1 : 2) + "x";
+    });
+
+    abBtn.addEventListener("click", () => {
+      haptic("medium");
+      if (state.abMode === "off") {
+        state.pointA = Number(audio.currentTime.toFixed(1));
+        state.abMode = "waitingB";
+      } else if (state.abMode === "waitingB") {
+        const now = Number(audio.currentTime.toFixed(1));
+        state.pointB = now > state.pointA + 0.4 ? now : Math.min(audio.duration || 30, state.pointA + 3);
+        state.abMode = "active";
+        audio.currentTime = state.pointA;
+        if (audio.paused) { audio.play(); playBtn.textContent = "⏸"; }
+      } else {
+        state.abMode = "off";
+        state.pointA = null;
+        state.pointB = null;
+      }
+      updateAbUI();
+    });
+
+    document.querySelectorAll(".nudge-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const d = Number(btn.dataset.delta);
+        const dur = audio.duration || 30;
+        if (btn.dataset.pt === "A") {
+          state.pointA = Math.max(0, Math.min(state.pointB - 0.5, Number((state.pointA + d).toFixed(1))));
+          audio.currentTime = state.pointA;
+        } else {
+          state.pointB = Math.min(dur, Math.max(state.pointA + 0.5, Number((state.pointB + d).toFixed(1))));
+        }
+        updateAbUI();
+      });
+    });
+
+    const scrubberTrack = document.getElementById("scrubberTrack");
+    function seekFromEvent(clientX) {
+      const r = scrubberTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      audio.currentTime = ratio * (audio.duration || 30);
+    }
+    scrubberTrack.addEventListener("pointerdown", (e) => {
+      seekFromEvent(e.clientX);
+      const onMove = ev => seekFromEvent(ev.clientX);
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    });
+
+    /* ==================== ТРЕКЕР ==================== */
+    const trackerTasks = ["Повторить новый хадис утром", "Прослушать озвучку 5 раз", "Вечернее закрепление"];
+    const trackerState = JSON.parse(localStorage.getItem("palm_tracker_simple") || "{}");
+    const trackerList = document.getElementById("trackerList");
+    trackerTasks.forEach((txt, idx) => {
+      const row = document.createElement("div");
+      row.className = "tracker-item";
+      row.innerHTML = `<span>${txt}</span><strong>${trackerState[idx] ? "✅" : "⬜"}</strong>`;
+      row.addEventListener("click", () => {
+        trackerState[idx] = !trackerState[idx];
+        localStorage.setItem("palm_tracker_simple", JSON.stringify(trackerState));
+        row.querySelector("strong").textContent = trackerState[idx] ? "✅" : "⬜";
+        haptic("light");
+      });
+      trackerList.appendChild(row);
+    });
+
+    /* ==================== ДЕМО-ФОЛБЭКИ (ЕСЛИ ФАЙЛЫ ЕЩЁ НЕ ЗАГРУЖЕНЫ В РЕПО) ==================== */
+    function buildFallback40HadithsPdf() {
+      const pages = [
+        [
+          "40 HADITHS OF IMAM AL-NAWAWI",
+          "Hadith 1: Actions are judged by intentions.",
+          "Pinch with two fingers or tap [+] at the top",
+          "to zoom pages up to 300% in crisp HD quality.",
+          "",
+          "To attach your real PDF & MP3 permanently:",
+          "Upload books/40-hadiths.pdf & audio/40-hadiths.mp3",
+          "to your GitHub repo or set links via the gear icon."
+        ],
+        [
+          "HADITH 2: ISLAM, IMAN, IHSAN",
+          "Use the [A-B] button below to loop any verse",
+          "or difficult sentence while reading this page.",
+          "Double-tap anywhere on the page for quick zoom."
+        ]
+      ];
+      const enc = new TextEncoder();
+      const parts = [], offsets = [0];
+      let len = 0;
+      const push = s => { const b = enc.encode(s); parts.push(b); len += b.length; };
+      const obj = id => { offsets[id] = len; push(`${id} 0 obj\n`); };
+
+      push("%PDF-1.4\n");
+      const kids = pages.map((_, i) => `${5 + i * 2} 0 R`).join(" ");
+      obj(1); push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+      obj(2); push(`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>\nendobj\n`);
+      obj(3); push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n");
+      obj(4); push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n");
+
+      pages.forEach((lines, i) => {
+        let st = "BT\n/F2 15 Tf\n95 670 Td\n";
+        lines.forEach((l, idx) => {
+          const safe = l.replace(/[()\\]/g, "\\$&");
+          st += idx === 0 ? `(${safe}) Tj\n/F1 12 Tf\n0 -28 Td\n` : `(${safe}) Tj\n0 -22 Td\n`;
+        });
+        st += "ET\n";
+        obj(5 + i * 2);
+        push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>\nendobj\n`);
+        obj(6 + i * 2);
+        push(`<< /Length ${enc.encode(st).length} >>\nstream\n${st}endstream\nendobj\n`);
+      });
+
+      const xref = len;
+      const total = 4 + pages.length * 2 + 1;
+      push(`xref\n0 ${total}\n0000000000 65535 f \n`);
+      for (let i = 1; i < total; i++) push(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+      push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+
+      const out = new Uint8Array(len);
+      let pos = 0;
+      for (const p of parts) { out.set(p, pos); pos += p.length; }
+      return out;
+    }
+
+    function buildFallbackDemoWav() {
+      const sr = 22050, dur = 24, n = sr * dur;
+      const buf = new ArrayBuffer(44 + n * 2);
+      const v = new DataView(buf);
+      const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt ");
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
+      v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+      const tones = [261.6, 293.7, 329.6, 392.0, 440.0, 392.0, 329.6, 261.6];
+      for (let i = 0; i < n; i++) {
+        const t = i / sr;
+        const f = tones[Math.floor(t / 3) % tones.length];
+        const env = (t % 0.5) < 0.34 ? 0.28 : 0.04;
+        v.setInt16(44 + i * 2, Math.sin(2 * Math.PI * f * t) * env * 32767, true);
+      }
+      return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    }
+
+    applyLang(state.lang);
   </script>
 </body>
 </html>
