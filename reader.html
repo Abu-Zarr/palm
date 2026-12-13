@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Palm Reader — Прототип</title>
+  <title>Palm — Заучивание (PDF + A-B Плеер)</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
@@ -16,11 +16,13 @@
       --text: #000000;
       --text-secondary: #707579;
       --accent: #3390ec;
-      --accent-soft: rgba(51, 144, 236, 0.14);
-      --success: #31b545;
+      --accent-soft: rgba(51, 144, 236, 0.15);
       --warning: #e58e0d;
+      --warning-soft: rgba(229, 142, 13, 0.16);
+      --success: #31b545;
+      --success-soft: rgba(49, 181, 69, 0.16);
       --separator: rgba(60, 60, 67, 0.14);
-      --ease: 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      --ease: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     html[data-theme="dark"] {
@@ -46,495 +48,491 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: background var(--ease), color var(--ease);
     }
 
-    /* Стартовый экран выбора книги */
-    .launcher {
-      max-width: 480px;
+    .app-shell {
+      max-width: 540px;
       width: 100%;
-      margin: auto;
-      padding: 24px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .launcher-card {
-      background: var(--surface);
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .launcher-title { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
-    .launcher-sub { font-size: 14px; color: var(--text-secondary); line-height: 1.45; }
-
-    .btn-primary, .btn-secondary {
-      border: none;
-      border-radius: 12px;
-      padding: 13px 16px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.14s ease, opacity 0.14s ease;
-    }
-
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-secondary { background: var(--fill-tertiary); color: var(--text); }
-    .btn-primary:active, .btn-secondary:active { transform: scale(0.98); opacity: 0.85; }
-
-    /* Экран самого ридера */
-    .reader-shell {
-      display: none;
-      flex-direction: column;
       height: 100dvh;
-      position: relative;
-      max-width: 560px;
-      width: 100%;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
     }
 
-    .reader-shell.active { display: flex; }
-
-    /* Верхняя плавающая панель */
-    .reader-topbar {
-      position: fixed;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 560px;
-      z-index: 20;
+    /* 1. Компактная шапка карточки (46px) */
+    .card-topbar {
+      height: 46px;
+      padding: 0 12px;
       background: var(--surface);
       border-bottom: 0.5px solid var(--separator);
-      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      transition: transform var(--ease), opacity var(--ease), background var(--ease);
+      flex-shrink: 0;
+      z-index: 15;
     }
 
-    .reader-shell.zen .reader-topbar {
-      transform: translate(-50%, -110%);
-      opacity: 0;
-      pointer-events: none;
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
-    .icon-btn {
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 10px;
+    .card-num-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-cycle-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .status-cycle-btn.mastered {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-pill {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
       border: none;
       background: var(--fill-tertiary);
       color: var(--text);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
-      flex-shrink: 0;
+      gap: 4px;
     }
 
-    .icon-btn.active {
+    .mini-pill.active {
       background: var(--accent-soft);
       color: var(--accent);
     }
 
-    .doc-meta {
+    /* 2. Основная область PDF (~80% экрана) */
+    .pdf-stage {
       flex: 1;
-      min-width: 0;
-      text-align: center;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 10px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      scroll-behavior: smooth;
     }
 
-    .doc-title {
-      font-size: 14px;
+    .page-card {
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      max-width: 100%;
+      transition: filter var(--ease);
+    }
+
+    .pdf-stage[data-paper="dark"] .page-card {
+      filter: invert(0.91) hue-rotate(180deg) contrast(0.94);
+    }
+
+    .page-card canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Плавающий индикатор страницы поверх PDF */
+    .floating-page-pill {
+      position: fixed;
+      top: 56px;
+      right: max(18px, calc(50% - 252px));
+      background: rgba(23, 33, 43, 0.72);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 11px;
       font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 12;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 3. Умный док-плеер внизу экрана */
+    .audio-dock {
+      background: var(--surface);
+      border-top: 0.5px solid var(--separator);
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 20;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Выезжающая микро-панель точной подстройки точек A и B */
+    .ab-fine-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      animation: slideUp 0.18s ease;
+    }
+
+    .ab-fine-bar.visible { display: flex; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ab-nudge-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nudge-btn {
+      border: none;
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .nudge-btn:active { transform: scale(0.92); }
+
+    /* Таймлайн с визуализацией отрезка A-B */
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-width: 34px;
+    }
+
+    .time-label.end { text-align: end; }
+
+    .scrubber-track {
+      flex: 1;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .scrubber-rail {
+      width: 100%;
+      height: 5px;
+      background: var(--fill-tertiary);
+      border-radius: 99px;
+      position: relative;
+      overflow: visible;
+    }
+
+    /* Подсвеченная зона петли A-B на дорожке */
+    .ab-range-highlight {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      background: var(--warning);
+      opacity: 0.55;
+      border-radius: 99px;
+      display: none;
+    }
+
+    .ab-pin {
+      position: absolute;
+      top: -5px;
+      width: 3px;
+      height: 15px;
+      background: var(--warning);
+      border-radius: 2px;
+      transform: translateX(-50%);
+      display: none;
+    }
+
+    .scrubber-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 99px;
+      position: relative;
+    }
+
+    .scrubber-thumb {
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Главный ряд кнопок плеера (5 элементов в 1 строку) */
+    .controls-row {
+      display: grid;
+      grid-template-columns: 46px 46px 54px 46px 1fr;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      height: 38px;
+      border: none;
+      border-radius: 11px;
+      background: var(--fill-quaternary);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.16s ease;
+    }
+
+    .ctrl-btn:active { transform: scale(0.93); }
+
+    .ctrl-play {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 16px;
+      border-radius: 12px;
+    }
+
+    /* Умная кнопка A-B */
+    .ctrl-ab {
+      background: var(--fill-tertiary);
+      color: var(--text);
+      padding: 0 8px;
+      font-size: 12px;
+      gap: 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .doc-progress {
-      font-size: 11px;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
+    .ctrl-ab.waiting-b {
+      background: var(--warning-soft);
+      color: var(--warning);
+      box-shadow: 0 0 0 1.5px var(--warning) inset;
     }
 
-    /* Область отображения страницы */
-    .viewport-area {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 58px 8px 94px;
-      transition: padding var(--ease);
-      position: relative;
+    .ctrl-ab.active-loop {
+      background: var(--warning);
+      color: #ffffff;
     }
 
-    .reader-shell.zen .viewport-area {
-      padding-top: 12px;
-      padding-bottom: 12px;
-    }
-
-    .canvas-wrap {
-      background: #ffffff;
-      border-radius: 8px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-      overflow: hidden;
-      transition: filter var(--ease), transform 0.18s ease;
-      max-width: 100%;
-    }
-
-    /* Фильтры самой бумаги PDF */
-    .canvas-wrap[data-paper="sepia"] {
-      filter: sepia(0.28) brightness(0.96) contrast(1.03);
-    }
-
-    .canvas-wrap[data-paper="dark"] {
-      filter: invert(0.91) hue-rotate(180deg) contrast(0.93);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
-    }
-
-    canvas { display: block; max-width: 100%; height: auto; }
-
-    /* Режим "Чистый текст" (Text Reflow) */
-    .reflow-view {
-      display: none;
-      width: 100%;
-      background: var(--surface);
+    /* Выпадающее меню загрузки своих файлов */
+    .files-popover {
+      position: fixed;
+      top: 52px;
+      left: 12px;
+      background: var(--surface-elevated);
       border-radius: 14px;
-      padding: 18px 16px;
-      line-height: 1.65;
-      font-size: var(--reflow-size, 17px);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .reflow-view.active { display: block; }
-    .canvas-wrap.hidden { display: none; }
-
-    /* Нижняя плавающая панель управления */
-    .reader-bottombar {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 560px;
-      z-index: 20;
-      background: var(--surface);
-      border-top: 0.5px solid var(--separator);
-      padding: 8px 12px 12px;
-      display: flex;
+      padding: 10px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+      display: none;
       flex-direction: column;
       gap: 8px;
-      transition: transform var(--ease), opacity var(--ease), background var(--ease);
-    }
-
-    .reader-shell.zen .reader-bottombar {
-      transform: translate(-50%, 110%);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .scrubber-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .scrubber-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--accent);
-      height: 4px;
-      cursor: pointer;
-    }
-
-    .page-badge {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-      min-width: 54px;
-      text-align: end;
-    }
-
-    .tools-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .tool-chip {
-      border: none;
-      background: var(--fill-quaternary);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 7px 4px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .tool-chip.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* Bottom Sheet (Закладки и настройки) */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.42);
       z-index: 30;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.24s ease;
+      min-width: 220px;
     }
 
-    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .files-popover.open { display: flex; }
 
-    .bottom-sheet {
-      position: fixed;
-      left: 50%;
-      bottom: 0;
-      transform: translate(-50%, 100%);
-      width: 100%;
-      max-width: 560px;
-      max-height: 75dvh;
-      background: var(--surface);
-      border-radius: 18px 18px 0 0;
-      z-index: 31;
-      padding: 12px 16px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      transition: transform var(--ease);
-    }
-
-    .bottom-sheet.open { transform: translate(-50%, 0); }
-
-    .sheet-handle {
-      width: 36px;
-      height: 4px;
-      border-radius: 99px;
+    .file-pick-label {
       background: var(--fill-tertiary);
-      margin: 0 auto;
-    }
-
-    .sheet-list {
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .bookmark-item {
-      background: var(--fill-quaternary);
-      border-radius: 12px;
-      padding: 10px 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .bookmark-input-row {
-      display: flex;
       gap: 8px;
-    }
-
-    .bookmark-input-row input {
-      flex: 1;
-      border: none;
-      background: var(--fill-tertiary);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      color: var(--text);
-      outline: none;
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. Экран открытия -->
-  <div class="launcher" id="launcherView">
-    <div class="launcher-card">
-      <div class="launcher-title">Palm Reader</div>
-      <div class="launcher-sub">
-        Прототип умного PDF-ридера для Telegram: авто-обрезка белых полей, ночной режим бумаги, «чистый текст», закладки с заметками и запоминание позиции.
+  <div class="app-shell">
+    <!-- Верхняя панель карточки заучивания -->
+    <header class="card-topbar">
+      <div class="card-title-group">
+        <button class="mini-pill" id="filesMenuBtn" title="Загрузить свои файлы">📂 Файлы</button>
+        <span class="card-num-badge">Урок #14</span>
+        <button class="status-cycle-btn" id="statusBtn">Учу</button>
       </div>
-      <button class="btn-primary" id="openDemoBtn">Открыть демо-книгу (тест)</button>
-      <label class="btn-secondary" style="cursor:pointer;">
-        Выбрать свой PDF с устройства
-        <input type="file" id="fileInput" accept="application/pdf" hidden />
-      </label>
-    </div>
-  </div>
-
-  <!-- 2. Интерфейс ридера -->
-  <div class="reader-shell" id="readerShell">
-    <header class="reader-topbar">
-      <button class="icon-btn" id="closeReaderBtn">← Назад</button>
-      <div class="doc-meta">
-        <div class="doc-title" id="docTitle">Документ</div>
-        <div class="doc-progress" id="docProgress">Стр. 1 из 1 • 0%</div>
+      <div class="top-actions">
+        <button class="mini-pill active" id="cropToggleBtn">✂️ Поля</button>
+        <button class="mini-pill" id="themeToggleBtn">🌗</button>
       </div>
-      <button class="icon-btn" id="dirToggleBtn" title="Направление чтения">LTR</button>
     </header>
 
-    <main class="viewport-area" id="viewportArea">
-      <div class="canvas-wrap" id="canvasWrap" data-paper="light">
-        <canvas id="pdfCanvas"></canvas>
-      </div>
-      <div class="reflow-view" id="reflowView"></div>
-    </main>
+    <!-- Поповер загрузки своих PDF и Audio -->
+    <div class="files-popover" id="filesPopover">
+      <label class="file-pick-label">
+        📄 Загрузить свой PDF
+        <input type="file" id="pdfUpload" accept="application/pdf" hidden />
+      </label>
+      <label class="file-pick-label">
+        🎧 Загрузить свой MP3 / M4A
+        <input type="file" id="audioUpload" accept="audio/*" hidden />
+      </label>
+    </div>
 
-    <footer class="reader-bottombar">
-      <div class="scrubber-row">
-        <input type="range" id="pageScrubber" min="1" max="1" value="1" />
-        <div class="page-badge" id="pageBadge">1 / 1</div>
+    <!-- Плавающий бейдж текущей страницы -->
+    <div class="floating-page-pill" id="pageIndicator">1 / 2</div>
+
+    <!-- Область чтения PDF -->
+    <main class="pdf-stage" id="pdfStage" data-paper="light"></main>
+
+    <!-- Нижний док-плеер с A-B повтором -->
+    <section class="audio-dock">
+      <!-- Микро-панель точной доводки границ A и B (появляется только при активном цикле) -->
+      <div class="ab-fine-bar" id="abFineBar">
+        <div class="ab-nudge-group">
+          <strong>A:</strong>
+          <button class="nudge-btn" data-nudge="A" data-delta="-0.5">−0.5с</button>
+          <button class="nudge-btn" data-nudge="A" data-delta="0.5">+0.5с</button>
+        </div>
+        <div class="ab-nudge-group">
+          <strong>B:</strong>
+          <button class="nudge-btn" data-nudge="B" data-delta="-0.5">−0.5с</button>
+          <button class="nudge-btn" data-nudge="B" data-delta="0.5">+0.5с</button>
+        </div>
       </div>
-      <div class="tools-row">
-        <button class="tool-chip" id="cropBtn">
-          <span>✂️ Поля</span>
-        </button>
-        <button class="tool-chip" id="paperBtn">
-          <span>🌗 Бумага</span>
-        </button>
-        <button class="tool-chip" id="reflowBtn">
-          <span>📄 Текст</span>
-        </button>
-        <button class="tool-chip" id="bookmarksBtn">
-          <span>🔖 Метки</span>
-        </button>
+
+      <!-- Полоса перемотки с маркерами A и B -->
+      <div class="timeline-row">
+        <span class="time-label" id="curTimeEl">0:00</span>
+        <div class="scrubber-track" id="scrubberTrack">
+          <div class="scrubber-rail">
+            <div class="ab-range-highlight" id="abRangeEl"></div>
+            <div class="ab-pin" id="pinAEl"></div>
+            <div class="ab-pin" id="pinBEl"></div>
+            <div class="scrubber-fill" id="scrubberFill">
+              <div class="scrubber-thumb"></div>
+            </div>
+          </div>
+        </div>
+        <span class="time-label end" id="durTimeEl">0:30</span>
       </div>
-    </footer>
+
+      <!-- 5 главных кнопок в одну компактную строку -->
+      <div class="controls-row">
+        <button class="ctrl-btn" id="speedBtn" title="Скорость">1.0x</button>
+        <button class="ctrl-btn" id="rewBtn" title="Назад 5 сек">−5с</button>
+        <button class="ctrl-btn ctrl-play" id="playBtn" title="Пуск / Пауза">▶</button>
+        <button class="ctrl-btn" id="fwdBtn" title="Вперёд 5 сек">+5с</button>
+        <button class="ctrl-btn ctrl-ab" id="abBtn" title="Повтор отрезка A–B">🔁 A–B</button>
+      </div>
+    </section>
   </div>
 
-  <!-- Шторка закладок и размера шрифта -->
-  <div class="sheet-backdrop" id="sheetBackdrop"></div>
-  <div class="bottom-sheet" id="bottomSheet">
-    <div class="sheet-handle"></div>
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong style="font-size:16px;">Закладки и заметки</strong>
-      <div id="reflowFontControls" style="display:none; gap:6px;">
-        <button class="icon-btn" id="fontDecBtn">A−</button>
-        <button class="icon-btn" id="fontIncBtn">A+</button>
-      </div>
-    </div>
-    <div class="bookmark-input-row">
-      <input type="text" id="bookmarkNoteInput" placeholder="Заметка к текущей странице..." />
-      <button class="icon-btn active" id="addBookmarkBtn">+ Добавить</button>
-    </div>
-    <div class="sheet-list" id="bookmarksList"></div>
-  </div>
+  <audio id="audioPlayer" preload="auto"></audio>
 
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.colorScheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      if (tg.colorScheme === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("pdfStage").setAttribute("data-paper", "dark");
+      }
     }
 
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
+    const audio = document.getElementById("audioPlayer");
+    const pdfStage = document.getElementById("pdfStage");
+    const pageIndicator = document.getElementById("pageIndicator");
+
     const state = {
       pdf: null,
-      docId: "",
-      pageNum: 1,
-      totalPages: 1,
-      smartCrop: false,
-      paperMode: "light", // light | sepia | dark
-      reflowMode: false,
-      reflowSize: 17,
-      rtl: false,
-      bookmarks: [],
-      cropCache: {}
-    };
-
-    const els = {
-      launcherView: document.getElementById("launcherView"),
-      readerShell: document.getElementById("readerShell"),
-      docTitle: document.getElementById("docTitle"),
-      docProgress: document.getElementById("docProgress"),
-      viewportArea: document.getElementById("viewportArea"),
-      canvasWrap: document.getElementById("canvasWrap"),
-      canvas: document.getElementById("pdfCanvas"),
-      reflowView: document.getElementById("reflowView"),
-      pageScrubber: document.getElementById("pageScrubber"),
-      pageBadge: document.getElementById("pageBadge"),
-      cropBtn: document.getElementById("cropBtn"),
-      paperBtn: document.getElementById("paperBtn"),
-      reflowBtn: document.getElementById("reflowBtn"),
-      bookmarksBtn: document.getElementById("bookmarksBtn"),
-      dirToggleBtn: document.getElementById("dirToggleBtn"),
-      sheetBackdrop: document.getElementById("sheetBackdrop"),
-      bottomSheet: document.getElementById("bottomSheet"),
-      bookmarksList: document.getElementById("bookmarksList"),
-      bookmarkNoteInput: document.getElementById("bookmarkNoteInput"),
-      reflowFontControls: document.getElementById("reflowFontControls")
+      smartCrop: true,
+      speedIdx: 0,
+      speeds: [1.0, 0.75, 0.85, 1.25],
+      abMode: "off", // off | waitingB | active
+      pointA: null,
+      pointB: null,
+      mastered: false
     };
 
     function haptic(type = "light") {
       try { tg?.HapticFeedback?.impactOccurred(type); } catch (_) {}
     }
 
-    function saveDocState() {
-      if (!state.docId) return;
-      localStorage.setItem("palm_reader_" + state.docId, JSON.stringify({
-        pageNum: state.pageNum,
-        smartCrop: state.smartCrop,
-        paperMode: state.paperMode,
-        rtl: state.rtl,
-        bookmarks: state.bookmarks
-      }));
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
     }
 
-    function loadDocState(docId) {
-      try {
-        const raw = localStorage.getItem("palm_reader_" + docId);
-        return raw ? JSON.parse(raw) : null;
-      } catch (_) { return null; }
-    }
+    /* ==================== PDF РЕНДЕР ВСЕХ СТРАНИЦ В ЛЕНТУ ==================== */
+    async function detectCrop(page) {
+      const vp = page.getViewport({ scale: 0.6 });
+      const c = document.createElement("canvas");
+      c.width = Math.floor(vp.width);
+      c.height = Math.floor(vp.height);
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
 
-    // Определение границ текста на странице (Smart Crop)
-    async function detectContentBox(page, pageNum) {
-      if (state.cropCache[pageNum]) return state.cropCache[pageNum];
-      const probeViewport = page.getViewport({ scale: 0.7 });
-      const off = document.createElement("canvas");
-      off.width = Math.floor(probeViewport.width);
-      off.height = Math.floor(probeViewport.height);
-      const offCtx = off.getContext("2d", { willReadFrequently: true });
-      await page.render({ canvasContext: offCtx, viewport: probeViewport }).promise;
-
-      const { data, width, height } = offCtx.getImageData(0, 0, off.width, off.height);
+      const { data, width, height } = ctx.getImageData(0, 0, c.width, c.height);
       let minX = width, minY = height, maxX = 0, maxY = 0;
-
       for (let y = 0; y < height; y += 3) {
         for (let x = 0; x < width; x += 3) {
-          const idx = (y * width + x) * 4;
-          if (data[idx] < 245 || data[idx + 1] < 245 || data[idx + 2] < 245) {
+          const i = (y * width + x) * 4;
+          if (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
@@ -542,379 +540,382 @@
           }
         }
       }
-
-      if (maxX <= minX || maxY <= minY) {
-        return { x: 0, y: 0, w: 1, h: 1 };
-      }
-
+      if (maxX <= minX || maxY <= minY) return { x: 0, y: 0, w: 1, h: 1 };
       const pad = 0.025;
-      const box = {
+      return {
         x: Math.max(0, minX / width - pad),
         y: Math.max(0, minY / height - pad),
         w: Math.min(1, (maxX - minX) / width + pad * 2),
         h: Math.min(1, (maxY - minY) / height + pad * 2)
       };
-      state.cropCache[pageNum] = box;
-      return box;
     }
 
-    async function renderPage() {
+    async function renderAllPages() {
       if (!state.pdf) return;
-      const page = await state.pdf.getPage(state.pageNum);
-
-      // Обновление индикаторов прогресса
-      const pct = Math.round((state.pageNum / state.totalPages) * 100);
-      els.docProgress.textContent = `Стр. ${state.pageNum} из ${state.totalPages} • ${pct}%`;
-      els.pageBadge.textContent = `${state.pageNum} / ${state.totalPages}`;
-      els.pageScrubber.value = state.pageNum;
-      saveDocState();
-
-      // Режим "Чистый текст" (Text Reflow)
-      if (state.reflowMode) {
-        const textContent = await page.getTextContent();
-        const lines = textContent.items.map(item => item.str + (item.hasEOL ? "\n" : " ")).join("");
-        const isArabic = /[\u0600-\u06FF]/.test(lines);
-        els.reflowView.dir = isArabic ? "rtl" : "ltr";
-        els.reflowView.style.setProperty("--reflow-size", state.reflowSize + "px");
-        els.reflowView.textContent = lines.trim() || "На этой странице нет распознаваемого текстового слоя (возможно, это скан).";
-        els.canvasWrap.classList.add("hidden");
-        els.reflowView.classList.add("active");
-        return;
-      }
-
-      els.reflowView.classList.remove("active");
-      els.canvasWrap.classList.remove("hidden");
-
-      const containerWidth = Math.min(els.viewportArea.clientWidth - 16, 540);
-      const baseViewport = page.getViewport({ scale: 1 });
-      const crop = state.smartCrop ? await detectContentBox(page, state.pageNum) : { x: 0, y: 0, w: 1, h: 1 };
-
-      const targetCssWidth = containerWidth;
-      const scale = targetCssWidth / (baseViewport.width * crop.w);
-      const viewport = page.getViewport({ scale });
+      pdfStage.innerHTML = "";
+      const total = state.pdf.numPages;
+      pageIndicator.textContent = `1 / ${total}`;
+      const targetWidth = Math.min(pdfStage.clientWidth - 20, 520);
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 
-      const cssWidth = viewport.width * crop.w;
-      const cssHeight = viewport.height * crop.h;
+      for (let num = 1; num <= total; num++) {
+        const page = await state.pdf.getPage(num);
+        const baseVp = page.getViewport({ scale: 1 });
+        const crop = state.smartCrop ? await detectCrop(page) : { x: 0, y: 0, w: 1, h: 1 };
+        const scale = targetWidth / (baseVp.width * crop.w);
+        const vp = page.getViewport({ scale });
 
-      els.canvas.width = Math.floor(cssWidth * dpr);
-      els.canvas.height = Math.floor(cssHeight * dpr);
-      els.canvas.style.width = cssWidth + "px";
-      els.canvas.style.height = cssHeight + "px";
+        const wrap = document.createElement("div");
+        wrap.className = "page-card";
+        wrap.dataset.page = num;
 
-      const ctx = els.canvas.getContext("2d");
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, els.canvas.width, els.canvas.height);
+        const canvas = document.createElement("canvas");
+        const cssW = vp.width * crop.w;
+        const cssH = vp.height * crop.h;
+        canvas.width = Math.floor(cssW * dpr);
+        canvas.height = Math.floor(cssH * dpr);
+        canvas.style.width = cssW + "px";
+        canvas.style.height = cssH + "px";
 
-      const offsetX = -viewport.width * crop.x * dpr;
-      const offsetY = -viewport.height * crop.y * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      await page.render({
-        canvasContext: ctx,
-        viewport,
-        transform: [dpr, 0, 0, dpr, offsetX, offsetY]
-      }).promise;
+        await page.render({
+          canvasContext: ctx,
+          viewport: vp,
+          transform: [dpr, 0, 0, dpr, -vp.width * crop.x * dpr, -vp.height * crop.y * dpr]
+        }).promise;
 
-      els.viewportArea.scrollTop = 0;
-    }
-
-    function goToPage(num) {
-      const clamped = Math.max(1, Math.min(state.totalPages, num));
-      if (clamped === state.pageNum) return;
-      state.pageNum = clamped;
-      haptic("light");
-      renderPage();
-    }
-
-    async function openPdfData(data, title, docId) {
-      const loadingTask = pdfjsLib.getDocument({ data });
-      state.pdf = await loadingTask.promise;
-      state.docId = docId;
-      state.totalPages = state.pdf.numPages;
-      state.cropCache = {};
-
-      const saved = loadDocState(docId);
-      state.pageNum = saved?.pageNum ? Math.min(saved.pageNum, state.totalPages) : 1;
-      state.smartCrop = saved?.smartCrop ?? false;
-      state.paperMode = saved?.paperMode ?? (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
-      state.rtl = saved?.rtl ?? false;
-      state.bookmarks = saved?.bookmarks ?? [];
-
-      els.docTitle.textContent = title;
-      els.pageScrubber.max = state.totalPages;
-      syncToolbarUI();
-
-      els.launcherView.style.display = "none";
-      els.readerShell.classList.add("active");
-      renderPage();
-    }
-
-    function syncToolbarUI() {
-      els.cropBtn.classList.toggle("active", state.smartCrop);
-      els.reflowBtn.classList.toggle("active", state.reflowMode);
-      els.canvasWrap.setAttribute("data-paper", state.paperMode);
-      els.dirToggleBtn.textContent = state.rtl ? "RTL" : "LTR";
-      els.reflowFontControls.style.display = state.reflowMode ? "flex" : "none";
-
-      // Синхронизация общей темы под выбранный режим бумаги
-      if (state.paperMode === "dark") {
-        document.documentElement.setAttribute("data-theme", "dark");
-      } else {
-        document.documentElement.removeAttribute("data-theme");
+        wrap.appendChild(canvas);
+        pdfStage.appendChild(wrap);
       }
     }
 
-    // Кнопки панели инструментов
-    els.cropBtn.addEventListener("click", () => {
-      state.smartCrop = !state.smartCrop;
-      haptic("medium");
-      syncToolbarUI();
-      renderPage();
-    });
-
-    els.paperBtn.addEventListener("click", () => {
-      const order = ["light", "sepia", "dark"];
-      state.paperMode = order[(order.indexOf(state.paperMode) + 1) % order.length];
-      haptic("light");
-      syncToolbarUI();
-      saveDocState();
-    });
-
-    els.reflowBtn.addEventListener("click", () => {
-      state.reflowMode = !state.reflowMode;
-      haptic("medium");
-      syncToolbarUI();
-      renderPage();
-    });
-
-    els.dirToggleBtn.addEventListener("click", () => {
-      state.rtl = !state.rtl;
-      haptic("light");
-      syncToolbarUI();
-      saveDocState();
-    });
-
-    document.getElementById("fontDecBtn").addEventListener("click", () => {
-      state.reflowSize = Math.max(13, state.reflowSize - 2);
-      renderPage();
-    });
-
-    document.getElementById("fontIncBtn").addEventListener("click", () => {
-      state.reflowSize = Math.min(26, state.reflowSize + 2);
-      renderPage();
-    });
-
-    els.pageScrubber.addEventListener("input", (e) => {
-      goToPage(Number(e.target.value));
-    });
-
-    // Жесты: тапы по краям (листание) и тап по центру (Дзен-режим)
-    let touchStartX = 0;
-    els.viewportArea.addEventListener("touchstart", (e) => {
-      touchStartX = e.changedTouches[0].clientX;
-    }, { passive: true });
-
-    els.viewportArea.addEventListener("touchend", (e) => {
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      if (Math.abs(dx) > 48) {
-        const nextDir = state.rtl ? dx > 0 : dx < 0;
-        goToPage(state.pageNum + (nextDir ? 1 : -1));
-      }
-    }, { passive: true });
-
-    els.viewportArea.addEventListener("click", (e) => {
-      const rect = els.viewportArea.getBoundingClientRect();
-      const relX = (e.clientX - rect.left) / rect.width;
-      if (relX < 0.24) {
-        goToPage(state.pageNum + (state.rtl ? 1 : -1));
-      } else if (relX > 0.76) {
-        goToPage(state.pageNum + (state.rtl ? -1 : 1));
-      } else {
-        els.readerShell.classList.toggle("zen");
-      }
-    });
-
-    // Закладки (Bottom Sheet)
-    function renderBookmarks() {
-      els.bookmarksList.innerHTML = "";
-      if (!state.bookmarks.length) {
-        els.bookmarksList.innerHTML = `<div style="color:var(--text-secondary); font-size:13px; text-align:center; padding:12px;">Закладок пока нет. Добавьте текущую страницу выше.</div>`;
-        return;
-      }
-      state.bookmarks.forEach((bm, idx) => {
-        const row = document.createElement("div");
-        row.className = "bookmark-item";
-        row.innerHTML = `
-          <div>
-            <div style="font-weight:600; font-size:14px;">Страница ${bm.page}</div>
-            <div style="font-size:12.5px; color:var(--text-secondary);">${bm.note || "Без заметки"}</div>
-          </div>
-          <button class="icon-btn" data-del="${idx}">✕</button>
-        `;
-        row.addEventListener("click", (ev) => {
-          if (ev.target.dataset.del !== undefined) {
-            state.bookmarks.splice(Number(ev.target.dataset.del), 1);
-            saveDocState();
-            renderBookmarks();
-            return;
-          }
-          closeSheet();
-          goToPage(bm.page);
-        });
-        els.bookmarksList.appendChild(row);
+    // Отслеживание номера видимой страницы при скролле
+    pdfStage.addEventListener("scroll", () => {
+      const cards = pdfStage.querySelectorAll(".page-card");
+      if (!cards.length) return;
+      const mid = pdfStage.scrollTop + pdfStage.clientHeight * 0.4;
+      let current = 1;
+      cards.forEach(card => {
+        if (card.offsetTop <= mid) current = Number(card.dataset.page);
       });
+      pageIndicator.textContent = `${current} / ${cards.length}`;
+    }, { passive: true });
+
+    /* ==================== АУДИОПЛЕЕР И ТОЧКИ A-B ==================== */
+    const playBtn = document.getElementById("playBtn");
+    const abBtn = document.getElementById("abBtn");
+    const abFineBar = document.getElementById("abFineBar");
+    const abRangeEl = document.getElementById("abRangeEl");
+    const pinAEl = document.getElementById("pinAEl");
+    const pinBEl = document.getElementById("pinBEl");
+    const scrubberFill = document.getElementById("scrubberFill");
+    const curTimeEl = document.getElementById("curTimeEl");
+    const durTimeEl = document.getElementById("durTimeEl");
+
+    function updateAbVisuals() {
+      const dur = audio.duration || 30;
+      abBtn.classList.remove("waiting-b", "active-loop");
+      abFineBar.classList.remove("visible");
+      abRangeEl.style.display = "none";
+      pinAEl.style.display = "none";
+      pinBEl.style.display = "none";
+
+      if (state.abMode === "waitingB" && state.pointA !== null) {
+        abBtn.classList.add("waiting-b");
+        abBtn.textContent = `A ${fmtTime(state.pointA)} → B?`;
+        pinAEl.style.display = "block";
+        pinAEl.style.left = `${(state.pointA / dur) * 100}%`;
+      } else if (state.abMode === "active" && state.pointA !== null && state.pointB !== null) {
+        abBtn.classList.add("active-loop");
+        abBtn.textContent = `${fmtTime(state.pointA)}–${fmtTime(state.pointB)}`;
+        abFineBar.classList.add("visible");
+
+        const leftPct = (state.pointA / dur) * 100;
+        const widthPct = ((state.pointB - state.pointA) / dur) * 100;
+        pinAEl.style.display = "block";
+        pinAEl.style.left = `${leftPct}%`;
+        pinBEl.style.display = "block";
+        pinBEl.style.left = `${leftPct + widthPct}%`;
+        abRangeEl.style.display = "block";
+        abRangeEl.style.left = `${leftPct}%`;
+        abRangeEl.style.width = `${Math.max(1, widthPct)}%`;
+      } else {
+        abBtn.textContent = "🔁 A–B";
+      }
     }
 
-    function openSheet() {
-      renderBookmarks();
-      els.sheetBackdrop.classList.add("open");
-      els.bottomSheet.classList.add("open");
+    // Цикл высокого разрешения (60fps) для бесшовного возврата из B в A
+    function tickLoop() {
+      if (!audio.paused && state.abMode === "active" && state.pointB !== null) {
+        if (audio.currentTime >= state.pointB) {
+          audio.currentTime = state.pointA;
+        }
+      }
+      const dur = audio.duration || 30;
+      const pct = Math.min(100, (audio.currentTime / dur) * 100);
+      scrubberFill.style.width = pct + "%";
+      curTimeEl.textContent = fmtTime(audio.currentTime);
+      requestAnimationFrame(tickLoop);
     }
+    requestAnimationFrame(tickLoop);
 
-    function closeSheet() {
-      els.sheetBackdrop.classList.remove("open");
-      els.bottomSheet.classList.remove("open");
-    }
+    playBtn.addEventListener("click", () => {
+      haptic("light");
+      if (audio.paused) {
+        audio.play();
+        playBtn.textContent = "⏸";
+      } else {
+        audio.pause();
+        playBtn.textContent = "▶";
+      }
+    });
 
-    els.bookmarksBtn.addEventListener("click", openSheet);
-    els.sheetBackdrop.addEventListener("click", closeSheet);
+    audio.addEventListener("loadedmetadata", () => {
+      durTimeEl.textContent = fmtTime(audio.duration);
+    });
 
-    document.getElementById("addBookmarkBtn").addEventListener("click", () => {
-      const note = els.bookmarkNoteInput.value.trim();
-      state.bookmarks.unshift({ page: state.pageNum, note });
-      els.bookmarkNoteInput.value = "";
+    audio.addEventListener("ended", () => {
+      // В режиме заучивания трек по умолчанию повторяется целиком, если не задан A-B
+      audio.currentTime = state.abMode === "active" ? state.pointA : 0;
+      audio.play();
+    });
+
+    // Перемотка −5с / +5с
+    document.getElementById("rewBtn").addEventListener("click", () => {
+      haptic("light");
+      const floor = state.abMode === "active" ? state.pointA : 0;
+      audio.currentTime = Math.max(floor, audio.currentTime - 5);
+    });
+
+    document.getElementById("fwdBtn").addEventListener("click", () => {
+      haptic("light");
+      const ceil = state.abMode === "active" ? state.pointB : (audio.duration || 30);
+      audio.currentTime = Math.min(ceil - 0.2, audio.currentTime + 5);
+    });
+
+    // Скорость воспроизведения
+    document.getElementById("speedBtn").addEventListener("click", (e) => {
+      haptic("light");
+      state.speedIdx = (state.speedIdx + 1) % state.speeds.length;
+      const rate = state.speeds[state.speedIdx];
+      audio.playbackRate = rate;
+      e.target.textContent = rate.toFixed(rate % 1 === 0 ? 1 : 2) + "x";
+    });
+
+    // Умная кнопка A-B в 3 состояния
+    abBtn.addEventListener("click", () => {
       haptic("medium");
-      saveDocState();
-      renderBookmarks();
+      if (state.abMode === "off") {
+        state.pointA = Number(audio.currentTime.toFixed(1));
+        state.pointB = null;
+        state.abMode = "waitingB";
+      } else if (state.abMode === "waitingB") {
+        const now = Number(audio.currentTime.toFixed(1));
+        if (now > state.pointA + 0.4) {
+          state.pointB = now;
+        } else {
+          state.pointB = Math.min(audio.duration || 30, state.pointA + 3);
+        }
+        state.abMode = "active";
+        audio.currentTime = state.pointA;
+        if (audio.paused) { audio.play(); playBtn.textContent = "⏸"; }
+      } else {
+        state.abMode = "off";
+        state.pointA = null;
+        state.pointB = null;
+      }
+      updateAbVisuals();
     });
 
-    document.getElementById("closeReaderBtn").addEventListener("click", () => {
-      els.readerShell.classList.remove("active");
-      els.launcherView.style.display = "flex";
+    // Точная подстройка границ A и B на ±0.5 сек
+    document.querySelectorAll(".nudge-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        haptic("light");
+        const delta = Number(btn.dataset.delta);
+        const dur = audio.duration || 30;
+        if (btn.dataset.nudge === "A") {
+          state.pointA = Math.max(0, Math.min(state.pointB - 0.5, Number((state.pointA + delta).toFixed(1))));
+          audio.currentTime = state.pointA;
+        } else {
+          state.pointB = Math.min(dur, Math.max(state.pointA + 0.5, Number((state.pointB + delta).toFixed(1))));
+        }
+        updateAbVisuals();
+      });
     });
 
-    // Загрузка пользовательского файла
-    document.getElementById("fileInput").addEventListener("change", async (e) => {
+    // Перемотка тапом/свайпом по таймлайну
+    const scrubberTrack = document.getElementById("scrubberTrack");
+    function seekByClientX(clientX) {
+      const rect = scrubberTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      audio.currentTime = ratio * (audio.duration || 30);
+    }
+    scrubberTrack.addEventListener("pointerdown", (e) => {
+      seekByClientX(e.clientX);
+      const move = (ev) => seekByClientX(ev.clientX);
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+    });
+
+    /* ==================== УПРАВЛЕНИЕ ШАПКОЙ И ФАЙЛАМИ ==================== */
+    document.getElementById("cropToggleBtn").addEventListener("click", (e) => {
+      state.smartCrop = !state.smartCrop;
+      e.target.classList.toggle("active", state.smartCrop);
+      haptic("medium");
+      renderAllPages();
+    });
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        pdfStage.setAttribute("data-paper", "light");
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        pdfStage.setAttribute("data-paper", "dark");
+      }
+      haptic("light");
+    });
+
+    document.getElementById("statusBtn").addEventListener("click", (e) => {
+      state.mastered = !state.mastered;
+      e.target.classList.toggle("mastered", state.mastered);
+      e.target.textContent = state.mastered ? "Выучено ✓" : "Учу";
+      haptic("medium");
+    });
+
+    const filesPopover = document.getElementById("filesPopover");
+    document.getElementById("filesMenuBtn").addEventListener("click", () => {
+      filesPopover.classList.toggle("open");
+    });
+
+    document.getElementById("pdfUpload").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      filesPopover.classList.remove("open");
       const buf = await file.arrayBuffer();
-      openPdfData(new Uint8Array(buf), file.name, `${file.name}_${file.size}`);
+      state.pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+      renderAllPages();
     });
 
-    // Генератор многостраничной демо-книги с широкими полями прямо в браузере
-    function buildDemoPdfBytes() {
-      const pagesContent = [
+    document.getElementById("audioUpload").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      filesPopover.classList.remove("open");
+      state.abMode = "off";
+      updateAbVisuals();
+      audio.src = URL.createObjectURL(file);
+      audio.play();
+      playBtn.textContent = "⏸";
+    });
+
+    /* ==================== ВСТРОЕННОЕ ДЕМО (PDF + 30с АУДИО) ==================== */
+    function buildDemoAudioWav() {
+      const sampleRate = 22050;
+      const duration = 30;
+      const numSamples = sampleRate * duration;
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, numSamples * 2, true);
+
+      // Каждые 3 секунды меняется фраза/высота тона, чтобы легко проверять A-B цикл
+      const notes = [261.6, 293.7, 329.6, 349.2, 392.0, 440.0, 493.9, 523.3, 392.0, 329.6];
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const phraseIdx = Math.floor(t / 3) % notes.length;
+        const localT = t % 3;
+        const syllable = (localT % 0.5) < 0.32 ? 1 : 0.15;
+        const env = Math.sin(Math.min(1, (localT % 0.5) * 20) * Math.PI * 0.5);
+        const freq = notes[phraseIdx] * (1 + 0.04 * Math.sin(t * 14));
+        const val = Math.sin(2 * Math.PI * freq * t) * 0.32 * syllable * env;
+        view.setInt16(44 + i * 2, val * 32767, true);
+      }
+      return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+    }
+
+    function buildDemoPdf() {
+      const pages = [
         [
-          "CHAPTER 1: SMART MARGINS",
-          "Look at the wide white margins around this text block.",
-          "In standard Telegram PDF viewer, 35% of your phone screen",
-          "is wasted on empty white space around the page.",
+          "LESSON 14: READING + A-B AUDIO LOOP",
+          "1. Press Play below to start the 30-sec demo audio.",
+          "2. Tap [A-B] once to mark start point A.",
+          "3. Tap [A-B] again to mark point B and loop.",
+          "4. Use [-0.5s / +0.5s] bar to fine-tune the phrase.",
           "",
-          "Tap [Fields / Polya] in the bottom bar right now.",
-          "The engine scans pixel density and auto-zooms to text!"
+          "Notice how 80% of the screen remains pure text",
+          "while all audio controls stay within thumb reach."
         ],
         [
-          "CHAPTER 2: NIGHT PAPER MODE",
-          "Reading white PDF pages at night strains your eyes.",
-          "Tap [Paper / Bumaga] in the bottom toolbar to cycle",
-          "between Daylight, Warm Sepia, and Soft Night Slate.",
-          "",
-          "Notice how contrast stays gentle and comfortable."
-        ],
-        [
-          "CHAPTER 3: INSTANT VIEW REFLOW",
-          "Sometimes a PDF font is too small even after cropping.",
-          "Tap [Text / Tekst] to extract the underlying text layer",
-          "into a clean, responsive article with A- / A+ sizing.",
-          "",
-          "It also auto-detects Arabic RTL paragraphs!"
-        ],
-        [
-          "CHAPTER 4: ZEN & BOOKMARKS",
-          "Tap the center of the screen to hide all toolbars.",
-          "Swipe left/right or tap screen edges to flip pages.",
-          "Switch LTR / RTL at the top right for Arabic books.",
-          "",
-          "Open [Bookmarks] to save key pages with study notes."
+          "PAGE 2: SEAMLESS VERTICAL SCROLL",
+          "Multi-page lessons scroll naturally in one column.",
+          "Margins are auto-cropped so font stays large.",
+          "Use [-5s] and [0.75x] speed for difficult passages."
         ]
       ];
-
       const enc = new TextEncoder();
-      const parts = [];
-      const offsets = [0];
-      let byteLen = 0;
-
-      const push = (str) => {
-        const bytes = enc.encode(str);
-        parts.push(bytes);
-        byteLen += bytes.length;
-      };
-
-      const startObj = (id) => {
-        offsets[id] = byteLen;
-        push(`${id} 0 obj\n`);
-      };
+      const parts = [], offsets = [0];
+      let len = 0;
+      const push = (s) => { const b = enc.encode(s); parts.push(b); len += b.length; };
+      const obj = (id) => { offsets[id] = len; push(`${id} 0 obj\n`); };
 
       push("%PDF-1.4\n");
+      const kids = pages.map((_, i) => `${5 + i * 2} 0 R`).join(" ");
+      obj(1); push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+      obj(2); push(`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>\nendobj\n`);
+      obj(3); push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n");
+      obj(4); push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n");
 
-      const pageObjIds = pagesContent.map((_, i) => 5 + i * 2);
-      startObj(1);
-      push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
-
-      startObj(2);
-      push(`<< /Type /Pages /Kids [${pageObjIds.map(id => `${id} 0 R`).join(" ")}] /Count ${pagesContent.length} >>\nendobj\n`);
-
-      startObj(3);
-      push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n");
-
-      startObj(4);
-      push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n");
-
-      pagesContent.forEach((lines, i) => {
-        const pId = 5 + i * 2;
-        const cId = 6 + i * 2;
-
-        // Намеренно ставим текст с широкими отступами (x=145, y=640), чтобы показать Smart Crop
-        let stream = "BT\n/F2 15 Tf\n145 640 Td\n";
-        lines.forEach((line, idx) => {
-          const safe = line.replace(/[()\\]/g, "\\$&");
-          if (idx === 0) {
-            stream += `(${safe}) Tj\n/F1 12 Tf\n0 -28 Td\n`;
-          } else {
-            stream += `(${safe}) Tj\n0 -20 Td\n`;
-          }
+      pages.forEach((lines, i) => {
+        let st = "BT\n/F2 15 Tf\n110 660 Td\n";
+        lines.forEach((l, idx) => {
+          const safe = l.replace(/[()\\]/g, "\\$&");
+          st += idx === 0 ? `(${safe}) Tj\n/F1 12 Tf\n0 -28 Td\n` : `(${safe}) Tj\n0 -22 Td\n`;
         });
-        stream += "ET\n";
-
-        startObj(pId);
-        push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cId} 0 R >>\nendobj\n`);
-
-        startObj(cId);
-        push(`<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}endstream\nendobj\n`);
+        st += "ET\n";
+        obj(5 + i * 2);
+        push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>\nendobj\n`);
+        obj(6 + i * 2);
+        push(`<< /Length ${enc.encode(st).length} >>\nstream\n${st}endstream\nendobj\n`);
       });
 
-      const xrefPos = byteLen;
-      const totalObjs = 4 + pagesContent.length * 2 + 1;
-      push(`xref\n0 ${totalObjs}\n`);
-      push("0000000000 65535 f \n");
-      for (let i = 1; i < totalObjs; i++) {
-        push(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
-      }
-      push(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+      const xref = len;
+      const total = 4 + pages.length * 2 + 1;
+      push(`xref\n0 ${total}\n0000000000 65535 f \n`);
+      for (let i = 1; i < total; i++) push(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+      push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
 
-      const out = new Uint8Array(byteLen);
+      const out = new Uint8Array(len);
       let pos = 0;
-      for (const p of parts) {
-        out.set(p, pos);
-        pos += p.length;
-      }
+      for (const p of parts) { out.set(p, pos); pos += p.length; }
       return out;
     }
 
-    document.getElementById("openDemoBtn").addEventListener("click", () => {
-      openPdfData(buildDemoPdfBytes(), "Palm Demo Guide.pdf", "palm_demo_v1");
-    });
+    (async function initDemo() {
+      audio.src = buildDemoAudioWav();
+      state.pdf = await pdfjsLib.getDocument({ data: buildDemoPdf() }).promise;
+      renderAllPages();
+    })();
   </script>
 </body>
 </html>
